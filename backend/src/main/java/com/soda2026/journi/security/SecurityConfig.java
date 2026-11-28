@@ -18,6 +18,7 @@ import org.springframework.security.web.csrf.HttpSessionCsrfTokenRepository;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.http.HttpMethod;
 
 
 
@@ -70,7 +71,26 @@ public class SecurityConfig {
                         .csrfTokenRepository(csrfRepository))
                 .securityContext(context -> context
                         .securityContextRepository(contextRepository))
+                // This JAR serves the built React app as well as the API. The browser
+                // needs index.html and /assets/** before login, and a direct refresh
+                // on a client-side route hits the server first. SpaController forwards
+                // those routes to index.html; data endpoints stay authenticated below.
                 .authorizeHttpRequests(authorize -> authorize
+                        .requestMatchers(HttpMethod.GET,
+                                "/",
+                                "/index.html",
+                                "/assets/**",
+                                "/favicon.ico",
+                                "/login",
+                                "/register",
+                                "/dashboard",
+                                "/invitations",
+                                "/explore",
+                                "/trips",
+                                "/trips/new",
+                                "/trips/{id:\\d+}",
+                                "/trips/edit/{id:\\d+}"
+                        ).permitAll()
                         .requestMatchers(
                                 "/api/auth/register",
                                 "/api/auth/login",

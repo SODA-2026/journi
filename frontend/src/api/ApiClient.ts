@@ -2,7 +2,7 @@ export class ApiError extends Error {
     status: number;
     constructor(status: number, message: string) { super(message); this.status = status; }
 }
-const base = "http://localhost:8080";
+const base = import.meta.env.VITE_API_BASE_URL ?? "";
 let csrf: { headerName: string; token: string } | undefined;
 export function clearCsrf() { csrf = undefined; }
 export async function api<T>(path: string, options: RequestInit = {}): Promise<T> {

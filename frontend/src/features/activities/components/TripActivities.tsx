@@ -25,14 +25,24 @@ export function TripActivities({ tripId, destinations, tripStartDate, tripEndDat
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
 
+    async function refreshActivities() {
+        // Refetch all activities after creation
+        const lists = await Promise.all(
+            destinations.map((d) => getActivities(tripId, d.id)),
+        );
+        setActivities(lists.flat());
+        setError("");
+    }
+
     // Loading data during slow fetching
     useEffect(() => {
+        if (destinations.length === 0) {
+            setLoading(false);
+            return;
+        }
+
         let cancelled = false;
-        refreshActivities();
-        Promise.all(destinations.map((d) => getActivities(tripId, d.id)))
-            .then((lists) => {
-                if (!cancelled) setActivities(lists.flat());
-            })
+        refreshActivities()
             .catch((err) => {
                 console.error(err);
                 if (!cancelled) setError("Kunde inte hämta aktiviteter");
@@ -52,15 +62,6 @@ export function TripActivities({ tripId, destinations, tripStartDate, tripEndDat
                 Lägg till ett resmål innan du skapar aktiviteter
             </p>
         );
-    }
-
-    const refreshActivities = async () => {
-        // Refetch all activities after creation
-        const lists = await Promise.all(
-            destinations.map((d) => getActivities(tripId, d.id)),
-        );
-        setActivities(lists.flat());
-        setError("");
     }
 
     return (

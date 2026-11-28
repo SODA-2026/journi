@@ -9,7 +9,7 @@ describe("session API client", () => {
         fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ headerName: "X-CSRF-TOKEN", token: "token" })))
             .mockResolvedValueOnce(new Response(JSON.stringify({ id: 42 })));
         await expect(api("/trips/create", { method: "POST", body: "{}" })).resolves.toEqual({ id: 42 });
-        expect(fetchMock.mock.calls[0][0]).toBe("http://localhost:8080/api/auth/csrf");
+        expect(fetchMock.mock.calls[0][0]).toBe("/api/auth/csrf");
         const options = fetchMock.mock.calls[1][1];
         expect(options.credentials).toBe("include");
         expect(options.headers.get("X-CSRF-TOKEN")).toBe("token");

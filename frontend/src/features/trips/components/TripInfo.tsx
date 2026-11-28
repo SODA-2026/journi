@@ -1,14 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 import type { TripInfoType } from "../trips";
-import type { Place } from "../../places/places";
 import {
     getTripInfo,
     reorderTripDestinations,
-    addTripDestination,
-    addTripPlaceActivity,
     deleteTripDestination
 } from "../TripFetch";
-import { useParams } from "react-router";
 import { formatDate } from "../../../shared/formatDate";
 import { Link } from "react-router";
 import { ApiError } from "../../../api/ApiClient";
@@ -16,7 +12,6 @@ import { useAuth } from "../../../context/AuthContext";
 import { SentInvitations } from "../../invitations/SentInvitations";
 import { TripActivities } from "../../activities/components/TripActivities";
 import { TripNotes } from "../../trip-notes/components/TripNotes";
-import { getPlaces } from "../../places/PlaceFetch";
 import { TripMembers } from "../../trip-members/TripMembers";
 import { LeaveTripButton } from "./LeaveTripButton";
 import { TripEvents } from "./TripEvents";
@@ -28,7 +23,6 @@ export function TripInfo({ tripId }: { tripId: number }) {
     const [deletingDestinationId, setDeletingDestinationId] = useState<number | null>(null);
     const [isLoading, setIsLoading] = useState(true);
     const [trip, setTrip] = useState<TripInfoType>();
-    const [places, setPlaces] = useState<Place[]>([]);
     const [eventsVersion, setEventsVersion] = useState(0);
 
 
@@ -45,13 +39,6 @@ export function TripInfo({ tripId }: { tripId: number }) {
             })
             .finally(() => setIsLoading(false));
     }, [tripId]);
-
-    useEffect(() => {
-    getPlaces()
-        .then(setPlaces)
-        .catch(console.error);
-}, []);
-
 
     // useMemo keeps the array stable between renders
     // without it TripActivities gets a new array every time - endless loop of requests
@@ -134,11 +121,6 @@ export function TripInfo({ tripId }: { tripId: number }) {
         } finally {
             setDeletingDestinationId(null);
         }
-    };
-
-    const refreshTrip = async () => {
-        const updatedTrip = await getTripInfo(tripId);
-        setTrip(updatedTrip);
     };
 
     return (
