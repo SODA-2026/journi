@@ -4,3 +4,6 @@ target/
 
 # Local task explanations
 /local-notes/
+
+# Local user uploads
+/backend/uploads/
