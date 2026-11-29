@@ -38,6 +38,7 @@ export function LoginForm() {
                 <button type="submit">{pending ? "Loggar in…" : "Logga in"}</button>
             </fieldset>
             {error && <p role="alert">{error}</p>}
+            <p><Link to="/forgot-password">Glömt lösenord?</Link></p>
             <p>Inget konto? <Link to="/register">Skapa konto</Link></p>
     </form>;
 }
