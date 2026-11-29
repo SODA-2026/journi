@@ -14,6 +14,7 @@ import { ExplorePage } from "../features/explore/ExplorePage";
 import { NavBar } from "../shared/NavBar";
 import { AppLayout } from "../shared/layout/AppLayout";
 import { UpdateTripPage } from "../pages/UpdateTripPage";
+import { ProfilePage } from "../pages/ProfilePage";
 
 // Public pages use the top navigation.
 function PublicLayout() {
@@ -58,6 +59,7 @@ export function AppRoutes() {
             <Route element={<Protected />}>
                 <Route element={<AppLayout />}>
                     <Route path="/dashboard" element={<MyDashboard />} />
+                    <Route path="/profile" element={<ProfilePage />} />
                     <Route path="/invitations" element={<InvitationsPage />} />
                     <Route path="/trips" element={<MyTripsPage />} />
                     <Route path="/trips/new" element={<CreateTripPage />} />

@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router";
-import { Compass, LayoutDashboard, Luggage, LogOut, Mail, UserRound, Plus } from "lucide-react";
+import { Compass, LayoutDashboard, Luggage, LogOut, Mail, Plus } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
+import { UserAvatar } from "../components/UserAvatar";
 
 
 interface SidebarProps {
@@ -79,10 +80,24 @@ export function Sidebar({ collapsed, onNavigate }: SidebarProps) {
 
             <div className="mt-auto border-t border-white/15 pt-4">
                 {/* User profile */}
-                <div className="mb-3 flex items-center gap-3 p-3" title={user?.name}>
-                    <UserRound size={20} aria-hidden="true" className="shrink-0" />
+                <NavLink
+                    to="/profile"
+                    onClick={onNavigate}
+                    aria-label="Min profil"
+                    title={collapsed ? "Min profil" : undefined}
+                    className={({ isActive }) =>
+                        `mb-3 flex items-center gap-3 rounded-xl ${
+                            collapsed ? "justify-center p-2" : "p-3"
+                        } ${isActive ? "bg-[#36745e] text-white" : "hover:bg-white/10"}`
+                    }
+                >
+                    <UserAvatar
+                        imageUrl={user?.profileImage ?? null}
+                        name={user?.name ?? ""}
+                        className={collapsed ? "h-7 w-7" : "h-10 w-10"}
+                    />
                     {!collapsed && <span className="truncate">{user?.name}</span>}
-                </div>
+                </NavLink>
 
                 {/* Log out */}
                 <button
