@@ -5,6 +5,18 @@ const fetchMock = vi.fn();
 beforeEach(() => { clearCsrf(); vi.stubGlobal("fetch", fetchMock); });
 afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); fetchMock.mockReset(); });
 describe("session API client", () => {
+    it("lets the browser set the multipart boundary for photo uploads", async () => {
+        fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ headerName: "X-CSRF-TOKEN", token: "token" })))
+            .mockResolvedValueOnce(new Response(JSON.stringify({ id: 42 })));
+        const body = new FormData();
+        body.append("photo", new File(["photo"], "avatar.png", { type: "image/png" }));
+        await api("/api/users/me/photo", { method: "POST", body });
+        const options = fetchMock.mock.calls[1][1];
+        expect(options.body).toBe(body);
+        expect(options.headers.has("Content-Type")).toBe(false);
+        expect(options.headers.get("X-CSRF-TOKEN")).toBe("token");
+        expect(options.credentials).toBe("include");
+    });
     it("sends credentials and fetches CSRF before a mutation", async () => {
         fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ headerName: "X-CSRF-TOKEN", token: "token" })))
             .mockResolvedValueOnce(new Response(JSON.stringify({ id: 42 })));

@@ -11,6 +11,28 @@ export interface UserResponseDTO {
   id: number;
   email: string;
   name: string;
+  profileImage: string | null;
+}
+
+export interface UpdateProfileRequestDTO {
+  name: string;
+}
+
+export function uploadProfilePhoto(photo: File): Promise<UserResponseDTO> {
+  const body = new FormData();
+  body.append("photo", photo);
+  return api("/api/users/me/photo", { method: "POST", body });
+}
+
+export function removeProfilePhoto(): Promise<UserResponseDTO> {
+  return api("/api/users/me/photo", { method: "DELETE" });
+}
+
+export function updateMyProfile(data: UpdateProfileRequestDTO): Promise<UserResponseDTO> {
+  return api("/api/auth/me", {
+    method: "PUT",
+    body: JSON.stringify(data),
+  });
 }
 export function createUser(data: UserRequestDTO): Promise<UserResponseDTO> {
   return api("/api/auth/register", {
