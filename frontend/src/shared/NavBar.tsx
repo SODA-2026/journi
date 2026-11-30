@@ -30,7 +30,7 @@ export function NavBar() {
                             <img src={homeColored} className="opacity-0 w-6 h-6 group-hover:opacity-100" />
                             Hem
                         </Link>
-                        <Link to="" className="border-b border-transparent p-2 text-amber-100 hover:border-current hover:text-amber-600">
+                        <Link to="/explore" className="border-b border-transparent p-2 text-amber-100 hover:border-current hover:text-amber-600">
                             Utforska
                         </Link>
                         <Link to="" className="border-b border-transparent p-2 text-amber-100 hover:border-current hover:text-amber-600">
