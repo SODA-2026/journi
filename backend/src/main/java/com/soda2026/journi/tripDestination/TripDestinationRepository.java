@@ -16,7 +16,7 @@
              Integer orderIndex
      );
 
-     // Dhannea's ändringar
+
      Optional<TripDestinationModel> findByIdAndTrip_Id(Long id, Long tripId);
 
      boolean existsByIdAndTrip_Id(Long id, Long tripId);
@@ -25,7 +25,6 @@
              Long tripId,
              Long cityId
      );
-
  }
 
  /*

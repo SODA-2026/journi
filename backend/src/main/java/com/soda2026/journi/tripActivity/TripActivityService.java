@@ -2,6 +2,7 @@
 
  import com.soda2026.journi.place.PlaceModel;
  import com.soda2026.journi.place.PlaceRepository;
+ import com.soda2026.journi.trip.TripAccessService;
  import com.soda2026.journi.trip.TripModel;
  import com.soda2026.journi.trip.TripRepository;
  import com.soda2026.journi.tripActivity.dto.AddPlaceActivityDTO;
@@ -29,8 +30,9 @@
      private final TripRepository tripRepository;
      private final TripDestinationService tripDestinationService;
      private final UserRepository userRepository;
+     private final TripAccessService tripAccessService;
 
-     public TripActivityService(TripActivityRepository repository, TripActivityMapper mapper, TripDestinationRepository tripDestinationRepository, PlaceRepository placeRepository, TripRepository tripRepository, TripDestinationService tripDestinationService, UserRepository userRepository) {
+     public TripActivityService(TripActivityRepository repository, TripActivityMapper mapper, TripDestinationRepository tripDestinationRepository, PlaceRepository placeRepository, TripRepository tripRepository, TripDestinationService tripDestinationService, UserRepository userRepository, TripAccessService tripAccessService) {
          this.repository = repository;
          this.mapper = mapper;
          this.tripDestinationRepository = tripDestinationRepository;
@@ -38,6 +40,7 @@
          this.tripRepository = tripRepository;
          this.tripDestinationService = tripDestinationService;
          this.userRepository = userRepository;
+         this.tripAccessService = tripAccessService;
      }
 
 
@@ -46,20 +49,27 @@
      }
 
      @Transactional(readOnly = true)
-     public TripActivityResponseDTO findById(Long id) {
-         return mapper.toDto(repository.findById(id)
-                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Activity not found")));
-         //      .orElseThrow(() -> new ResourceNotFoundExeption("Aktiviteten hittades inte.")));
+     public TripActivityResponseDTO findById(Long id, Long userId) {
+         TripActivityModel activity = repository.findById(id)
+                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Activity not found"));
 
+         tripAccessService.requireTripOwnerOrMember(tripIdOf(activity), userId);
+
+         return mapper.toDto(activity);
+
+     }
+
+     private Long tripIdOf(TripActivityModel activityModel) {
+         return activityModel.getTripDestination().getId();
      }
 
 
      @Transactional
      public TripActivityResponseDTO createActivity(Long tripId, TripActivityRequestDTO request, Long userId){
+         tripAccessService.requireTripOwnerOrMember(tripId, userId);
          TripDestinationModel destination = tripDestinationRepository
                  .findByIdAndTrip_Id(request.tripDestinationId(), tripId)
                  .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Destination not found for this trip" ));
-//                 .orElseThrow(() -> new ResourceNotFoundExeption("Resmålet hittades inte för den här resan"));
 
          validateActivityDate(destination.getTrip(), request.activityDate());
 
@@ -94,17 +104,25 @@
          }
      }
 
-     @Transactional
-     public  List<TripActivityResponseDTO> getActivityForDestination(Long tripId, Long tripDestinationId){
+     @Transactional(readOnly = true)
+     public  List<TripActivityResponseDTO> getActivityForDestination(Long tripId, Long tripDestinationId, Long userId){
+         tripAccessService.requireTripOwnerOrMember(tripId, userId);
+
          if(!tripDestinationRepository.existsByIdAndTrip_Id(tripDestinationId, tripId)){
-//             throw new ResourceNotFoundException("Resmålet hittades inte för den här resan");
              throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Destination not found for this trip");
          }
          return mapper.toDtos(
                  repository.findByTripDestinationIdOrderByActivityDateAscStartTimeAsc(tripDestinationId));
      }
 
-     public void delete(Long id) {
+     @Transactional
+     public void delete(Long id, Long userId) {
+         TripActivityModel activity = repository.findById(id)
+                         .orElseThrow(() -> ResponseStatusException(HttpStatus.NOT_FOUND, "Activity not found"));
+
+         Long tripId = tripIdOf(activity);
+         TripModel trip = tripAccessService.requireTripOwnerOrMember(tripId, userId);
+
          repository.deleteById(id);
      }
 

@@ -9,5 +9,7 @@
 
   List<TripActivityModel> findByTripDestinationIdOrderByActivityDateAscStartTimeAsc(Long tripDestination);
 
+  List<TripActivityModel> findByTripDestination_Trip_IdOrderByActivityDateAscStartTimeAsc(Long tripId);
+
   void deleteAllByTripDestination_Id(Long tripDestinationId);
  }
