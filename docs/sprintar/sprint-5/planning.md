@@ -1,17 +1,12 @@
 # Sprint planning: sprint 5
 
 
-**Datum:**
-**Deltagare:**
-**Product Owner denna sprint:**
-**Scrum Master denna sprint:**
+**Datum:** 2026-11-23
+**Deltagare:** Anders, Arvid, Olena, Sam, Dhannea
+**Product Owner denna sprint:** Olena
+**Scrum Master denna sprint:** Olena
 
 ## Sprintmål
-
-1. Snyggare disigne
-2. Profilsida
-3. Deployment
-4. Auidit, hitta fel
 
 Som en användare vill ha en robust väldesignad reseplanerarhemsida som ligger på molnet.
 

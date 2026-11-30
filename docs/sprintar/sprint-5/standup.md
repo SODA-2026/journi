@@ -1,26 +1,5 @@
-# Daily standup: sprint N
+# Daily standup: sprint 5
 
-<!--
-  INSTRUKTION
-  Håll standupen muntligt, max 15 minuter. Logga sedan kort här, en rad per person.
-  Det ska ta två minuter att fylla i. Stödord räcker.
-  Lägg till ett nytt avsnitt för varje dag, nyaste dagen längst ner.
-  Hinder löses inte på standupen. Skriv vem som hjälper till, och ta det efteråt.
-  Närvaro: Ja / Nej / Sen / Distans.
--->
-
-> **Exempel (Sysslo, sprint 1):**
->
-> ### Tisdag 2026-11-03
->
-> | Namn | Närvaro | Igår | Idag | Hinder |
-> |---|---|---|---|---|
-> | Amir | Ja | Sprint planning | Projektskelett #9 | – |
-> | Sara | Ja | Sprint planning | Skapa hushåll #3, backend | – |
-> | Jonas | Distans | Sprint planning | Lista sysslor #7 | – |
-> | Lina | Ja | Sprint planning | Formulär ny syssla #4 | Vet inte hur datum ska skickas. Jonas hjälper efter standup. |
-
----
 
 ## Måndag 2026-11-23
 
@@ -43,29 +22,34 @@
 | Olena | Distans | Sprint Planning | KAN-46,45| - |
 
 
-## Onsdag ÅÅÅÅ-MM-DD
+## Onsdag 2026-11-25
 
 | Namn | Närvaro | Igår | Idag | Hinder |
 |---|---|---|---|---|
-| | | | | |
-| | | | | |
-| | | | | |
-| | | | | |
+| Anders| Distans| KAN-52| KAN-112| -|
+| Dhannea| Distans| KAN-108| KAN-108,110| -|
+| Arvid| Distans| -| KAN-50| -|
+| Sam| Distans| KAN-114| KAN-34| -|
+| Olena    | Distans        | KAN-111    | KAN-46     | -    |
 
-## Torsdag ÅÅÅÅ-MM-DD
-
-| Namn | Närvaro | Igår | Idag | Hinder |
-|---|---|---|---|---|
-| | | | | |
-| | | | | |
-| | | | | |
-| | | | | |
-
-## Fredag ÅÅÅÅ-MM-DD
+## Torsdag 2026-11-26
 
 | Namn | Närvaro | Igår | Idag | Hinder |
 |---|---|---|---|---|
-| | | | | |
-| | | | | |
-| | | | | |
-| | | | | |
+| Anders | Distans | KAN-112| se över design| - |
+| Dhannea | Distans | KAN-108| KAN-110| - |
+| Arvid | Distans | KAN-50| KAN-50| - |
+| Sam | Distans | KAN-34 | KAN-113, 115| - |
+| Olena | Sjuk | | | - |
+
+
+
+## Fredag 2026-11-27
+
+| Namn | Närvaro | Igår | Idag | Hinder |
+|---|---|---|---|---|
+| Anders| Distans| designidéer|framsidan frontenddesign | -|
+| Dhannea| Distans| | | -|
+| Arvid| Distans| KAN-50 | KAN-50| -|
+| Sam| Distans| deployment research KAN-115| KAN-113| -|
+| Olena    | Sjuk     | KAN-46   | KAN-44| -     |

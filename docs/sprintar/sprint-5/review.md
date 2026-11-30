@@ -1,31 +1,18 @@
-# Sprint review: sprint N
+# Sprint review: sprint 5
 
-<!--
-  INSTRUKTION
-  Del 1 fylls i INNAN reviewn, senast söndag kväll. Det är ert manus.
-  Del 2 fylls i UNDER eller DIREKT EFTER reviewn.
 
-  Reviewn med läraren är ungefär 20 minuter:
-  - Sprintmål och vad som blev klart (2 min)
-  - Demo av fungerande mjukvara (10 min)
-  - Feedback och frågor (8 min)
-
-  Visa bara stories som uppfyller Definition of Done. Halvfärdigt redovisas under "Blev inte klart".
-  Demot ska köras på riktigt, inte med skärmdumpar. Testa det innan.
--->
-
-**Datum:**
-**Deltagare:**
+**Datum:*2026-11-30*
+**Deltagare:*Anders, Arvid, Olena, Sam, Dhannea*
 
 ## Del 1: Förberedelse
 
 ### Sprintmål
 
-<!-- Kopiera från planning.md. -->
+Som en användare vill ha en robust väldesignad reseplanerarhemsida som ligger på molnet.
 
 
 
-**Uppnåddes sprintmålet?** Ja / Delvis / Nej
+**Uppnåddes sprintmålet?*Nej* Ja / Delvis / Nej
 
 ### Blev klart
 
@@ -39,51 +26,59 @@
 
 | Issue | Story | Visas av |
 |---|---|---|
-| | | |
-| | | |
+| KAN-91 | **Access Control – Gemensam behörighetshantering** | Olena |
+| KAN-27 | Redigera information om en befintlig resa | Arvid |
+| KAN-34 | Redigera och ta bort aktiviteter i en resa | Sam |
+| KAN-44 | Återställa lösenord via e-post | Olena |
+| KAN-46 | Visa och redigera kontouppgifter på profilsidan | Olena |
+| KAN-50 | Öppna ett resmål och läsa mer | Arvid |
+| KAN-51 | Visa förslag på aktiviteter vid en destination | Dhannea |
+| KAN-52 | Lägga till resmål eller aktivitet i en reseplan | Anders |
+| KAN-102 | Testanvändare och demo-databas | Sam |
+| KAN-108 | Validera aktivitetsdatum och visa skapare | Dhannea |
+| KAN-111 | Historik över medlemsändringar i en resa | Olena |
+| KAN-112 | Redigera och ta bort destinationer | Anders |
+| KAN-114 | Visa författare för anteckningar | Sam |
+
 
 ### Blev inte klart
 
-<!-- Vad och varför? Det är inget misslyckande, men det ska förklaras. -->
 
 > **Exempel:** #9 Projektskelett blev klart, men databasen körs bara lokalt hos Amir. Vi underskattade hur lång tid Docker-uppsättningen tog.
 
 | Issue | Story | Varför inte klar | Vad händer med den? |
 |---|---|---|---|
-| | | | |
+| KAN-33 | Visa dagens program och nästa aktivitet | Hann inte | Flyttas till sprint 6 |
+| KAN-45 | Ta bort mitt konto | Hann inte | Flyttas till sprint 6 |
+| KAN-110 | Behörighetskontroll för aktiviteter inom en resa | Hann inte | Flyttas till sprint 6 |
+| KAN-113 | Hantering och tillägg av bilder | Hann inte | Flyttas till sprint 6 |
+| KAN-115 | Deployment | Hann inte | Flyttas till sprint 6 |
 
 ### Demoplan
 
-<!-- I vilken ordning visar ni? Vem gör vad? Berätta det som en användares väg genom appen, inte story för story. -->
 
-> **Exempel:**
-> 1. Sara skapar hushållet "Korridor 4B".
-> 2. Lina lägger till tre sysslor.
-> 3. Jonas visar att sysslorna finns kvar efter omladdning.
-
-1.
-2.
-3.
+Olena	    Återställa lösenord via e-post. Visa och redigera kontouppgifter på profilsidan.	         
+Arvid	    Öppna en befintlig resa, redigera reseinformationen och utforska ett resmål.	             
+Dhannea	    Visa aktivitetsförslag för en destination.	KAN-51
+Anders	    Lägga till destinationer och aktiviteter i reseplanen. Redigera och ta bort destinationer.	
+Sam 	    Redigera och ta bort aktiviteter. Visa vem som har skrivit en anteckning.	                
+Dhannea 	Demonstrera validering av aktivitetsdatum och visa vem som har skapat aktiviteten.	       
+Olena	    Visa historik över medlemsändringar genom att en medlem ansluter till eller lämnar resan.	
 
 ### Frågor till läraren
 
-<!-- Något ni vill ha feedback på eller är osäkra på? -->
+- Hur ska redovisning se ut?
 
--
 
 ## Del 2: Efter reviewn
 
 ### Feedback
 
-> **Exempel:** Läraren frågade hur man vet vem som ska göra nästa disk. I deras kollektiv turas man om varje vecka i stället för att tilldela.
+- Bra som det är fokusera på det ni vill.
 
--
--
+- Deployment påverkar inte presentationen så mycket.
 
 ### Ändringar i backloggen
 
-<!-- Nya stories, ändrad prioritet, stories som tagits bort. Länka issues. -->
-
-> **Exempel:** Ny story #15 "Turordning per vecka" som Must. "Tilldela en syssla" (#5) sänks till Should.
-
--
+- KAN-117 Design
+- KAN-115 Som team vill vi deploya Journi och förstå grunderna i deployment
