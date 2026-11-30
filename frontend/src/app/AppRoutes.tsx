@@ -15,6 +15,8 @@ import { NavBar } from "../shared/NavBar";
 import { AppLayout } from "../shared/layout/AppLayout";
 import { UpdateTripPage } from "../pages/UpdateTripPage";
 import { ProfilePage } from "../pages/ProfilePage";
+import { ForgotPasswordPage } from "../features/users/ForgotPasswordPage";
+import { ResetPasswordPage } from "../features/users/ResetPasswordPage";
 import { CityPage } from "../pages/CityPage";
 
 // Public pages use the top navigation.
@@ -54,6 +56,8 @@ export function AppRoutes() {
                 <Route path="/" element={<HomePage />} />
                 <Route path="/login" element={<LoginForm />} />
                 <Route path="/register" element={<CreateAccountPage />} />
+                <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+                <Route path="/reset-password" element={<ResetPasswordPage />} />
             </Route>
 
             {/* Pages requiring login, with the shared sidebar */}

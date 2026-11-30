@@ -47,6 +47,7 @@ class AuthIntegrationTest {
     @Autowired UserRepository users;
     @Autowired com.soda2026.journi.invitation.InvitationService invitations;
     @Autowired PasswordEncoder encoder;
+    @Autowired org.springframework.security.core.session.SessionRegistry sessionRegistry;
     @Autowired com.soda2026.journi.trip.TripService trips;
     @Autowired com.soda2026.journi.tripDestination.TripDestinationService destinations;
     MockMvc mvc;
@@ -78,6 +79,17 @@ class AuthIntegrationTest {
         mvc.perform(post("/api/auth/login").contentType("application/json")
                 .content("{\"email\":\"olena@example.com\",\"password\":\"password123\"}"))
                 .andExpect(status().isForbidden());
+    }
+
+    @Test void expiredRegisteredSessionCanNoLongerAccessAccount() throws Exception {
+        var result = mvc.perform(post("/api/auth/login").with(csrf()).contentType("application/json")
+                .content("{\"email\":\"olena@example.com\",\"password\":\"password123\"}"))
+                .andExpect(status().isOk()).andReturn();
+        var session = (MockHttpSession) result.getRequest().getSession(false);
+        assertNotNull(sessionRegistry.getSessionInformation(session.getId()));
+        sessionRegistry.getSessionInformation(session.getId()).expireNow();
+        mvc.perform(get("/api/auth/me").session(session)).andExpect(status().isUnauthorized());
+        assertTrue(session.isInvalid());
     }
     @Test void registrationHashesPasswordAndSignsIn() throws Exception {
         when(users.saveAndFlush(any())).thenAnswer(call -> {

@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { api, ApiError, clearCsrf } from "./ApiClient";
+import { requestPasswordReset } from "../features/users/PasswordResetApi";
 
 const fetchMock = vi.fn();
 beforeEach(() => { clearCsrf(); vi.stubGlobal("fetch", fetchMock); });
@@ -16,6 +17,20 @@ describe("session API client", () => {
         expect(options.headers.has("Content-Type")).toBe(false);
         expect(options.headers.get("X-CSRF-TOKEN")).toBe("token");
         expect(options.credentials).toBe("include");
+    it("refreshes a stale CSRF session once for a public reset request", async () => {
+        fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ headerName: "X-CSRF-TOKEN", token: "old" })))
+            .mockResolvedValueOnce(new Response('{"message":"Authentication required"}', { status: 401 }))
+            .mockResolvedValueOnce(new Response(JSON.stringify({ headerName: "X-CSRF-TOKEN", token: "fresh" })))
+            .mockResolvedValueOnce(new Response('{"message":"Om kontot finns"}', { status: 202 }));
+        await expect(requestPasswordReset("user@example.com")).resolves.toBeUndefined();
+        expect(fetchMock).toHaveBeenCalledTimes(4);
+        expect(fetchMock.mock.calls[3][1].headers.get("X-CSRF-TOKEN")).toBe("fresh");
+    });
+    it("accepts the password reset 202 JSON response through the real API client", async () => {
+        fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ headerName: "X-CSRF-TOKEN", token: "token" })))
+            .mockResolvedValueOnce(new Response(JSON.stringify({ message: "Om kontot finns skickar vi ett mejl med en återställningslänk." }), { status: 202 }));
+        await expect(requestPasswordReset("user@example.com")).resolves.toBeUndefined();
+        expect(fetchMock.mock.calls[1][0]).toBe("http://localhost:8080/api/auth/password-reset/request");
     });
     it("sends credentials and fetches CSRF before a mutation", async () => {
         fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ headerName: "X-CSRF-TOKEN", token: "token" })))
