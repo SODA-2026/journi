@@ -28,7 +28,7 @@ export function LoginForm() {
         }
     }
 
-    return <form onSubmit={submit}>
+    return <form onSubmit={submit} className="mt-50">
             <h1>Logga in</h1>
             <fieldset disabled={pending}>
                 <label htmlFor="login-email">E-post</label>

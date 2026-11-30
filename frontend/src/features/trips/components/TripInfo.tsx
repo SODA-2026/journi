@@ -136,10 +136,10 @@ export function TripInfo({ tripId }: { tripId: number }) {
         }
     };
 
-    const refreshTrip = async () => {
-        const updatedTrip = await getTripInfo(tripId);
-        setTrip(updatedTrip);
-    };
+    // const refreshTrip = async () => {
+    //     const updatedTrip = await getTripInfo(tripId);
+    //     setTrip(updatedTrip);
+    // };
 
     return (
         <div className="mx-auto max-w-4xl">
