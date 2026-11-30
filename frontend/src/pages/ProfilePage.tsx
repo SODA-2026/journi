@@ -1,0 +1,74 @@
+import { useState } from "react";
+import { Link, useNavigate } from "react-router";
+import { ChevronDown, ChevronRight, KeyRound, LogOut, Mail, Settings } from "lucide-react";
+import { useAuth } from "../context/AuthContext";
+import { ProfileCard } from "../features/users/ProfileCard";
+import { PageHeader } from "../shared/PageHeader";
+
+export function ProfilePage() {
+    const { user, logout } = useAuth();
+    const navigate = useNavigate();
+    const [isLoggingOut, setIsLoggingOut] = useState(false);
+    const [logoutError, setLogoutError] = useState("");
+
+    async function signOut() {
+        if (isLoggingOut) return;
+        setIsLoggingOut(true);
+        setLogoutError("");
+        try {
+            await logout();
+            navigate("/", { replace: true });
+        } catch {
+            setLogoutError("Kunde inte logga ut. Försök igen.");
+        } finally {
+            setIsLoggingOut(false);
+        }
+    }
+
+    return (
+        <>
+            <PageHeader
+                title="Min profil"
+                description="Se dina uppgifter och uppdatera ditt namn och din profilbild."
+            />
+            <ProfileCard key={user?.id} />
+            <details className="group mt-6 w-full overflow-hidden rounded-2xl border border-[#d6e1d9] bg-white">
+                <summary className="flex cursor-pointer list-none items-center gap-3 p-6 font-medium text-[#1d4237] hover:bg-[#f8faf7] sm:px-8 [&::-webkit-details-marker]:hidden">
+                    <Settings size={20} aria-hidden="true" />
+                    <span className="flex-1">Kontoinställningar</span>
+                    <ChevronDown size={18} aria-hidden="true" className="transition-transform group-open:rotate-180" />
+                </summary>
+                <div className="border-t border-[#d6e1d9] px-6 pb-6 sm:px-8">
+                    <div className="flex items-start gap-3 border-b border-[#d6e1d9] py-5">
+                        <Mail size={20} aria-hidden="true" className="mt-1 shrink-0 text-[#526c62]" />
+                        <div className="min-w-0">
+                            <p className="text-sm text-[#526c62]">E-post</p>
+                            <p className="break-all font-medium text-[#1d4237]">{user?.email}</p>
+                            <p className="mt-1 text-sm text-[#526c62]">Används för inloggning och inbjudningar. Kan inte ändras här.</p>
+                        </div>
+                    </div>
+                    <Link
+                        to="/forgot-password"
+                        className="mt-3 flex items-center gap-3 rounded-lg p-3 text-[#1d4237] hover:bg-[#e7efea]"
+                    >
+                        <KeyRound size={20} aria-hidden="true" />
+                        <span className="flex-1">Återställ lösenord</span>
+                        <ChevronRight size={18} aria-hidden="true" className="text-[#526c62]" />
+                    </Link>
+                    <button
+                        type="button"
+                        onClick={signOut}
+                        disabled={isLoggingOut}
+                        className="mt-3 flex w-full items-center gap-3 rounded-lg p-3 text-left text-[#1d4237] hover:bg-[#e7efea] disabled:opacity-50"
+                    >
+                        <LogOut size={20} aria-hidden="true" />
+                        {isLoggingOut ? "Loggar ut…" : "Logga ut"}
+                    </button>
+                    {logoutError && (
+                        <p role="alert" className="mt-2 text-sm text-red-700">{logoutError}</p>
+                    )}
+                </div>
+            </details>
+        </>
+    );
+}

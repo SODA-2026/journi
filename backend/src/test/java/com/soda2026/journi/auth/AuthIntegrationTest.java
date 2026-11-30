@@ -30,6 +30,7 @@ class AuthIntegrationTest {
     @EnableWebSecurity
     @EnableWebMvc
     @Import({SecurityConfig.class, AuthController.class, AuthService.class, UserService.class, UserMapper.class,
+            UserController.class,
             com.soda2026.journi.trip.TripController.class,
             com.soda2026.journi.invitation.InvitationController.class,
             com.soda2026.journi.tripDestination.TripDestinationController.class})
@@ -39,6 +40,7 @@ class AuthIntegrationTest {
             return mock(com.soda2026.journi.tripDestination.TripDestinationService.class);
         }
         @Bean com.soda2026.journi.invitation.InvitationService invitations() { return mock(com.soda2026.journi.invitation.InvitationService.class); }
+        @Bean ProfileImageService profileImages() { return mock(ProfileImageService.class); }
         @Bean UserRepository users() { return mock(UserRepository.class); }
     }
     @Autowired WebApplicationContext context;
@@ -206,4 +208,85 @@ class AuthIntegrationTest {
         mvc.perform(get("/api/auth/csrf")).andExpect(status().isOk()).andExpect(jsonPath("$.token").isNotEmpty());
         mvc.perform(get("/api/auth/me")).andExpect(status().isUnauthorized());
     }
+
+    @Test void userCreationNeverAcceptsClientProvidedPhoto() throws Exception {
+        UserModel existingUser = users.findByEmail("olena@example.com").orElseThrow();
+        String existingPhoto = "/api/profile-images/11111111-1111-1111-1111-111111111111.png";
+        existingUser.setProfileImage(existingPhoto);
+        when(users.saveAndFlush(any())).thenAnswer(call -> {
+            UserModel created = call.getArgument(0);
+            assertNull(created.getProfileImage());
+            created.setId(99L);
+            when(users.findByEmail(created.getEmail())).thenReturn(Optional.of(created));
+            return created;
+        });
+
+        for (String endpoint : new String[]{"/api/auth/register", "/users/create"}) {
+            mvc.perform(post(endpoint).with(csrf())
+                    .with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors
+                            .user(new com.soda2026.journi.security.UserPrincipal(existingUser)))
+                    .contentType("application/json")
+                    .content("{\"name\":\"New user\",\"email\":\"new@example.com\","
+                            + "\"password\":\"password123\",\"profileImage\":\"" + existingPhoto + "\"}"))
+                    .andExpect(status().isCreated())
+                    .andExpect(jsonPath("$.profileImage").isEmpty());
+        }
+        verify(users, times(2)).saveAndFlush(any(UserModel.class));
+        assertEquals(existingPhoto, existingUser.getProfileImage());
+    }
+
+    @Test void profileUpdateUsesSessionIdentityAndPreservesEmailAndPassword() throws Exception {
+        UserModel model = users.findByEmail("olena@example.com").orElseThrow();
+        model.setProfileImage("https://example.com/current.png");
+        String passwordHash = model.getPasswordHash();
+        when(users.findForUpdate(42L)).thenReturn(Optional.of(model));
+        when(users.saveAndFlush(any())).thenAnswer(call -> call.getArgument(0));
+        var result = mvc.perform(post("/api/auth/login").with(csrf()).contentType("application/json")
+                .content("{\"email\":\"olena@example.com\",\"password\":\"password123\"}"))
+                .andExpect(status().isOk()).andReturn();
+        var session = (MockHttpSession) result.getRequest().getSession(false);
+
+        mvc.perform(put("/api/auth/me").session(session).with(csrf()).contentType("application/json")
+                .content("{\"id\":99,\"name\":\" Elena \",\"profileImage\":\"https://example.com/avatar.png\",\"email\":\"other@example.com\",\"password\":\"changed\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(42))
+                .andExpect(jsonPath("$.name").value("Elena"))
+                .andExpect(jsonPath("$.email").value("olena@example.com"))
+                .andExpect(jsonPath("$.profileImage").value("https://example.com/current.png"))
+                .andExpect(jsonPath("$.passwordHash").doesNotExist());
+        assertEquals(passwordHash, model.getPasswordHash());
+        verify(users, never()).findForUpdate(99L);
+        mvc.perform(get("/api/auth/me").session(session))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.name").value("Elena"));
+    }
+
+    @Test void profileRequiresAuthenticationAndCsrf() throws Exception {
+        mvc.perform(put("/api/auth/me").with(csrf()).contentType("application/json")
+                .content("{\"name\":\"Elena\"}"))
+                .andExpect(status().isUnauthorized());
+        var model = users.findByEmail("olena@example.com").orElseThrow();
+        mvc.perform(put("/api/auth/me")
+                .with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors
+                        .user(new com.soda2026.journi.security.UserPrincipal(model)))
+                .contentType("application/json").content("{\"name\":\"Elena\"}"))
+                .andExpect(status().isForbidden());
+        verify(users, never()).saveAndFlush(any());
+    }
+
+    @Test void profileRejectsInvalidNameBeforeChangingUser() throws Exception {
+        var model = users.findByEmail("olena@example.com").orElseThrow();
+        when(users.findForUpdate(42L)).thenReturn(Optional.of(model));
+        var principal = org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors
+                .user(new com.soda2026.journi.security.UserPrincipal(model));
+        for (String body : new String[]{
+                "{\"name\":\"   \"}",
+                "{\"name\":\"" + "x".repeat(101) + "\"}"}) {
+            mvc.perform(put("/api/auth/me").with(principal).with(csrf())
+                    .contentType("application/json").content(body))
+                    .andExpect(status().isBadRequest());
+        }
+        assertEquals("Olena", model.getName());
+        verify(users, never()).saveAndFlush(any());
+    }
+
 }

@@ -13,7 +13,6 @@ export function AddUserForm() {
     email: '',
     name: '',
     password: '',
-    profileImage: '',
   });
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -62,13 +61,6 @@ export function AddUserForm() {
         placeholder="Password"
       />
       <p id="password-requirements">Lösenordet måste innehålla minst 8 tecken.</p>
-      <input
-        type="text"
-        name="profileImage"
-        value={formData.profileImage}
-        onChange={handleChange}
-        placeholder="Profile Image URL"
-      />
       <button type="submit" disabled={pending}>Submit</button>
       {error && <p role="alert">{error}</p>}
     </form>
