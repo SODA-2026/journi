@@ -43,7 +43,7 @@ jobs:
 
       - name: Build backend JAR
         working-directory: backend
-        run: ./mvnw -B package -DskipTests
+        run: bash ./mvnw -B package -DskipTests
 
       - uses: azure/webapps-deploy@v3
         with:
