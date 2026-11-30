@@ -16,9 +16,11 @@ interface DestinationOption {
 interface TripActivitiesProps {
     tripId: number;
     destinations: DestinationOption[];
+    tripStartDate: string;
+    tripEndDate: string;
 }
 
-export function TripActivities({ tripId, destinations }: TripActivitiesProps) {
+export function TripActivities({ tripId, destinations, tripStartDate, tripEndDate }: TripActivitiesProps) {
     const [activities, setActivities] = useState<ActivityResponse[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
@@ -26,7 +28,7 @@ export function TripActivities({ tripId, destinations }: TripActivitiesProps) {
     // Loading data during slow fetching
     useEffect(() => {
         let cancelled = false;
-
+        refreshActivities();
         Promise.all(destinations.map((d) => getActivities(tripId, d.id)))
             .then((lists) => {
                 if (!cancelled) setActivities(lists.flat());
@@ -52,19 +54,23 @@ export function TripActivities({ tripId, destinations }: TripActivitiesProps) {
         );
     }
 
+    const refreshActivities = async () => {
+        // Refetch all activities after creation
+        const lists = await Promise.all(
+            destinations.map((d) => getActivities(tripId, d.id)),
+        );
+        setActivities(lists.flat());
+        setError("");
+    }
+
     return (
         <div className="flex flex-col gap-5">
             <ActivityForm
                 tripId={tripId}
                 destinations={destinations}
-                onCreated={async () => {
-                    // Refetch all activities after creation
-                    const lists = await Promise.all(
-                        destinations.map((d) => getActivities(tripId, d.id)),
-                    );
-                    setActivities(lists.flat());
-                    setError("");
-                }}
+                tripStartDate={tripStartDate}
+                tripEndDate={tripEndDate}
+                onCreated={refreshActivities}
             />
 
             {loading ? (
@@ -88,7 +94,7 @@ export function TripActivities({ tripId, destinations }: TripActivitiesProps) {
             {/* New suggestions of places for every destinations */}
 
             {destinations.map((d) => (
-                <PlaceSuggestions key={d.id} cityId={d.cityId}/>
+                <PlaceSuggestions key={d.id} cityId={d.cityId} cityName={d.label} tripId={tripId} onActivityAdded={refreshActivities}/>
             ))}
         </div>
     );
