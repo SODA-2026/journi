@@ -1,10 +1,5 @@
-import trolltungan from "../images/backgrounds/trolltungan.png"
-import aiView from "../images/backgrounds/Gemini_Generated_Image_fvs7psfvs7psfvs7.jpg"
 import paperBackground from "../images/backgrounds/pappersark.png"
-import scenery1 from "../images/backgrounds/scenery1.jpg"
-import scenery2 from "../images/backgrounds/scenery2.jpg"
 import scenery3 from "../images/backgrounds/scenery3.jpg"
-import scenery4 from "../images/backgrounds/scenery4.jpg"
 import kompass from "../images/icons/kompassikon.png"
 
 export function HomePage() {
