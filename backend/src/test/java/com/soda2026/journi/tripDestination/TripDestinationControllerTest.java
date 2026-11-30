@@ -13,6 +13,7 @@ import java.util.Optional;
 import com.soda2026.journi.trip.TripAccessService;
 import com.soda2026.journi.trip.TripRepository;
 import com.soda2026.journi.tripMember.TripMemberRepository;
+import com.soda2026.journi.tripActivity.TripActivityRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -42,6 +43,7 @@ class TripDestinationControllerTest {
         @Bean TripMemberRepository members() { return mock(TripMemberRepository.class); }
         @Bean UserRepository users() { return mock(UserRepository.class); }
         @Bean TripDestinationRepository repository() { return mock(TripDestinationRepository.class); }
+        @Bean TripActivityRepository activities() { return mock(TripActivityRepository.class); }
         @Bean EntityManager entityManager() { return mock(EntityManager.class); }
     }
 
