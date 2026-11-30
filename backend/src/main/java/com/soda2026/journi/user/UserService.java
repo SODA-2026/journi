@@ -55,7 +55,7 @@ public class UserService {
                 userRequestDTO.getEmail().trim(),
                 userRequestDTO.getName(),
                 passwordEncoder.encode(userRequestDTO.getPassword()),
-                userRequestDTO.getProfileImage()
+                null
         );
 
 

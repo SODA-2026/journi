@@ -4,7 +4,6 @@ export interface UserRequestDTO {
   email: string;
   name: string;
   password: string;
-  profileImage: string;
 }
 
 export interface UserResponseDTO {

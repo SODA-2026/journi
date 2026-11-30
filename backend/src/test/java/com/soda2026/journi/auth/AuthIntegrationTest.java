@@ -197,6 +197,32 @@ class AuthIntegrationTest {
         mvc.perform(get("/api/auth/me")).andExpect(status().isUnauthorized());
     }
 
+    @Test void userCreationNeverAcceptsClientProvidedPhoto() throws Exception {
+        UserModel existingUser = users.findByEmail("olena@example.com").orElseThrow();
+        String existingPhoto = "/api/profile-images/11111111-1111-1111-1111-111111111111.png";
+        existingUser.setProfileImage(existingPhoto);
+        when(users.saveAndFlush(any())).thenAnswer(call -> {
+            UserModel created = call.getArgument(0);
+            assertNull(created.getProfileImage());
+            created.setId(99L);
+            when(users.findByEmail(created.getEmail())).thenReturn(Optional.of(created));
+            return created;
+        });
+
+        for (String endpoint : new String[]{"/api/auth/register", "/users/create"}) {
+            mvc.perform(post(endpoint).with(csrf())
+                    .with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors
+                            .user(new com.soda2026.journi.security.UserPrincipal(existingUser)))
+                    .contentType("application/json")
+                    .content("{\"name\":\"New user\",\"email\":\"new@example.com\","
+                            + "\"password\":\"password123\",\"profileImage\":\"" + existingPhoto + "\"}"))
+                    .andExpect(status().isCreated())
+                    .andExpect(jsonPath("$.profileImage").isEmpty());
+        }
+        verify(users, times(2)).saveAndFlush(any(UserModel.class));
+        assertEquals(existingPhoto, existingUser.getProfileImage());
+    }
+
     @Test void profileUpdateUsesSessionIdentityAndPreservesEmailAndPassword() throws Exception {
         UserModel model = users.findByEmail("olena@example.com").orElseThrow();
         model.setProfileImage("https://example.com/current.png");
