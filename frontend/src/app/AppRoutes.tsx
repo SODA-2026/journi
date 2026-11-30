@@ -13,6 +13,10 @@ import { ExplorePage } from "../features/explore/ExplorePage";
 import { NavBar } from "../shared/NavBar";
 import { AppLayout } from "../shared/layout/AppLayout";
 import { UpdateTripPage } from "../pages/UpdateTripPage";
+import { ProfilePage } from "../pages/ProfilePage";
+import { ForgotPasswordPage } from "../features/users/ForgotPasswordPage";
+import { ResetPasswordPage } from "../features/users/ResetPasswordPage";
+import { CityPage } from "../pages/CityPage";
 
 // Public pages use the top navigation.
 function PublicLayout() {
@@ -51,12 +55,15 @@ export function AppRoutes() {
                 <Route path="/" element={<HomePage />} />
                 <Route path="/login" element={<LoginForm />} />
                 <Route path="/register" element={<CreateAccountPage />} />
+                <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+                <Route path="/reset-password" element={<ResetPasswordPage />} />
             </Route>
 
             {/* Pages requiring login, with the shared sidebar */}
             <Route element={<Protected />}>
                 <Route element={<AppLayout />}>
                     <Route path="/dashboard" element={<MyDashboard />} />
+                    <Route path="/profile" element={<ProfilePage />} />
                     <Route path="/invitations" element={<InvitationsPage />} />
                     <Route path="/trips" element={<MyTripsPage />} />
                     <Route path="/trips/new" element={<CreateTripPage />} />
@@ -66,6 +73,7 @@ export function AppRoutes() {
                         element={<UpdateTripPage />}
                     />
                     <Route path="/explore" element={<ExplorePage />} />
+                    <Route path="/cities/:id" element={<CityPage />} />
                 </Route>
             </Route>
         </Routes>

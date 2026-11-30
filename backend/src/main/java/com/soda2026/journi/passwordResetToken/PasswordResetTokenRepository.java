@@ -20,4 +20,11 @@
                AND token.expiresAt > :now
              """)
      int markUsedIfValid(@Param("tokenHash") String tokenHash, @Param("now") Instant now);
+
+     @Modifying
+     @Query("""
+             UPDATE PasswordResetTokenModel token SET token.usedAt = :now
+             WHERE token.userId = :userId AND token.usedAt IS NULL
+             """)
+     int markAllUsedForUser(@Param("userId") Long userId, @Param("now") Instant now);
  }
