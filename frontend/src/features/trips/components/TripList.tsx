@@ -79,7 +79,7 @@ export function TripList() {
                                     : "Du är inbjuden deltagare"}
                             </p>
                             <p className="text-sm text-[#1d4237]/70">
-                                Skapare: {trip.ownerName}
+                                {trip.ownerId === null ? "Resan saknar ägare" : `Skapare: ${trip.ownerName}`}
                             </p>
                             <p className="text-sm text-[#1d4237]/70">
                                 Avresa {formatDate(trip.startDate)} · Skapad {formatDate(trip.createdAt)}

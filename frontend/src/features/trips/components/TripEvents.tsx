@@ -39,6 +39,12 @@ export function TripEvents({ tripId, refreshVersion = 0 }: TripEventsProps) {
     }, [tripId, refreshVersion]);
 
     function eventMessage(event: TripEvent) {
+        if (event.eventType === "OWNER_DELETED") {
+            return "Ägarens konto har tagits bort. Resan saknar ägare.";
+        }
+        if (event.eventType === "OWNER_CLAIMED") {
+            return event.actorId === user?.id ? "Du tog över ägarskapet." : `${event.actorName ?? "Borttagen användare"} tog över ägarskapet.`;
+        }
         if (event.eventType === "MEMBER_JOINED") {
             return event.memberId === user?.id
                 ? "Du gick med i resan."

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { ChevronDown, ChevronRight, KeyRound, LogOut, Mail, Settings } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
+import { DeleteAccount } from "../features/users/DeleteAccount";
 import { ProfileCard } from "../features/users/ProfileCard";
 import { PageHeader } from "../shared/PageHeader";
 
@@ -9,6 +10,7 @@ export function ProfilePage() {
     const { user, logout } = useAuth();
     const navigate = useNavigate();
     const [isLoggingOut, setIsLoggingOut] = useState(false);
+    const [showDeletion, setShowDeletion] = useState(false);
     const [logoutError, setLogoutError] = useState("");
 
     async function signOut() {
@@ -64,11 +66,19 @@ export function ProfilePage() {
                         <LogOut size={20} aria-hidden="true" />
                         {isLoggingOut ? "Loggar ut…" : "Logga ut"}
                     </button>
+                    <button
+                        type="button"
+                        onClick={() => setShowDeletion(true)}
+                        className="mt-4 rounded-lg px-3 py-2 font-medium text-red-700 hover:bg-red-50"
+                    >
+                        Ta bort mitt konto
+                    </button>
                     {logoutError && (
                         <p role="alert" className="mt-2 text-sm text-red-700">{logoutError}</p>
                     )}
                 </div>
             </details>
+            {showDeletion && <DeleteAccount onCancel={() => setShowDeletion(false)} />}
         </>
     );
 }
