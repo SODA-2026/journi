@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import type { Places } from "../PlacesTypes";
 import { getPlacesByCityId } from "../PlacesApi";
-import { data } from "react-router";
 import PlaceCard from "./PlaceCard";
 
 interface PlaceSuggestionsProps {

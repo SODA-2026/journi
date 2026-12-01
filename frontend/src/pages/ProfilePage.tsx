@@ -1,15 +1,19 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { useNavigate } from "react-router";
 import { ChevronDown, ChevronRight, KeyRound, LogOut, Mail, Settings } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
+import { DeleteAccount } from "../features/users/DeleteAccount";
 import { ProfileCard } from "../features/users/ProfileCard";
+import { ChangePasswordForm } from "../features/users/ChangePasswordForm";
 import { PageHeader } from "../shared/PageHeader";
 
 export function ProfilePage() {
     const { user, logout } = useAuth();
     const navigate = useNavigate();
     const [isLoggingOut, setIsLoggingOut] = useState(false);
+    const [showDeletion, setShowDeletion] = useState(false);
     const [logoutError, setLogoutError] = useState("");
+    const [showPasswordForm, setShowPasswordForm] = useState(false);
 
     async function signOut() {
         if (isLoggingOut) return;
@@ -47,14 +51,18 @@ export function ProfilePage() {
                             <p className="mt-1 text-sm text-[#526c62]">Används för inloggning och inbjudningar. Kan inte ändras här.</p>
                         </div>
                     </div>
-                    <Link
-                        to="/forgot-password"
-                        className="mt-3 flex items-center gap-3 rounded-lg p-3 text-[#1d4237] hover:bg-[#e7efea]"
+                    <button
+                        type="button"
+                        onClick={() => setShowPasswordForm(value => !value)}
+                        aria-expanded={showPasswordForm}
+                        aria-controls="change-password"
+                        className="mt-3 flex w-full items-center gap-3 rounded-lg p-3 text-left text-[#1d4237] hover:bg-[#e7efea]"
                     >
                         <KeyRound size={20} aria-hidden="true" />
-                        <span className="flex-1">Återställ lösenord</span>
-                        <ChevronRight size={18} aria-hidden="true" className="text-[#526c62]" />
-                    </Link>
+                        <span className="flex-1">Ändra lösenord</span>
+                        <ChevronRight size={18} aria-hidden="true" className={`text-[#526c62] ${showPasswordForm ? "rotate-90" : ""}`} />
+                    </button>
+                    {showPasswordForm && <div id="change-password"><ChangePasswordForm /></div>}
                     <button
                         type="button"
                         onClick={signOut}
@@ -64,11 +72,19 @@ export function ProfilePage() {
                         <LogOut size={20} aria-hidden="true" />
                         {isLoggingOut ? "Loggar ut…" : "Logga ut"}
                     </button>
+                    <button
+                        type="button"
+                        onClick={() => setShowDeletion(true)}
+                        className="mt-4 rounded-lg px-3 py-2 font-medium text-red-700 hover:bg-red-50"
+                    >
+                        Ta bort mitt konto
+                    </button>
                     {logoutError && (
                         <p role="alert" className="mt-2 text-sm text-red-700">{logoutError}</p>
                     )}
                 </div>
             </details>
+            {showDeletion && <DeleteAccount onCancel={() => setShowDeletion(false)} />}
         </>
     );
 }

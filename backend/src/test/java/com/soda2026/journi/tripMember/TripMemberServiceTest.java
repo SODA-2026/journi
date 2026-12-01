@@ -25,6 +25,7 @@ class TripMemberServiceTest {
         trip.setId(10L);
         trip.setOwnerId(1L);
         when(entities.find(TripModel.class, 10L)).thenReturn(trip);
+        when(access.lockTrip(10L)).thenReturn(trip);
         UserModel owner = new UserModel();
         owner.setId(1L);
         owner.setName("Olena");
@@ -33,7 +34,7 @@ class TripMemberServiceTest {
     }
 
     @Test
-    void returnsInvitedMembersWithoutStoredRoles() {
+    void returnsOwnerAndMembersWithParticipantCount() {
         TripModel trip = setupTrip();
         UserModel member = new UserModel();
         member.setId(2L);
@@ -43,10 +44,12 @@ class TripMemberServiceTest {
 
         var result = service.getMembers(10L, 1L);
 
-        assertEquals(1, result.size());
-        assertEquals(10L, result.getFirst().tripId());
-        assertEquals(2L, result.getFirst().userId());
-        assertEquals("Sam", result.getFirst().name());
+        assertEquals(2, result.participantCount());
+        assertEquals(2, result.members().size());
+        assertEquals("Olena", result.members().getFirst().name());
+        assertEquals(10L, result.members().getLast().tripId());
+        assertEquals(2L, result.members().getLast().userId());
+        assertEquals("Sam", result.members().getLast().name());
         verify(access).requireTripOwnerOrMember(10L, 1L);
     }
 
@@ -70,7 +73,7 @@ class TripMemberServiceTest {
 
         service.removeMember(10L, 2L, 1L);
 
-        verify(access).requireTripOwner(10L, 1L);
+        verify(access).requireTripOwnerForUpdate(10L, 1L);
         verify(repository).delete(member);
         verify(entities).persist(argThat(value -> value instanceof TripMemberEventModel event
                 && event.getEventType() == TripMemberEventType.MEMBER_REMOVED
@@ -108,6 +111,7 @@ class TripMemberServiceTest {
         TripModel trip = setupTrip();
         var trips = mock(com.soda2026.journi.trip.TripRepository.class);
         when(trips.findById(10L)).thenReturn(Optional.of(trip));
+        when(trips.findForUpdate(10L)).thenReturn(Optional.of(trip));
         var realAccess = new TripAccessService(trips, repository);
         var memberService = new TripMemberService(repository, entities, realAccess);
         UserModel user = new UserModel();

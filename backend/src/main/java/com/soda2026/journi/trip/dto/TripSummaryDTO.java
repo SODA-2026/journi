@@ -9,5 +9,6 @@ public record TripSummaryDTO(
         String ownerName,
         String title,
         Instant createdAt,
-        LocalDate startDate
+        LocalDate startDate,
+        long participantCount
 ) {}

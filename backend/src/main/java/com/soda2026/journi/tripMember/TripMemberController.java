@@ -1,7 +1,7 @@
  package com.soda2026.journi.tripMember;
 
  import com.soda2026.journi.security.UserPrincipal;
- import com.soda2026.journi.tripMember.dto.TripMemberResponse;
+ import com.soda2026.journi.tripMember.dto.TripMembersResponse;
  import com.soda2026.journi.tripMember.dto.TripMemberEventResponse;
  import jakarta.validation.constraints.Positive;
  import org.springframework.http.HttpStatus;
@@ -26,7 +26,7 @@
      }
 
      @GetMapping
-     public List<TripMemberResponse> getMembers(
+     public TripMembersResponse getMembers(
              @PathVariable("tripId") @Positive Long tripId,
              @AuthenticationPrincipal UserPrincipal user
      ) {
