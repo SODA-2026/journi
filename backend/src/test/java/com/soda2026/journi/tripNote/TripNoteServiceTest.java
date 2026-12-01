@@ -23,7 +23,7 @@ class TripNoteServiceTest {
     private final UserRepository users = mock(UserRepository.class);
     private final TripMemberRepository members = mock(TripMemberRepository.class);
     private final TripNoteService service =
-            new TripNoteService(notes, trips, users, members, new TripNoteMapper());
+            new TripNoteService(notes, trips, users, members, new TripNoteMapper(), org.mockito.Mockito.mock(com.soda2026.journi.tripEvent.TripEventService.class));
 
     @Test
     void ownerCreatesNoteAndIsStoredAsAuthor() {

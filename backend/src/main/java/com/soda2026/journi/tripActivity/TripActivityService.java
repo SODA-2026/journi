@@ -1,5 +1,7 @@
  package com.soda2026.journi.tripActivity;
 
+ import com.soda2026.journi.tripEvent.TripEventService;
+ import com.soda2026.journi.tripMember.TripMemberEventType;
  import com.soda2026.journi.place.PlaceModel;
  import com.soda2026.journi.place.PlaceRepository;
  import com.soda2026.journi.trip.TripModel;
@@ -36,8 +38,9 @@
      private final TripDestinationService tripDestinationService;
      private final UserRepository userRepository;
      private final TripAccessService tripAccessService;
+     private final TripEventService tripEventService;
 
-     public TripActivityService(TripActivityRepository repository, TripActivityMapper mapper, TripDestinationRepository tripDestinationRepository, PlaceRepository placeRepository, TripRepository tripRepository, TripDestinationService tripDestinationService, UserRepository userRepository, TripAccessService tripAccessService) {
+     public TripActivityService(TripActivityRepository repository, TripActivityMapper mapper, TripDestinationRepository tripDestinationRepository, PlaceRepository placeRepository, TripRepository tripRepository, TripDestinationService tripDestinationService, UserRepository userRepository, TripAccessService tripAccessService, TripEventService tripEventService) {
          this.repository = repository;
          this.mapper = mapper;
          this.tripDestinationRepository = tripDestinationRepository;
@@ -46,6 +49,7 @@
          this.tripDestinationService = tripDestinationService;
          this.userRepository = userRepository;
          this.tripAccessService = tripAccessService;
+         this.tripEventService = tripEventService;
      }
 
 
@@ -80,7 +84,9 @@
          TripActivityModel activity = mapper.toEntity(request, destination, place);
          activity.setCreatedBy(getCreator(userId));
 
-         return mapper.toDto(repository.save(activity));
+         TripActivityModel saved = repository.save(activity);
+         tripEventService.recordEvent(tripId, saved.getId(), saved.getName(), TripMemberEventType.ACTIVITY_CREATED, userId);
+         return mapper.toDto(saved);
      }
 
      private UserModel getCreator(Long userId){
@@ -114,7 +120,9 @@
          validateActivityDate(trip, dto.activityDate());
 
          mapper.updateEntity(dto, activity);
-         return mapper.toDto(repository.save(activity));
+         TripActivityModel saved = repository.save(activity);
+         tripEventService.recordEvent(trip.getId(), saved.getId(), saved.getName(), TripMemberEventType.ACTIVITY_UPDATED, userId);
+         return mapper.toDto(saved);
      }
 
      @Transactional
@@ -133,6 +141,7 @@
                  .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Activity not found"));
          tripAccessService.requireTripOwnerOrMember(
                  activity.getTripDestination().getTrip().getId(), userId);
+         tripEventService.recordEvent(activity.getTripDestination().getTrip().getId(), id, activity.getName(), TripMemberEventType.ACTIVITY_DELETED, userId);
          repository.deleteById(id);
      }
 
@@ -170,7 +179,7 @@
             tripDestinationService.createDestination(
                     trip,
                     cityId,
-                    orderIndex
+                    orderIndex, userId
             );
 
             destination = tripDestinationRepository
@@ -192,7 +201,8 @@
         activity.setName(place.getName());
         activity.setCreatedBy(getCreator(userId));
 
-        repository.save(activity);
+        TripActivityModel saved = repository.save(activity);
+        tripEventService.recordEvent(tripId, saved.getId(), saved.getName(), TripMemberEventType.ACTIVITY_CREATED, userId);
     }
 
 

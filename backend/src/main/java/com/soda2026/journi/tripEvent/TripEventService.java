@@ -40,6 +40,17 @@ public class TripEventService {
         ));
     }
 
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void recordEvent(Long tripId, Long entityId, String entityName,
+                            TripMemberEventType eventType, Long actorId) {
+        var actor = entityManager.find(com.soda2026.journi.user.UserModel.class, actorId);
+        if (actor == null) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                    org.springframework.http.HttpStatus.UNAUTHORIZED, "Authenticated user not found");
+        }
+        recordEvent(tripId, entityId, entityName, eventType, actorId, actor.getName());
+    }
+
     @Transactional(readOnly = true)
     public List<TripMemberEventResponse> getMemberEvents(Long tripId, Long requesterId) {
         tripAccessService.requireTripOwnerOrMember(tripId, requesterId);

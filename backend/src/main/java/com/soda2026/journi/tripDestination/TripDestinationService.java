@@ -1,5 +1,7 @@
  package com.soda2026.journi.tripDestination;
 
+ import com.soda2026.journi.tripEvent.TripEventService;
+ import com.soda2026.journi.tripMember.TripMemberEventType;
  import com.soda2026.journi.city.CityModel;
  import com.soda2026.journi.country.CountryModel;
  import com.soda2026.journi.tripDestination.dto.CreateTripDestinationRequest;
@@ -31,19 +33,20 @@
      private final TripDestinationMapper mapper;
      private final TripAccessService tripAccessService;
      private final TripActivityRepository tripActivityRepository;
+     private final TripEventService tripEventService;
 
      public TripDestinationService(
              TripDestinationRepository repository,
              EntityManager entityManager,
              TripDestinationMapper mapper,
              TripAccessService tripAccessService,
-             TripActivityRepository tripActivityRepository
-     ) {
+             TripActivityRepository tripActivityRepository, TripEventService tripEventService) {
          this.repository = repository;
          this.entityManager = entityManager;
          this.mapper = mapper;
          this.tripAccessService = tripAccessService;
          this.tripActivityRepository = tripActivityRepository;
+         this.tripEventService = tripEventService;
      }
 
      @Transactional(readOnly = true)
@@ -69,7 +72,10 @@
          }
 
          tripAccessService.requireTripOwnerOrMember(tripId, userId);
-         return createDestination(tripId, request);
+         TripDestinationResponse saved = createDestination(tripId, request);
+         CityModel city = entityManager.find(CityModel.class, request.cityId());
+         tripEventService.recordEvent(tripId, saved.id(), city.getName(), TripMemberEventType.DESTINATION_ADDED, userId);
+         return saved;
      }
 
      @Transactional
@@ -110,6 +116,11 @@
              @NotNull @Positive Long cityId,
              @NotNull @PositiveOrZero Integer orderIndex
      ) {
+         return createDestination(trip, cityId, orderIndex, trip.getOwnerId());
+     }
+
+     @Transactional
+     public TripDestinationResponse createDestination(TripModel trip, Long cityId, Integer orderIndex, Long actorId) {
          CityModel city = entityManager.find(CityModel.class, cityId);
          if (city == null) {
              throw new ResponseStatusException(HttpStatus.NOT_FOUND, "City not found");
@@ -122,6 +133,7 @@
          }
          TripDestinationModel destination = new TripDestinationModel(trip, city, orderIndex);
          TripDestinationModel saved = repository.save(destination);
+         tripEventService.recordEvent(trip.getId(), saved.getId(), city.getName(), TripMemberEventType.DESTINATION_ADDED, actorId);
          return mapper.toDto(saved);
      }
 
@@ -167,6 +179,7 @@
              reordered.add(destination);
          }
          repository.saveAll(reordered);
+         tripEventService.recordEvent(tripId, null, "Resmålens ordning", TripMemberEventType.DESTINATION_UPDATED, userId);
 
          return reordered.stream().map(mapper::toDto).toList();
      }
@@ -184,6 +197,7 @@
                          HttpStatus.NOT_FOUND, "Destination not found"
                  ));
 
+         tripEventService.recordEvent(tripId, destinationId, destination.getCity().getName(), TripMemberEventType.DESTINATION_REMOVED, userId);
          tripActivityRepository.deleteAllByTripDestination_Id(destinationId);
          repository.delete(destination);
          repository.flush();
@@ -236,6 +250,7 @@
         TripDestinationModel destination =
                 new TripDestinationModel(trip, city, 0);
          TripDestinationModel saved = repository.save(destination);
+        tripEventService.recordEvent(trip.getId(), saved.getId(), city.getName(), TripMemberEventType.DESTINATION_ADDED, trip.getOwnerId());
 
          return mapper.toDto(saved);
      }
