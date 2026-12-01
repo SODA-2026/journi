@@ -38,7 +38,7 @@ public class UserController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void changePassword(@Valid @RequestBody ChangePasswordRequestDTO data,
             @AuthenticationPrincipal UserPrincipal user, HttpServletRequest request) {
-        if (!rateLimiter.allow("change-password", request.getRemoteAddr(), null)) {
+        if (!rateLimiter.allowPasswordChange(request.getRemoteAddr(), user.getId())) {
             throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS,
                     "För många försök. Vänta en minut och försök igen.");
         }

@@ -136,6 +136,10 @@ class PasswordChangeIntegrationTest {
                     .andExpect(status().isBadRequest());
             mvc.perform(post("/api/users/me/password")
                     .session(first).with(csrf())
+                    .contentType("application/json").content(body.replace("old-password", "å".repeat(37))))
+                    .andExpect(status().isBadRequest());
+            mvc.perform(post("/api/users/me/password")
+                    .session(first).with(csrf())
                     .contentType("application/json").content(body))
                     .andExpect(status().isNoContent());
             mvc.perform(get("/api/auth/me").session(first))
@@ -164,15 +168,19 @@ class PasswordChangeIntegrationTest {
                 .andReturn().getRequest().getSession(false);
     }
 
-    @Test void repeatedWrongPasswordsAreLimitedWithoutChangingTheAccount() throws Exception {
+    @Test void repeatedWrongPasswordsAreLimitedAcrossAddressesWithoutChangingTheAccount() throws Exception {
         var mvc = MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
         var session = login(mvc, "old-password");
         String address = "kan126-" + UUID.randomUUID();
         String body = "{\"currentPassword\":\"wrong-password\",\"newPassword\":\"new-password\",\"confirmPassword\":\"new-password\"}";
         try {
             for (int attempt = 0; attempt < 6; attempt++) {
+                String attemptAddress = address + "-" + attempt;
                 mvc.perform(post("/api/users/me/password").session(session).with(csrf())
-                        .with(request -> { request.setRemoteAddr(address); return request; })
+                        .with(request -> {
+                            request.setRemoteAddr(attemptAddress);
+                            return request;
+                        })
                         .contentType("application/json").content(body))
                         .andExpect(status().is(attempt < 5 ? 400 : 429));
             }
