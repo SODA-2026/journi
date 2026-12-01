@@ -52,7 +52,7 @@
          );
      }
 
-     public TripInfoDTO toTripInfoDTO(TripModel tripModel, List<TripDestinationModel> destinations, long participantCount){
+     public TripInfoDTO toTripInfoDTO(TripModel tripModel, List<TripDestinationModel> destinations){
          return new TripInfoDTO(
                  tripModel.getId(),
                  tripModel.getOwnerId(),
@@ -61,7 +61,6 @@
                  tripModel.getStartDate(),
                  tripModel.getEndDate(),
                  tripModel.getCreatedAt(),
-                 participantCount,
                  destinations.stream()
                          .map(tripDestinationMapper::toTripDestinationSummaryDTO)
                          .toList()

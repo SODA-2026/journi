@@ -122,8 +122,7 @@ package com.soda2026.journi.trip;
                          "Hittade ingen resa" ));
 
          List<TripDestinationModel> destinations = tripDestinationRepository.findAllByTrip_IdOrderByOrderIndexAsc(tripId);
-         long memberCount = countMembersByTripIds(List.of(tripId)).getOrDefault(tripId, 0L);
-         return tripMapper.toTripInfoDTO(trip, destinations, countParticipants(trip.getOwnerId(), memberCount));
+         return tripMapper.toTripInfoDTO(trip, destinations);
      }
 
      @Transactional

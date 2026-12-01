@@ -34,7 +34,7 @@ class TripMemberServiceTest {
     }
 
     @Test
-    void returnsInvitedMembersWithoutStoredRoles() {
+    void returnsOwnerAndMembersWithParticipantCount() {
         TripModel trip = setupTrip();
         UserModel member = new UserModel();
         member.setId(2L);
@@ -44,10 +44,12 @@ class TripMemberServiceTest {
 
         var result = service.getMembers(10L, 1L);
 
-        assertEquals(1, result.size());
-        assertEquals(10L, result.getFirst().tripId());
-        assertEquals(2L, result.getFirst().userId());
-        assertEquals("Sam", result.getFirst().name());
+        assertEquals(2, result.participantCount());
+        assertEquals(2, result.members().size());
+        assertEquals("Olena", result.members().getFirst().name());
+        assertEquals(10L, result.members().getLast().tripId());
+        assertEquals(2L, result.members().getLast().userId());
+        assertEquals("Sam", result.members().getLast().name());
         verify(access).requireTripOwnerOrMember(10L, 1L);
     }
 

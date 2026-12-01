@@ -181,22 +181,9 @@ export function TripInfo({ tripId }: { tripId: number }) {
                     <TripMembers
                         key={`${trip.id}:${trip.ownerId}`}
                         tripId={trip.id}
-                        participantCount={trip.participantCount}
                         currentUserId={user?.id}
-                        owner={trip.ownerId === null ? null : {
-                            tripId: trip.id,
-                            userId: trip.ownerId,
-                            name: trip.ownerName ?? "Ägare",
-                        }}
                         canRemoveMembers={user?.id === trip.ownerId}
-                        onRemoved={() => {
-                            setEventsVersion((current) => current + 1);
-                            return getTripInfo(trip.id)
-                                .then(({ participantCount }) => {
-                                    setTrip(current => current && { ...current, participantCount });
-                                })
-                                .catch(() => setError("Deltagarantalet kunde inte uppdateras. Ladda om sidan."));
-                        }}
+                        onRemoved={() => setEventsVersion((current) => current + 1)}
                     />
                 </header>
 

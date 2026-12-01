@@ -52,7 +52,6 @@ export interface TripDestination {
 }
 
 export interface TripInfoType {
-    participantCount: number;
     ownerId: number | null;
     ownerName: string | null;
     id: number;

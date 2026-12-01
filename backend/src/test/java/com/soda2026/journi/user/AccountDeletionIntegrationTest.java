@@ -147,7 +147,7 @@ class AccountDeletionIntegrationTest {
         TripModel trip = trip(owner);
         join(trip, participant);
         assertEquals(2, tripService.findMyTrips(participant.getId()).getFirst().participantCount());
-        assertEquals(2, tripService.getTripInfo(trip.getId(), participant.getId()).participantCount());
+        assertEquals(2, memberships.getMembers(trip.getId(), participant.getId()).participantCount());
         assertEquals(1, deletion.preview(owner.getId()).trips().getFirst().otherParticipants());
         var note = notes.saveAndFlush(new TripNoteModel(trip, owner, "Shared content"));
         new TransactionTemplate(transactions).executeWithoutResult(status -> entityManager.persist(
@@ -155,6 +155,7 @@ class AccountDeletionIntegrationTest {
                         owner.getId(), owner.getName())));
         deletion.deleteAccount(owner.getId(), request(owner, List.of(choice(trip, AccountDeletionRequest.Action.KEEP))));
         assertNull(trips.findById(trip.getId()).orElseThrow().getOwnerId());
+        assertEquals(1, memberships.getMembers(trip.getId(), participant.getId()).participantCount());
         var visible = tripService.findMyTrips(participant.getId());
         assertTrue(visible.stream().anyMatch(row -> row.tripId().equals(trip.getId())
                 && row.ownerId() == null && row.participantCount() == 1));

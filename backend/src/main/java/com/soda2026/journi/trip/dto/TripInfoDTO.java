@@ -15,7 +15,6 @@ public record TripInfoDTO(
         LocalDate startDate,
         LocalDate endDate,
         Instant createdAt,
-        long participantCount,
         List<TripDestinationSummaryDTO> destinations
 
         ) {}
