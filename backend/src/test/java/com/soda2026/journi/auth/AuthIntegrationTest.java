@@ -41,6 +41,11 @@ class AuthIntegrationTest {
         }
         @Bean com.soda2026.journi.invitation.InvitationService invitations() { return mock(com.soda2026.journi.invitation.InvitationService.class); }
         @Bean ProfileImageService profileImages() { return mock(ProfileImageService.class); }
+        @Bean AccountDeletionService deletion() { return mock(AccountDeletionService.class); }
+        @Bean com.soda2026.journi.passwordResetToken.PasswordResetRateLimiter limiter() {
+            return new com.soda2026.journi.passwordResetToken.PasswordResetRateLimiter();
+        }
+        @Bean com.soda2026.journi.trip.TripOwnershipService ownership() { return mock(com.soda2026.journi.trip.TripOwnershipService.class); }
         @Bean UserRepository users() { return mock(UserRepository.class); }
     }
     @Autowired WebApplicationContext context;

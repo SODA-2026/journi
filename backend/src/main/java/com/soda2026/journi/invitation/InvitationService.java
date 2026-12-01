@@ -61,12 +61,7 @@ public class InvitationService {
     // After waiting for the trip lock, duplicate checks must see the latest committed invitations.
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public InvitationResponseDto sendInvitation(InvitationRequestDto invitationRequest, Long userId) {
-        tripAccessService.requireTripOwner(invitationRequest.tripId(), userId);
-
-        // Serialize invitations for a trip, including duplicate requests from different tabs.
-        TripModel trip = tripRepository.findForUpdate(invitationRequest.tripId())
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Trip not found"));
+        TripModel trip = tripAccessService.requireTripOwnerForUpdate(invitationRequest.tripId(), userId);
 
         UserModel invitee = userRepository.findByEmail(invitationRequest.email().trim())
                 .orElseThrow(() -> new ResponseStatusException(
@@ -114,6 +109,12 @@ public class InvitationService {
 
     @Transactional
     public InvitationResponseDto respondToInvitation(Long invitationId, Long userId, boolean accept) {
+        Long tripId = invitationRepository.findTripIdById(invitationId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Invitation not found"));
+        TripModel trip = tripAccessService.lockTrip(tripId);
+        if (trip.getOwnerId() == null) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Resan saknar ägare. Inbjudan gäller inte längre.");
+        }
         InvitationModel invitation = invitationRepository.findForUpdate(invitationId)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Invitation not found"));

@@ -42,6 +42,6 @@
      }
 
      private String authorName(TripNoteModel note) {
-         return note.getAuthor() == null ? null : note.getAuthor().getName();
+         return note.getAuthor() == null ? "Borttagen användare" : note.getAuthor().getName();
      }
  }

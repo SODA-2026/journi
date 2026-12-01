@@ -76,7 +76,7 @@ package com.soda2026.journi.trip;
 
     @Transactional
     public void delete(Long id, Long currentUserId) {
-        tripAccessService.requireTripOwner(id, currentUserId);
+        tripAccessService.requireTripOwnerForUpdate(id, currentUserId);
         tripRepository.deleteById(id);
     }
 
@@ -107,7 +107,7 @@ package com.soda2026.journi.trip;
 
      @Transactional
      public UpdateTripResponseDTO updateTrip(Long tripId, Long userId, UpdateTripRequestDTO dto){
-         tripAccessService.requireTripOwner(tripId, userId);
+         tripAccessService.requireTripOwnerForUpdate(tripId, userId);
 
          TripModel trip = tripRepository.findById(tripId)
                  .orElseThrow(()-> new ResponseStatusException(

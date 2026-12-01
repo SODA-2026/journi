@@ -50,7 +50,7 @@
              @NotNull @Positive Long userId,
              Long requesterId
      ) {
-         tripAccessService.requireTripOwner(tripId, requesterId);
+         tripAccessService.requireTripOwnerForUpdate(tripId, requesterId);
          TripModel trip = getTrip(tripId);
          requireNonOwnerMember(trip, userId);
          TripMemberModel member = getMember(tripId, userId);
@@ -71,6 +71,7 @@
 
      @Transactional
      public void leaveTrip(@NotNull @Positive Long tripId, Long requesterId) {
+         TripModel lockedTrip = tripAccessService.lockTrip(tripId);
          tripAccessService.requireTripOwnerOrMember(tripId, requesterId);
          TripModel trip = getTrip(tripId);
          requireNonOwnerMember(trip, requesterId);
@@ -84,6 +85,10 @@
                  member.getUser().getName()
          ));
          repository.delete(member);
+         repository.flush();
+         if (lockedTrip.getOwnerId() == null && repository.countById_TripId(tripId) == 0) {
+             entityManager.remove(lockedTrip);
+         }
      }
 
      @Transactional(readOnly = true)

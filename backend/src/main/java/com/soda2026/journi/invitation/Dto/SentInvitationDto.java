@@ -7,5 +7,6 @@ public record SentInvitationDto(
         Long tripId,
         String tripTitle,
         String inviteeEmail,
-        InvitationStatus status
+        InvitationStatus status,
+        boolean participating
 ) {}

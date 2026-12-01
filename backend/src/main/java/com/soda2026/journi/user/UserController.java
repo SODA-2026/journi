@@ -2,6 +2,11 @@ package com.soda2026.journi.user;
 
 import com.soda2026.journi.security.UserPrincipal;
 import jakarta.validation.Valid;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.Cookie;
+import org.springframework.security.core.context.SecurityContextHolder;
+import com.soda2026.journi.passwordResetToken.PasswordResetRateLimiter;
 import org.springframework.core.io.Resource;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
@@ -20,11 +25,39 @@ import java.util.Map;
 public class UserController {
 
     private final UserService userService;
+    private final AccountDeletionService accountDeletion;
+    private final PasswordResetRateLimiter rateLimiter;
     private final ProfileImageService profileImageService;
 
-    public UserController(UserService userService, ProfileImageService profileImageService) {
+    public UserController(UserService userService, ProfileImageService profileImageService,
+                          AccountDeletionService accountDeletion, PasswordResetRateLimiter rateLimiter) {
+        this.accountDeletion = accountDeletion;
+        this.rateLimiter = rateLimiter;
         this.userService = userService;
         this.profileImageService = profileImageService;
+    }
+
+    @GetMapping("/api/users/me/deletion-preview")
+    public AccountDeletionPreview deletionPreview(@AuthenticationPrincipal UserPrincipal user) {
+        return accountDeletion.preview(user.getId());
+    }
+
+    @PostMapping("/api/users/me/deletion")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteAccount(@Valid @RequestBody AccountDeletionRequest data,
+            @AuthenticationPrincipal UserPrincipal user, HttpServletRequest request, HttpServletResponse response) {
+        if (!rateLimiter.allow("account-delete", request.getRemoteAddr(), null)) {
+            throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "För många försök. Vänta en minut och försök igen.");
+        }
+        accountDeletion.deleteAccount(user.getId(), data);
+        var session = request.getSession(false);
+        if (session != null) session.invalidate();
+        SecurityContextHolder.clearContext();
+        var cookie = new Cookie("JSESSIONID", "");
+        cookie.setPath("/");
+        cookie.setMaxAge(0);
+        cookie.setHttpOnly(true);
+        response.addCookie(cookie);
     }
 
     @GetMapping("/users")

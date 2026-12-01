@@ -44,7 +44,7 @@
          return new TripSummaryDTO(
                  trip.getId(),
                  trip.getOwnerId(),
-                 trip.getOwner().getName(),
+                 trip.getOwner() == null ? null : trip.getOwner().getName(),
                  trip.getTitle(),
                  trip.getCreatedAt(),
                  trip.getStartDate()
@@ -55,7 +55,7 @@
          return new TripInfoDTO(
                  tripModel.getId(),
                  tripModel.getOwnerId(),
-                 tripModel.getOwner().getName(),
+                 tripModel.getOwner() == null ? null : tripModel.getOwner().getName(),
                  tripModel.getTitle(),
                  tripModel.getStartDate(),
                  tripModel.getEndDate(),
