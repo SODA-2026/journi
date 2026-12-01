@@ -26,6 +26,7 @@ const trip = {
     id: 10,
     title: "First trip",
     ownerId: 1,
+    participantCount: 2,
     ownerName: "Trip owner",
     destinations: [],
     startDate: "2026-12-01",
@@ -136,9 +137,26 @@ it("shows who joined to the owner and other participants", async () => {
     expect(screen.queryByText("Du gick med i resan.")).not.toBeInTheDocument();
 });
 
+it.each([1, null])("shows the roster to a participant without removal controls when owner is %s", async (ownerId) => {
+    auth.user.id = 2;
+    vi.mocked(getTripInfo).mockResolvedValue({ ...trip, ownerId, participantCount: ownerId === null ? 2 : 3 });
+    vi.mocked(getTripMembers).mockResolvedValue([
+        { tripId: 10, userId: 2, name: "Anna Andersson" },
+        { tripId: 10, userId: 3, name: "Sam" },
+    ]);
+
+    renderTripRoute();
+
+    expect(await screen.findByText("Sam")).toBeInTheDocument();
+    expect(screen.getByText("Anna Andersson (du)")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: ownerId === null ? "Deltagare (2)" : "Deltagare (3)" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Ta bort Sam" })).not.toBeInTheDocument();
+});
+
 it("refreshes history after removal and addresses the owner as Du", async () => {
     vi.spyOn(window, "confirm").mockReturnValue(true);
-    vi.mocked(getTripInfo).mockResolvedValue(trip);
+    vi.mocked(getTripInfo).mockResolvedValueOnce(trip)
+        .mockResolvedValue({ ...trip, participantCount: 1 });
     vi.mocked(getTripMembers).mockResolvedValue([{ tripId: 10, userId: 2, name: "Sam" }]);
     vi.mocked(removeTripMember).mockResolvedValue(undefined);
     vi.mocked(getTripEvents).mockResolvedValueOnce([])
@@ -149,6 +167,7 @@ it("refreshes history after removal and addresses the owner as Du", async () => 
     fireEvent.click(await screen.findByRole("button", { name: "Ta bort Sam" }));
     expect(await screen.findByText("Du tog bort Sam från resan.")).toBeInTheDocument();
     expect(removeTripMember).toHaveBeenCalledWith(10, 2);
+    expect(await screen.findByRole("heading", { name: "Deltagare (1)" })).toBeInTheDocument();
 });
 
 it("clears the previous trip error on navigation", async () => {

@@ -84,6 +84,7 @@ export function TripList() {
                             <p className="text-sm text-[#1d4237]/70">
                                 Avresa {formatDate(trip.startDate)} · Skapad {formatDate(trip.createdAt)}
                             </p>
+                            <p className="text-sm text-[#1d4237]/70">Deltagare ({trip.participantCount})</p>
                         </div>
 
                         {isOwner && (

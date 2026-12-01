@@ -35,6 +35,7 @@ export interface TripFormErrors {
 }
 
 export interface TripSummary {
+    participantCount: number;
     ownerId: number | null;
     ownerName: string | null;
     tripId: number;
@@ -51,6 +52,7 @@ export interface TripDestination {
 }
 
 export interface TripInfoType {
+    participantCount: number;
     ownerId: number | null;
     ownerName: string | null;
     id: number;

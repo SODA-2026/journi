@@ -147,6 +147,11 @@ export function TripInfo({ tripId }: { tripId: number }) {
                     <h1 className="text-3xl font-bold tracking-tight text-[#1d4237]">
                         {trip.title}
                     </h1>
+                    {trip.ownerId !== null && (
+                        <p className="mt-1 font-medium text-[#235e4f]">
+                            Ägare: {user?.id === trip.ownerId ? "Du" : trip.ownerName}
+                        </p>
+                    )}
                     <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-[#526c62]">
                         <p>
                             <span className="font-medium text-[#1d4237]">
@@ -173,9 +178,26 @@ export function TripInfo({ tripId }: { tripId: number }) {
                     )}
                     {user?.id === trip.ownerId && <SentInvitations tripId={trip.id} />}
                     {user && user.id !== trip.ownerId && <LeaveTripButton tripId={trip.id} ownerless={trip.ownerId === null} />}
-                    {user?.id === trip.ownerId && (
-                        <TripMembers key={trip.id} tripId={trip.id} onRemoved={() => setEventsVersion((current) => current + 1)} />
-                    )}
+                    <TripMembers
+                        key={`${trip.id}:${trip.ownerId}`}
+                        tripId={trip.id}
+                        participantCount={trip.participantCount}
+                        currentUserId={user?.id}
+                        owner={trip.ownerId === null ? null : {
+                            tripId: trip.id,
+                            userId: trip.ownerId,
+                            name: trip.ownerName ?? "Ägare",
+                        }}
+                        canRemoveMembers={user?.id === trip.ownerId}
+                        onRemoved={() => {
+                            setEventsVersion((current) => current + 1);
+                            return getTripInfo(trip.id)
+                                .then(({ participantCount }) => {
+                                    setTrip(current => current && { ...current, participantCount });
+                                })
+                                .catch(() => setError("Deltagarantalet kunde inte uppdateras. Ladda om sidan."));
+                        }}
+                    />
                 </header>
 
                 <div className="grid gap-6 p-5 sm:p-8 lg:grid-cols-[1.1fr_0.9fr]">

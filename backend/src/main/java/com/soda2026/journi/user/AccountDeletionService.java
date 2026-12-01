@@ -64,8 +64,10 @@ public class AccountDeletionService {
         var state = new StringBuilder();
         for (TripModel trip : accessible.stream().sorted(Comparator.comparing(TripModel::getId)).toList()) {
             var participants = members.findAllById_TripIdOrderById_UserIdAsc(trip.getId());
-            int others = (int) participants.stream()
-                    .filter(member -> !member.getUser().getId().equals(userId)).count();
+            long nonOwnerMembers = participants.stream()
+                    .filter(member -> !Objects.equals(member.getUser().getId(), trip.getOwnerId()))
+                    .count();
+            long others = TripService.countParticipants(trip.getOwnerId(), nonOwnerMembers) - 1;
             rows.add(new AccountDeletionPreview.Trip(trip.getId(), trip.getTitle(),
                     Objects.equals(trip.getOwnerId(), userId), trip.getOwnerId() == null, others));
             state.append(trip.getId()).append(':').append(trip.getOwnerId()).append(':')

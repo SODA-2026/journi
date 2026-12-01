@@ -11,6 +11,8 @@ package com.soda2026.journi.trip;
 
  import java.time.LocalDate;
  import java.util.List;
+ import java.util.Map;
+ import java.util.stream.Collectors;
 
  @Service
  public class TripService {
@@ -82,15 +84,33 @@ package com.soda2026.journi.trip;
 
      @Transactional(readOnly = true)
      public List<TripSummaryDTO> findMyTrips(Long userId) {
-         return tripRepository.findAllAccessibleTo(userId).stream()
-                 .map(tripMapper::toTripSummaryDTO).toList();
+         return summarizeTrips(tripRepository.findAllAccessibleTo(userId));
      }
 
      @Transactional(readOnly = true)
      public List<TripSummaryDTO> findTripsByOwnerId(Long ownerId){
-         return tripRepository.findAllByOwnerIdOrderByStartDateDesc(ownerId).stream()
-                 .map(tripMapper::toTripSummaryDTO)
+         return summarizeTrips(tripRepository.findAllByOwnerIdOrderByStartDateDesc(ownerId));
+     }
+
+     private List<TripSummaryDTO> summarizeTrips(List<TripModel> trips) {
+         if (trips.isEmpty()) {
+             return List.of();
+         }
+         var memberCounts = countMembersByTripIds(trips.stream().map(TripModel::getId).toList());
+         return trips.stream()
+                 .map(trip -> tripMapper.toTripSummaryDTO(trip,
+                         countParticipants(trip.getOwnerId(), memberCounts.getOrDefault(trip.getId(), 0L))))
                  .toList();
+     }
+
+     private Map<Long, Long> countMembersByTripIds(List<Long> tripIds) {
+         return tripRepository.countMembersByTripIds(tripIds).stream()
+                 .collect(Collectors.toMap(TripRepository.TripMemberCount::getTripId,
+                         TripRepository.TripMemberCount::getMemberCount));
+     }
+
+     public static long countParticipants(Long ownerId, long nonOwnerMemberCount) {
+         return nonOwnerMemberCount + (ownerId == null ? 0 : 1);
      }
 
      @Transactional(readOnly = true)
@@ -102,7 +122,8 @@ package com.soda2026.journi.trip;
                          "Hittade ingen resa" ));
 
          List<TripDestinationModel> destinations = tripDestinationRepository.findAllByTrip_IdOrderByOrderIndexAsc(tripId);
-         return tripMapper.toTripInfoDTO(trip, destinations);
+         long memberCount = countMembersByTripIds(List.of(tripId)).getOrDefault(tripId, 0L);
+         return tripMapper.toTripInfoDTO(trip, destinations, countParticipants(trip.getOwnerId(), memberCount));
      }
 
      @Transactional

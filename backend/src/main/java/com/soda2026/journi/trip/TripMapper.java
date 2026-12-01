@@ -40,18 +40,19 @@
          return trip;
      }
 
-     public TripSummaryDTO toTripSummaryDTO(TripModel trip){
+     public TripSummaryDTO toTripSummaryDTO(TripModel trip, long participantCount){
          return new TripSummaryDTO(
                  trip.getId(),
                  trip.getOwnerId(),
                  trip.getOwner() == null ? null : trip.getOwner().getName(),
                  trip.getTitle(),
                  trip.getCreatedAt(),
-                 trip.getStartDate()
+                 trip.getStartDate(),
+                 participantCount
          );
      }
 
-     public TripInfoDTO toTripInfoDTO(TripModel tripModel, List<TripDestinationModel> destinations){
+     public TripInfoDTO toTripInfoDTO(TripModel tripModel, List<TripDestinationModel> destinations, long participantCount){
          return new TripInfoDTO(
                  tripModel.getId(),
                  tripModel.getOwnerId(),
@@ -60,6 +61,7 @@
                  tripModel.getStartDate(),
                  tripModel.getEndDate(),
                  tripModel.getCreatedAt(),
+                 participantCount,
                  destinations.stream()
                          .map(tripDestinationMapper::toTripDestinationSummaryDTO)
                          .toList()
