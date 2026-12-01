@@ -4,18 +4,15 @@ import type { Place } from "../../places/places";
 import {
     getTripInfo,
     reorderTripDestinations,
-    addTripDestination,
-    addTripPlaceActivity,
     deleteTripDestination
 } from "../TripFetch";
-import { useParams } from "react-router";
 import { formatDate } from "../../../shared/formatDate";
 import { Link } from "react-router";
 import { ApiError } from "../../../api/ApiClient";
 import { useAuth } from "../../../context/AuthContext";
 import { SentInvitations } from "../../invitations/SentInvitations";
-import { TripActivities } from "../../activities/components/TripActivities";
 import { TripNotes } from "../../trip-notes/components/TripNotes";
+import { DestinationAccordion } from "./DestinationAccordion";
 import { getPlaces } from "../../places/PlaceFetch";
 import { TripMembers } from "../../trip-members/TripMembers";
 import { LeaveTripButton } from "./LeaveTripButton";
@@ -149,7 +146,12 @@ export function TripInfo({ tripId }: { tripId: number }) {
             >
                 ← Tillbaka till mina resor
             </Link>
-            <Link to={`/trips/edit/${tripId}`}>redigera resa</Link>
+            <Link
+                to={`/trips/edit/${tripId}`}
+                className="mt-4 inline-flex items-center text-sm font-medium text-[#235e4f] hover:text-[#1d4237] hover:underline"
+            >
+                redigera resa
+            </Link>
 
             <article className="overflow-hidden rounded-2xl border border-[#d6e1d9] bg-white shadow-sm">
                 <header className="border-b border-[#d6e1d9] bg-[#f8faf7] px-5 py-6 sm:px-8">
@@ -180,103 +182,53 @@ export function TripInfo({ tripId }: { tripId: number }) {
                     )}
                 </header>
 
-                <div className="grid gap-6 p-5 sm:p-8 lg:grid-cols-[1.1fr_0.9fr]">
-                    <section>
-                        <h2 className="mb-3 text-xl font-bold text-[#1d4237]">
-                            Destinationer
-                        </h2>
-                        {destinationError && (
-                            <p
-                                role="alert"
-                                className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
-                            >
-                                {destinationError}
-                            </p>
-                        )}
-                        {trip.destinations.length === 0 ? (
-                            <p className="rounded-lg border border-dashed border-[#9fb0aa] px-4 py-6 text-center text-[#526c62]">
-                                Inga destinationer är tillagda ännu
-                            </p>
-                        ) : (
-                            <ol className="flex flex-col gap-2">
-                                {trip.destinations.map((d, index) => (
-                                    <li
-                                        key={d.id}
-                                        className="flex items-center justify-between gap-3 rounded-lg border border-[#d6e1d9] px-4 py-3"
-                                    >
-                                        <div className="min-w-0 text-[#1d4237]">
-                                            <span className="mr-2 inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#e7efea] text-sm font-semibold">
-                                                {index + 1}
-                                            </span>
-                                            <span className="font-medium">
-                                                {d.city}
-                                            </span>
-                                            <span className="text-[#526c62]">
-                                                , {d.country}
-                                            </span>
-                                        </div>
-                                        <div className="flex shrink-0 gap-2">
-                                            <button
-                                                type="button"
-                                                onClick={() =>
-                                                    moveDestination(index, -1)
-                                                }
-                                                disabled={deletingDestinationId !== null || index === 0}
-                                                aria-label={`Flytta ${d.city} uppåt`}
-                                                className="h-10 w-10 rounded-lg border border-[#9fb0aa] text-[#1d4237] transition hover:border-[#235e4f] hover:bg-[#e7efea] disabled:cursor-not-allowed disabled:opacity-40"
-                                            >
-                                                🠉
-                                            </button>
-                                            <button
-                                                type="button"
-                                                onClick={() =>
-                                                    moveDestination(index, 1)
-                                                }
-                                                disabled={deletingDestinationId !== null || index === trip.destinations.length - 1}
-                                                aria-label={`Flytta ${d.city} nedåt`}
-                                                className="h-10 w-10 rounded-lg border border-[#9fb0aa] text-[#1d4237] transition hover:border-[#235e4f] hover:bg-[#e7efea] disabled:cursor-not-allowed disabled:opacity-40"
-                                            >
-                                                🠋
-                                            </button>
-                                            <button
-                                                type="button"
-                                                onClick={() => removeDestination(d.id, d.city)}
-                                                disabled={deletingDestinationId !== null}
-                                                aria-label={`Ta bort ${d.city}`}
-                                                className="h-10 rounded-lg border border-red-300 px-3 text-sm font-medium text-red-700 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-40"
-                                            >
-                                                Ta bort
-                                            </button>
-                                        </div>
-                                    </li>
-                                ))}
-                            </ol>
-                        )}
-                    </section>
-
-                    <div className="flex flex-col gap-5">
-                        <section className="rounded-xl border border-[#d6e1d9] p-5">
-                            <h2 className="mb-2 text-lg font-bold text-[#1d4237]">
-                                Aktiviteter
-                            </h2>
-                            <TripActivities
-                                tripId={tripId}
-                                destinations={destinationOptions}
-                                tripStartDate={trip.startDate}
-                                tripEndDate={trip.endDate}
-                            />
-                        </section>
-                        <section className="rounded-xl border border-[#d6e1d9] p-5">
-                            <h2 className="mb-2 text-lg font-bold text-[#1d4237]">
-                                Anteckningar
-                            </h2>
-                            <TripNotes
-                                tripId={tripId}
-                                tripOwnerId={trip.ownerId}
-                            />
-                        </section>
-                    </div>
+                <div className="p-5 sm:p-8">
+                    <h2 className="mb-3 text-xl font-bold text-[#1d4237]">
+                        Destinationer
+                    </h2>
+                    {destinationError && (
+                        <p
+                            role="alert"
+                            className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+                        >
+                            {destinationError}
+                        </p>
+                    )}
+                    {trip.destinations.length === 0 ? (
+                        <p className="rounded-lg border border-dashed border-[#9fb0aa] px-4 py-6 text-center text-[#526c62]">
+                            Inga destinationer är tillagda ännu
+                        </p>
+                    ) : (
+                        <div className="flex flex-col gap-3">
+                            {trip.destinations.map((d, index) => (
+                                <DestinationAccordion
+                                    key={d.id}
+                                    tripId={trip.id}
+                                    destination={d}
+                                    allDestinations={destinationOptions}
+                                    tripStartDate={trip.startDate}
+                                    tripEndDate={trip.endDate}
+                                    index={index}
+                                    total={trip.destinations.length}
+                                    isRemoving={deletingDestinationId !== null}
+                                    onMoveUp={() => moveDestination(index, -1)}
+                                    onMoveDown={() => moveDestination(index, 1)}
+                                    onRemove={(destinationId, city) => removeDestination(destinationId, city)}
+                                />
+                            ))}
+                        </div>
+                    )}
                 </div>
+
+                <section className="rounded-xl border border-[#d6e1d9] p-5">
+                    <h2 className="mb-2 text-lg font-bold text-[#1d4237]">
+                        Anteckningar
+                    </h2>
+                    <TripNotes
+                        tripId={tripId}
+                        tripOwnerId={trip.ownerId}
+                    />
+                </section>
 
                 <TripEvents key={trip.id} tripId={trip.id} refreshVersion={eventsVersion} />
 

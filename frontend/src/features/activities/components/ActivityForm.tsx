@@ -17,8 +17,9 @@ interface ActivityFormProps {
     tripId: number;
     destinations: DestinationOption[];
     onCreated?: (activity: ActivityResponse) => void;
-    tripStartDate?: string; 
+    tripStartDate?: string;
     tripEndDate?: string;
+    defaultDestinationId?: number;
 }
 
 const emptyForm: ActivityFormData = {
@@ -34,10 +35,12 @@ export function ActivityForm({
     destinations,
     onCreated,
     tripStartDate,
-    tripEndDate
+    tripEndDate,
+    defaultDestinationId,
 }: ActivityFormProps) {
     const [formData, setFormData] = useState<ActivityFormData>({
         ...emptyForm,
+        tripDestinationId: defaultDestinationId ?? 0,
     });
     const [errors, setErrors] = useState<ActivityFormErrors>({});
     const [submitting, setSubmitting] = useState(false);
