@@ -63,7 +63,7 @@
          return passwordResetTokenRepository.markUsedIfValid(hashToken(rawToken), Instant.now()) == 1;
      }
 
-     private String hashToken(String rawToken) {
+     static String hashToken(String rawToken) {
          try {
              byte[] hash = MessageDigest.getInstance("SHA-256")
                      .digest(rawToken.getBytes(StandardCharsets.UTF_8));

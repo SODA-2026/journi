@@ -1,0 +1,238 @@
+import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { Camera, Check, LoaderCircle, Pencil, Trash2, X } from "lucide-react";
+import { Link } from "react-router";
+import { ApiError } from "../../api/ApiClient";
+import { useAuth } from "../../context/AuthContext";
+import { UserAvatar } from "../../shared/components/UserAvatar";
+
+export function ProfileCard({ overview = false }: { overview?: boolean }) {
+    const { user, updateProfile, uploadPhoto, removePhoto } = useAuth();
+    const [name, setName] = useState(user?.name ?? "");
+    const [isEditingName, setIsEditingName] = useState(false);
+    const [isSaving, setIsSaving] = useState(false);
+    const [error, setError] = useState("");
+    const [message, setMessage] = useState("");
+    const photoInputRef = useRef<HTMLInputElement>(null);
+    const requestInProgress = useRef(false);
+
+    if (!user) return null;
+
+    function beginRequest() {
+        if (requestInProgress.current) return false;
+        requestInProgress.current = true;
+        setIsSaving(true);
+        setError("");
+        setMessage("");
+        return true;
+    }
+
+    function finishRequest() {
+        requestInProgress.current = false;
+        setIsSaving(false);
+    }
+
+    async function handleSaveName(event: FormEvent<HTMLFormElement>) {
+        event.preventDefault();
+        if (!name.trim()) {
+            setError("Namn är obligatoriskt.");
+            return;
+        }
+        if (!beginRequest()) return;
+        try {
+            const updated = await updateProfile({ name: name.trim() });
+            setName(updated.name);
+            setIsEditingName(false);
+            setMessage("Ditt namn har uppdaterats.");
+        } catch (err) {
+            setError(
+                err instanceof ApiError && err.status === 400
+                    ? err.message
+                    : "Kunde inte spara namnet. Försök igen.",
+            );
+        } finally {
+            finishRequest();
+        }
+    }
+
+    async function handlePhotoChange(event: ChangeEvent<HTMLInputElement>) {
+        const photo = event.target.files?.[0];
+        event.target.value = "";
+        if (!photo || requestInProgress.current) return;
+        setMessage("");
+        if (!["image/jpeg", "image/png"].includes(photo.type) || photo.size > 2 * 1024 * 1024) {
+            setError("Välj en JPG- eller PNG-bild på högst 2 MB.");
+            return;
+        }
+        if (!beginRequest()) return;
+        try {
+            await uploadPhoto(photo);
+            setMessage("Din profilbild har uppdaterats.");
+        } catch (err) {
+            setError(
+                err instanceof ApiError && [400, 413].includes(err.status)
+                    ? err.message
+                    : "Kunde inte spara profilbilden. Försök igen.",
+            );
+        } finally {
+            finishRequest();
+        }
+    }
+
+    async function handleRemovePhoto() {
+        if (!beginRequest()) return;
+        try {
+            await removePhoto();
+            setMessage("Din profilbild har tagits bort.");
+        } catch {
+            setError("Kunde inte ta bort profilbilden. Försök igen.");
+        } finally {
+            finishRequest();
+        }
+    }
+
+    const photoButton = (
+        <>
+            <button
+                type="button"
+                onClick={() => photoInputRef.current?.click()}
+                disabled={isSaving}
+                aria-label="Byt profilbild"
+                title="Byt profilbild"
+                className="group relative rounded-full border-[6px] border-white bg-white shadow-sm transition hover:ring-4 hover:ring-[#c2d4c5] disabled:opacity-60"
+            >
+                <UserAvatar
+                    imageUrl={user.profileImage}
+                    name={user.name}
+                    className={overview ? "h-20 w-20" : "h-28 w-28 sm:h-32 sm:w-32"}
+                />
+                <span className="absolute bottom-0 right-0 flex h-9 w-9 items-center justify-center rounded-full border-2 border-white bg-[#235e4f] text-white">
+                    {isSaving ? <LoaderCircle size={17} className="animate-spin" /> : <Camera size={17} />}
+                </span>
+            </button>
+            <input
+                ref={photoInputRef}
+                type="file"
+                accept="image/jpeg,image/png"
+                onChange={handlePhotoChange}
+                aria-label="Välj profilbild"
+                className="sr-only"
+                tabIndex={-1}
+                disabled={isSaving}
+            />
+        </>
+    );
+
+    if (overview) {
+        return (
+            <section className="w-full rounded-2xl bg-[#e5ede6] p-6 sm:p-8">
+                <div className="flex items-center gap-4 sm:gap-6">
+                    {photoButton}
+                    <div className="min-w-0 flex-1">
+                        <h2 className="break-words text-2xl font-bold text-[#1d4237] sm:text-3xl">Hej, {user.name}!</h2>
+                        <p className="mt-1 text-[#526c62] sm:text-lg">Ditt nästa äventyr väntar.</p>
+                    </div>
+                    <Link
+                        to="/profile"
+                        aria-label="Redigera profil"
+                        title="Redigera profil"
+                        className="rounded-xl p-3 text-[#526c62] hover:bg-white/60"
+                    >
+                        <Pencil size={23} aria-hidden="true" />
+                    </Link>
+                </div>
+                {message && (
+                    <p role="status" className="mt-4 text-[#235e4f]">{message}</p>
+                )}
+                {error && (
+                    <p role="alert" className="mt-4 text-red-700">{error}</p>
+                )}
+            </section>
+        );
+    }
+
+    return (
+        <article className="w-full overflow-hidden rounded-2xl border border-[#d6e1d9] bg-white shadow-sm">
+            <div className="h-28 bg-gradient-to-r from-[#235e4f] via-[#5e8b76] to-[#c2d4c5] sm:h-36" />
+            <div className="px-6 pb-8 sm:px-8">
+                <div className="-mt-16 mb-6 flex items-end justify-between gap-4">
+                    {photoButton}
+                    {user.profileImage && (
+                        <button
+                            type="button"
+                            onClick={handleRemovePhoto}
+                            disabled={isSaving}
+                            className="mb-2 inline-flex items-center gap-2 text-sm text-[#526c62] hover:text-red-700 disabled:opacity-50"
+                        >
+                            <Trash2 size={15} aria-hidden="true" /> Ta bort bild
+                        </button>
+                    )}
+                </div>
+
+                {isEditingName ? (
+                    <form onSubmit={handleSaveName} className="mb-2 flex flex-wrap items-center gap-2">
+                        <label htmlFor="profile-name" className="sr-only">Namn</label>
+                        <input
+                            id="profile-name"
+                            value={name}
+                            onChange={(event) => setName(event.target.value)}
+                            autoComplete="name"
+                            maxLength={100}
+                            required
+                            disabled={isSaving}
+                            className="min-w-0 flex-1 rounded-lg border border-[#9fb0aa] px-3 py-2 text-xl text-[#1d4237]"
+                        />
+                        <button
+                            type="submit"
+                            disabled={isSaving}
+                            aria-label="Spara namn"
+                            className="rounded-lg bg-[#235e4f] p-3 text-white disabled:opacity-50"
+                        >
+                            <Check size={18} aria-hidden="true" />
+                        </button>
+                        <button
+                            type="button"
+                            disabled={isSaving}
+                            aria-label="Avbryt"
+                            onClick={() => {
+                                setIsEditingName(false);
+                                setName(user.name);
+                                setError("");
+                            }}
+                            className="rounded-lg p-3 text-[#526c62] hover:bg-[#e7efea]"
+                        >
+                            <X size={18} aria-hidden="true" />
+                        </button>
+                    </form>
+                ) : (
+                    <div className="flex items-center gap-3">
+                        <h2 className="break-words text-3xl font-bold tracking-tight text-[#1d4237]">{user.name}</h2>
+                        <button
+                            type="button"
+                            disabled={isSaving}
+                            aria-label="Redigera namn"
+                            onClick={() => {
+                                setName(user.name);
+                                setIsEditingName(true);
+                                setMessage("");
+                                setError("");
+                            }}
+                            className="shrink-0 rounded-lg p-2 text-[#526c62] hover:bg-[#e7efea]"
+                        >
+                            <Pencil size={19} aria-hidden="true" />
+                        </button>
+                    </div>
+                )}
+                <p className="mt-2 text-sm text-[#526c62]">Tryck på bilden för att välja ett nytt foto. JPG eller PNG, högst 2 MB.</p>
+
+                {message && (
+
+                    <p role="status" className="mt-5 text-[#235e4f]">{message}</p>
+
+                )}
+                {error && (
+                    <p role="alert" className="mt-5 text-red-700">{error}</p>
+                )}
+            </div>
+        </article>
+    );
+}

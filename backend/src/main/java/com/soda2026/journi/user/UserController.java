@@ -1,32 +1,83 @@
 package com.soda2026.journi.user;
 
-
+import com.soda2026.journi.security.UserPrincipal;
+import jakarta.validation.Valid;
+import org.springframework.core.io.Resource;
+import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
-import jakarta.validation.Valid;
+import java.util.Map;
 
 @RestController
-@RequestMapping("/users")
 public class UserController {
 
     private final UserService userService;
+    private final ProfileImageService profileImageService;
 
-
-    public UserController(UserService userService) {
+    public UserController(UserService userService, ProfileImageService profileImageService) {
         this.userService = userService;
+        this.profileImageService = profileImageService;
     }
 
-    @GetMapping
+    @GetMapping("/users")
     public ResponseEntity<List<UserResponseDTO>> getAll() {
-        return
-                ResponseEntity.ok(userService.getAll());
+        return ResponseEntity.ok(userService.getAll());
     }
 
-    @PostMapping("/create")
-    public ResponseEntity<UserResponseDTO> createUser(@Valid @RequestBody UserRequestDTO userRequestDTO){
+    @PostMapping("/users/create")
+    public ResponseEntity<UserResponseDTO> createUser(@Valid @RequestBody UserRequestDTO userRequestDTO) {
         return ResponseEntity.status(HttpStatus.CREATED).body(userService.createUser(userRequestDTO));
+    }
+
+    @PutMapping("/api/auth/me")
+    public UserResponseDTO updateProfile(
+            @Valid @RequestBody UpdateProfileRequestDTO data,
+            @AuthenticationPrincipal UserPrincipal user
+    ) {
+        return userService.updateProfile(user.getId(), data);
+    }
+
+    @PostMapping(value = "/api/users/me/photo", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public UserResponseDTO uploadPhoto(
+            @AuthenticationPrincipal UserPrincipal user,
+            @RequestParam("photo") MultipartFile photo
+    ) {
+        return profileImageService.upload(user.getId(), photo);
+    }
+
+    @DeleteMapping("/api/users/me/photo")
+    public UserResponseDTO removePhoto(@AuthenticationPrincipal UserPrincipal user) {
+        return profileImageService.remove(user.getId());
+    }
+
+    @GetMapping("/api/profile-images/{filename}")
+    public ResponseEntity<Resource> getPhoto(@PathVariable String filename) {
+        return ResponseEntity.ok()
+                .cacheControl(CacheControl.noCache().cachePrivate())
+                .contentType(MediaType.IMAGE_PNG)
+                .body(profileImageService.getImage(filename));
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<Map<String, String>> invalidRequest(MethodArgumentNotValidException exception) {
+        String message = exception.getBindingResult()
+                .getFieldErrors()
+                .getFirst()
+                .getDefaultMessage();
+        return ResponseEntity.badRequest().body(Map.of("message", message));
+    }
+
+    @ExceptionHandler(ResponseStatusException.class)
+    public ResponseEntity<Map<String, String>> requestFailed(ResponseStatusException exception) {
+        String message = exception.getReason() != null ? exception.getReason() : "Request failed";
+        return ResponseEntity.status(exception.getStatusCode()).body(Map.of("message", message));
     }
 }

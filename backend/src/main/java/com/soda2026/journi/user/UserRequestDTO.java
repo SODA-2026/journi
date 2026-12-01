@@ -18,14 +18,12 @@ public class UserRequestDTO {
     @NotBlank(message = "Password is required")
     @Size(min = 8, message = "Password must contain at least 8 characters")
     private String password;
-    private String profileImage;
 
 
-    public UserRequestDTO(String name, String email, String password, String profileImage) {
+    public UserRequestDTO(String name, String email, String password) {
         this.name = name;
         this.email = email;
         this.password = password;
-        this.profileImage = profileImage;
     }
 
     public UserRequestDTO() {
@@ -55,11 +53,4 @@ public class UserRequestDTO {
         this.password = password;
     }
 
-    public String getProfileImage() {
-        return profileImage;
-    }
-
-    public void setProfileImage(String profileImage) {
-        this.profileImage = profileImage;
-    }
 }

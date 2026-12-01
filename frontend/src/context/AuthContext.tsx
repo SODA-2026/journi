@@ -1,11 +1,14 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { api, ApiError, clearCsrf } from "../api/ApiClient";
-import { createUser, type UserRequestDTO, type UserResponseDTO } from "../features/users/UserFetch";
+import { createUser, updateMyProfile, uploadProfilePhoto, removeProfilePhoto, type UpdateProfileRequestDTO, type UserRequestDTO, type UserResponseDTO } from "../features/users/UserFetch";
 export type AuthUser = UserResponseDTO;
 interface AuthState {
     user: AuthUser | null; loading: boolean; error: string;
     login: (email: string, password: string) => Promise<void>;
     register: (data: UserRequestDTO) => Promise<void>;
+    updateProfile: (data: UpdateProfileRequestDTO) => Promise<AuthUser>;
+    uploadPhoto: (photo: File) => Promise<AuthUser>;
+    removePhoto: () => Promise<AuthUser>;
     logout: () => Promise<void>;
 }
 const Context = createContext<AuthState | null>(null);
@@ -26,6 +29,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const value = await api<AuthUser>(path, { method: "POST", body: JSON.stringify(data) });
         clearCsrf(); setError(""); setUser(value);
     }
+    async function applyProfileUpdate(request: Promise<AuthUser>) {
+        const updatedUser = await request;
+        setUser(current => current?.id === updatedUser.id ? updatedUser : current);
+        return updatedUser;
+    }
     return <Context.Provider value={{ user, loading, error,
         login: (email, password) => authenticate("/api/auth/login", { email, password }),
         register: async data => {
@@ -34,6 +42,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             setError("");
             setUser(user);
         },
+        updateProfile: data => applyProfileUpdate(updateMyProfile(data)),
+        uploadPhoto: photo => applyProfileUpdate(uploadProfilePhoto(photo)),
+        removePhoto: () => applyProfileUpdate(removeProfilePhoto()),
         logout: async () => { await api<void>("/api/auth/logout", { method: "POST" }); clearCsrf(); setUser(null); },
     }}>{children}</Context.Provider>;
 }
