@@ -1,5 +1,3 @@
-// Parent component
-
 import { useEffect, useState } from "react";
 import type { ActivityResponse, UpdateActivityRequest } from "../ActivitiesTypes";
 import { deleteActivity, getActivities, updateActivity } from "../ActivitiesApi";
@@ -18,9 +16,10 @@ interface TripActivitiesProps {
     destinations: DestinationOption[];
     tripStartDate: string;
     tripEndDate: string;
+    onChanged?: () => void;
 }
 
-export function TripActivities({ tripId, destinations, tripStartDate, tripEndDate }: TripActivitiesProps) {
+export function TripActivities({ tripId, destinations, tripStartDate, tripEndDate, onChanged }: TripActivitiesProps) {
     const [activities, setActivities] = useState<ActivityResponse[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
@@ -28,10 +27,12 @@ export function TripActivities({ tripId, destinations, tripStartDate, tripEndDat
     // Loading data during slow fetching
     useEffect(() => {
         let cancelled = false;
-        refreshActivities();
         Promise.all(destinations.map((d) => getActivities(tripId, d.id)))
             .then((lists) => {
-                if (!cancelled) setActivities(lists.flat());
+                if (!cancelled) {
+                    setActivities(lists.flat());
+                    setError("");
+                }
             })
             .catch((err) => {
                 console.error(err);
@@ -54,8 +55,6 @@ export function TripActivities({ tripId, destinations, tripStartDate, tripEndDat
         );
     }
 
-    // Declared as a function so the effect above can call it even when
-    // the component returns early for an empty destination list.
     async function refreshActivities() {
         try {
             const lists = await Promise.all(
@@ -68,14 +67,19 @@ export function TripActivities({ tripId, destinations, tripStartDate, tripEndDat
         }
     }
 
+    async function handleActivityChanged() {
+        onChanged?.();
+        await refreshActivities();
+    }
+
     async function handleUpdate(id: number, data: UpdateActivityRequest) {
         await updateActivity(id, data);
-        await refreshActivities();
+        await handleActivityChanged();
     }
 
     async function handleDelete(id: number) {
         await deleteActivity(id);
-        await refreshActivities();
+        await handleActivityChanged();
     }
 
     return (
@@ -85,7 +89,7 @@ export function TripActivities({ tripId, destinations, tripStartDate, tripEndDat
                 destinations={destinations}
                 tripStartDate={tripStartDate}
                 tripEndDate={tripEndDate}
-                onCreated={refreshActivities}
+                onCreated={handleActivityChanged}
             />
 
             {loading ? (
@@ -113,7 +117,7 @@ export function TripActivities({ tripId, destinations, tripStartDate, tripEndDat
             {/* New suggestions of places for every destinations */}
 
             {destinations.map((d) => (
-                <PlaceSuggestions key={d.id} cityId={d.cityId} cityName={d.label} tripId={tripId} onActivityAdded={refreshActivities}/>
+                <PlaceSuggestions key={d.id} cityId={d.cityId} cityName={d.label} tripId={tripId} onActivityAdded={handleActivityChanged}/>
             ))}
         </div>
     );

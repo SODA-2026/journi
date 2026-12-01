@@ -1,7 +1,7 @@
  package com.soda2026.journi.tripActivity;
 
  import com.soda2026.journi.tripEvent.TripEventService;
- import com.soda2026.journi.tripMember.TripMemberEventType;
+ import com.soda2026.journi.tripEvent.TripEventType;
  import com.soda2026.journi.place.PlaceModel;
  import com.soda2026.journi.place.PlaceRepository;
  import com.soda2026.journi.trip.TripModel;
@@ -85,7 +85,7 @@
          activity.setCreatedBy(getCreator(userId));
 
          TripActivityModel saved = repository.save(activity);
-         tripEventService.recordEvent(tripId, saved.getId(), saved.getName(), TripMemberEventType.ACTIVITY_CREATED, userId);
+         tripEventService.recordEvent(tripId, saved.getId(), saved.getName(), TripEventType.ACTIVITY_CREATED, userId);
          return mapper.toDto(saved);
      }
 
@@ -121,7 +121,7 @@
 
          mapper.updateEntity(dto, activity);
          TripActivityModel saved = repository.save(activity);
-         tripEventService.recordEvent(trip.getId(), saved.getId(), saved.getName(), TripMemberEventType.ACTIVITY_UPDATED, userId);
+         tripEventService.recordEvent(trip.getId(), saved.getId(), saved.getName(), TripEventType.ACTIVITY_UPDATED, userId);
          return mapper.toDto(saved);
      }
 
@@ -141,7 +141,7 @@
                  .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Activity not found"));
          tripAccessService.requireTripOwnerOrMember(
                  activity.getTripDestination().getTrip().getId(), userId);
-         tripEventService.recordEvent(activity.getTripDestination().getTrip().getId(), id, activity.getName(), TripMemberEventType.ACTIVITY_DELETED, userId);
+         tripEventService.recordEvent(activity.getTripDestination().getTrip().getId(), id, activity.getName(), TripEventType.ACTIVITY_DELETED, userId);
          repository.deleteById(id);
      }
 
@@ -202,7 +202,7 @@
         activity.setCreatedBy(getCreator(userId));
 
         TripActivityModel saved = repository.save(activity);
-        tripEventService.recordEvent(tripId, saved.getId(), saved.getName(), TripMemberEventType.ACTIVITY_CREATED, userId);
+        tripEventService.recordEvent(tripId, saved.getId(), saved.getName(), TripEventType.ACTIVITY_CREATED, userId);
     }
 
 

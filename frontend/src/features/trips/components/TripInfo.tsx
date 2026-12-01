@@ -1,14 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 import type { TripInfoType } from "../trips";
-import type { Place } from "../../places/places";
 import {
     getTripInfo,
     reorderTripDestinations,
-    addTripDestination,
-    addTripPlaceActivity,
     deleteTripDestination
 } from "../TripFetch";
-import { useParams } from "react-router";
 import { formatDate } from "../../../shared/formatDate";
 import { Link } from "react-router";
 import { ApiError } from "../../../api/ApiClient";
@@ -16,7 +12,6 @@ import { useAuth } from "../../../context/AuthContext";
 import { SentInvitations } from "../../invitations/SentInvitations";
 import { TripActivities } from "../../activities/components/TripActivities";
 import { TripNotes } from "../../trip-notes/components/TripNotes";
-import { getPlaces } from "../../places/PlaceFetch";
 import { TripMembers } from "../../trip-members/TripMembers";
 import { LeaveTripButton } from "./LeaveTripButton";
 import { TripEvents } from "./TripEvents";
@@ -28,8 +23,11 @@ export function TripInfo({ tripId }: { tripId: number }) {
     const [deletingDestinationId, setDeletingDestinationId] = useState<number | null>(null);
     const [isLoading, setIsLoading] = useState(true);
     const [trip, setTrip] = useState<TripInfoType>();
-    const [places, setPlaces] = useState<Place[]>([]);
     const [eventsVersion, setEventsVersion] = useState(0);
+
+    function refreshHistory() {
+        setEventsVersion(current => current + 1);
+    }
 
 
     useEffect(() => {
@@ -46,11 +44,6 @@ export function TripInfo({ tripId }: { tripId: number }) {
             .finally(() => setIsLoading(false));
     }, [tripId]);
 
-    useEffect(() => {
-    getPlaces()
-        .then(setPlaces)
-        .catch(console.error);
-}, []);
 
 
     // useMemo keeps the array stable between renders
@@ -110,7 +103,7 @@ export function TripInfo({ tripId }: { tripId: number }) {
                 updated.map((destination) => destination.id),
             );
             setDestinationError("");
-            setEventsVersion(current => current + 1);
+            refreshHistory();
         } catch (err) {
             console.error(err);
             setTrip({ ...trip, destinations: trip.destinations });
@@ -129,7 +122,7 @@ export function TripInfo({ tripId }: { tripId: number }) {
                 destinations: current.destinations.filter((destination) => destination.id !== destinationId),
             }));
             setDestinationError("");
-            setEventsVersion(current => current + 1);
+            refreshHistory();
         } catch (err) {
             console.error(err);
             setDestinationError("Kunde inte ta bort destinationen. Försök igen.");
@@ -178,7 +171,7 @@ export function TripInfo({ tripId }: { tripId: number }) {
                     {user?.id === trip.ownerId && <SentInvitations tripId={trip.id} />}
                     {user && user.id !== trip.ownerId && <LeaveTripButton tripId={trip.id} />}
                     {user?.id === trip.ownerId && (
-                        <TripMembers key={trip.id} tripId={trip.id} onRemoved={() => setEventsVersion((current) => current + 1)} />
+                        <TripMembers key={trip.id} tripId={trip.id} onRemoved={refreshHistory} />
                     )}
                 </header>
 
@@ -266,6 +259,7 @@ export function TripInfo({ tripId }: { tripId: number }) {
                                 destinations={destinationOptions}
                                 tripStartDate={trip.startDate}
                                 tripEndDate={trip.endDate}
+                                onChanged={refreshHistory}
                             />
                         </section>
                         <section className="rounded-xl border border-[#d6e1d9] p-5">
@@ -275,6 +269,7 @@ export function TripInfo({ tripId }: { tripId: number }) {
                             <TripNotes
                                 tripId={tripId}
                                 tripOwnerId={trip.ownerId}
+                                onChanged={refreshHistory}
                             />
                         </section>
                     </div>

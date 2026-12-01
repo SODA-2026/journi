@@ -1,5 +1,7 @@
  package com.soda2026.journi.tripMember;
 
+import com.soda2026.journi.tripEvent.TripEventType;
+
  import com.soda2026.journi.trip.TripModel;
  import com.soda2026.journi.trip.TripAccessService;
  import com.soda2026.journi.tripEvent.TripEventService;
@@ -65,7 +67,7 @@
                  tripId,
                  userId,
                  member.getUser().getName(),
-                 TripMemberEventType.MEMBER_REMOVED,
+                 TripEventType.MEMBER_REMOVED,
                  requesterId,
                  actor.getName()
          );
@@ -82,7 +84,7 @@
                  tripId,
                  requesterId,
                  member.getUser().getName(),
-                 TripMemberEventType.MEMBER_LEFT,
+                 TripEventType.MEMBER_LEFT,
                  requesterId,
                  member.getUser().getName()
          );

@@ -12,7 +12,7 @@ import com.soda2026.journi.tripMember.TripMemberId;
 import com.soda2026.journi.tripMember.TripMemberModel;
 import com.soda2026.journi.tripMember.TripMemberRepository;
 import com.soda2026.journi.tripEvent.TripEventService;
-import com.soda2026.journi.tripMember.TripMemberEventType;
+import com.soda2026.journi.tripEvent.TripEventType;
 import com.soda2026.journi.user.UserModel;
 import com.soda2026.journi.user.UserRepository;
 import org.springframework.http.HttpStatus;
@@ -133,7 +133,7 @@ public class InvitationService {
                         invitation.getTrip().getId(),
                         userId,
                         invitation.getInvitee().getName(),
-                        TripMemberEventType.MEMBER_JOINED,
+                        TripEventType.MEMBER_JOINED,
                         userId,
                         invitation.getInvitee().getName()
                 );

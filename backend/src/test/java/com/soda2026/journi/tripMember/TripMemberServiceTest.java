@@ -1,5 +1,9 @@
 package com.soda2026.journi.tripMember;
 
+import com.soda2026.journi.tripEvent.TripEventType;
+
+import com.soda2026.journi.tripEvent.TripEventModel;
+
 import com.soda2026.journi.trip.TripAccessService;
 import com.soda2026.journi.trip.TripModel;
 import com.soda2026.journi.tripEvent.TripEventService;
@@ -73,12 +77,12 @@ class TripMemberServiceTest {
 
         verify(access).requireTripOwner(10L, 1L);
         verify(repository).delete(member);
-        verify(entities).persist(argThat(value -> value instanceof TripMemberEventModel event
-                && event.getEventType() == TripMemberEventType.MEMBER_REMOVED
+        verify(entities).persist(argThat(value -> value instanceof TripEventModel event
+                && event.getEventType() == TripEventType.MEMBER_REMOVED
                 && event.getActorId().equals(1L)
                 && event.getActorName().equals("Olena")
-                && event.getMemberId().equals(2L)
-                && event.getMemberName().equals("Sam")));
+                && event.getEntityId().equals(2L)
+                && event.getEntityName().equals("Sam")));
     }
 
     @Test

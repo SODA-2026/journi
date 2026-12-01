@@ -9,8 +9,8 @@ import com.soda2026.journi.tripDestination.TripDestinationModel;
 import com.soda2026.journi.tripDestination.TripDestinationRepository;
 import com.soda2026.journi.tripMember.TripMemberId;
 import com.soda2026.journi.tripMember.TripMemberRepository;
-import com.soda2026.journi.tripMember.TripMemberEventModel;
-import com.soda2026.journi.tripMember.TripMemberEventType;
+import com.soda2026.journi.tripEvent.TripEventModel;
+import com.soda2026.journi.tripEvent.TripEventType;
 import com.soda2026.journi.tripEvent.TripEventService;
 import jakarta.persistence.EntityManager;
 import com.soda2026.journi.user.UserModel;
@@ -178,11 +178,11 @@ class InvitationServiceTest {
         verify(tripMemberRepository).save(argThat(member ->
                 member.getId().equals(new TripMemberId(10L, 2L))));
         assertEquals(InvitationStatus.ACCEPTED, invitation.getStatus());
-        verify(entityManager).persist(argThat(value -> value instanceof TripMemberEventModel event
-                && event.getEventType() == TripMemberEventType.MEMBER_JOINED
-                && event.getMemberId().equals(2L)
+        verify(entityManager).persist(argThat(value -> value instanceof TripEventModel event
+                && event.getEventType() == TripEventType.MEMBER_JOINED
+                && event.getEntityId().equals(2L)
                 && event.getActorId().equals(2L)
-                && event.getMemberName().equals("Guest")));
+                && event.getEntityName().equals("Guest")));
         assertNotNull(invitation.getRespondedAt());
         when(tripMemberRepository.existsById(new TripMemberId(10L, 2L))).thenReturn(true);
         assertDoesNotThrow(() -> tripAccessService.requireTripOwnerOrMember(10L, 2L));

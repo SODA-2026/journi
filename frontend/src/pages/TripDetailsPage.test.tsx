@@ -1,3 +1,5 @@
+import { getActivities } from "../features/activities/ActivitiesApi";
+import { getPlacesByCityId } from "../features/places/PlacesApi";
 import "@testing-library/jest-dom/vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { Link, MemoryRouter, Route, Routes } from "react-router";
@@ -6,6 +8,7 @@ import { ApiError } from "../api/ApiClient";
 import { getSentInvitations, inviteUser } from "../features/invitations/InvitationApi";
 import { getTripInfo, deleteTripDestination } from "../features/trips/TripFetch";
 import { TripDetailsPage } from "./TripDetailsPage";
+import { createTripNote, deleteTripNote, getTripNotes } from "../features/trip-notes/TripNoteApi";
 import { getTripMembers, removeTripMember } from "../features/trip-members/TripMemberApi";
 
 vi.mock("../features/trip-members/TripMemberApi", () => ({ getTripMembers: vi.fn(), removeTripMember: vi.fn() }));
@@ -19,6 +22,9 @@ vi.mock("../features/trips/TripFetch", () => ({
     deleteTripDestination: vi.fn(),
 }));
 vi.mock("../features/trips/TripHistoryApi", () => ({ getTripHistory: vi.fn() }));
+vi.mock("../features/trip-notes/TripNoteApi", () => ({
+    createTripNote: vi.fn(), deleteTripNote: vi.fn(), getTripNotes: vi.fn(),
+}));
 import { getTripHistory } from "../features/trips/TripHistoryApi";
 import type { HistoryEvent, HistoryPage } from "../features/trips/TripHistoryApi";
 function history(content: HistoryEvent[]): HistoryPage {
@@ -38,8 +44,22 @@ const trip = {
     createdAt: "2026-11-01",
 };
 
+vi.mock("../features/activities/ActivitiesApi", () => ({
+    getActivities: vi.fn(),
+    createActivity: vi.fn(),
+    updateActivity: vi.fn(),
+    deleteActivity: vi.fn(),
+}));
+
+vi.mock("../features/places/PlacesApi", () => ({
+    getPlacesByCityId: vi.fn(),
+}));
+
 beforeEach(() => {
+    vi.mocked(getActivities).mockResolvedValue([]);
+    vi.mocked(getPlacesByCityId).mockResolvedValue([]);
     vi.mocked(getTripMembers).mockResolvedValue([]);
+    vi.mocked(getTripNotes).mockResolvedValue([]);
     vi.mocked(getTripHistory).mockResolvedValue(history([]));
     auth.user.id = 1;
     vi.mocked(getSentInvitations).mockResolvedValue([]);
@@ -207,4 +227,49 @@ it("shows only this trip's invitees and refreshes the list after sending", async
     expect(await screen.findByText("Till guest@example.com")).toBeInTheDocument();
     expect(screen.getByText("Väntar på svar")).toBeInTheDocument();
     expect(screen.queryByText("Till other@example.com")).not.toBeInTheDocument();
+});
+
+const testNote = { id: 8, content: "Packlista", createdAt: "2026-11-22T20:00:00Z", authorId: 1, authorName: "Owner" };
+const noteEvent: HistoryEvent = {
+    id: 8, eventType: "NOTE_CREATED", entityType: "NOTE", entityId: 8,
+    entityName: "Anteckning", actorId: 1, actorName: "Owner", createdAt: testNote.createdAt,
+};
+
+it("refreshes history immediately after creating a note", async () => {
+    vi.mocked(getTripInfo).mockResolvedValue(trip);
+    vi.mocked(createTripNote).mockResolvedValue(testNote);
+    vi.mocked(getTripHistory).mockResolvedValueOnce(history([])).mockResolvedValue(history([noteEvent]));
+    renderTripRoute();
+    await screen.findByText("Inga händelser ännu.");
+    fireEvent.click(await screen.findByRole("button", { name: "Lägg till anteckning" }));
+    fireEvent.change(screen.getByLabelText("Ny anteckning"), { target: { value: testNote.content } });
+    fireEvent.click(screen.getByRole("button", { name: "Spara anteckning" }));
+    expect(await screen.findByText("Du skapade en anteckning.")).toBeInTheDocument();
+});
+
+it("refreshes history immediately after deleting a note", async () => {
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    vi.mocked(getTripInfo).mockResolvedValue(trip);
+    vi.mocked(getTripNotes).mockResolvedValue([testNote]);
+    vi.mocked(deleteTripNote).mockResolvedValue(undefined);
+    vi.mocked(getTripHistory).mockResolvedValueOnce(history([noteEvent]))
+        .mockResolvedValue(history([{ ...noteEvent, id: 9, eventType: "NOTE_DELETED" }]));
+    renderTripRoute();
+    await screen.findByText("Du skapade en anteckning.");
+    fireEvent.click(await screen.findByRole("button", { name: "Ta bort" }));
+    expect(await screen.findByText("Du tog bort en anteckning.")).toBeInTheDocument();
+});
+
+it("does not refresh history after a failed note creation", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.mocked(getTripInfo).mockResolvedValue(trip);
+    vi.mocked(createTripNote).mockRejectedValue(new Error("Failed"));
+    renderTripRoute();
+    await screen.findByText("Inga händelser ännu.");
+    const requestCount = vi.mocked(getTripHistory).mock.calls.length;
+    fireEvent.click(await screen.findByRole("button", { name: "Lägg till anteckning" }));
+    fireEvent.change(screen.getByLabelText("Ny anteckning"), { target: { value: testNote.content } });
+    fireEvent.click(screen.getByRole("button", { name: "Spara anteckning" }));
+    expect(await screen.findByText("Kunde inte spara anteckningen")).toBeInTheDocument();
+    expect(getTripHistory).toHaveBeenCalledTimes(requestCount);
 });

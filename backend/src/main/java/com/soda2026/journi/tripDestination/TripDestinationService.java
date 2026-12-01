@@ -1,7 +1,7 @@
  package com.soda2026.journi.tripDestination;
 
  import com.soda2026.journi.tripEvent.TripEventService;
- import com.soda2026.journi.tripMember.TripMemberEventType;
+ import com.soda2026.journi.tripEvent.TripEventType;
  import com.soda2026.journi.city.CityModel;
  import com.soda2026.journi.country.CountryModel;
  import com.soda2026.journi.tripDestination.dto.CreateTripDestinationRequest;
@@ -74,7 +74,7 @@
          tripAccessService.requireTripOwnerOrMember(tripId, userId);
          TripDestinationResponse saved = createDestination(tripId, request);
          CityModel city = entityManager.find(CityModel.class, request.cityId());
-         tripEventService.recordEvent(tripId, saved.id(), city.getName(), TripMemberEventType.DESTINATION_ADDED, userId);
+         tripEventService.recordEvent(tripId, saved.id(), city.getName(), TripEventType.DESTINATION_ADDED, userId);
          return saved;
      }
 
@@ -133,7 +133,7 @@
          }
          TripDestinationModel destination = new TripDestinationModel(trip, city, orderIndex);
          TripDestinationModel saved = repository.save(destination);
-         tripEventService.recordEvent(trip.getId(), saved.getId(), city.getName(), TripMemberEventType.DESTINATION_ADDED, actorId);
+         tripEventService.recordEvent(trip.getId(), saved.getId(), city.getName(), TripEventType.DESTINATION_ADDED, actorId);
          return mapper.toDto(saved);
      }
 
@@ -179,7 +179,7 @@
              reordered.add(destination);
          }
          repository.saveAll(reordered);
-         tripEventService.recordEvent(tripId, null, "Resmålens ordning", TripMemberEventType.DESTINATION_UPDATED, userId);
+         tripEventService.recordEvent(tripId, null, "Resmålens ordning", TripEventType.DESTINATION_UPDATED, userId);
 
          return reordered.stream().map(mapper::toDto).toList();
      }
@@ -197,7 +197,7 @@
                          HttpStatus.NOT_FOUND, "Destination not found"
                  ));
 
-         tripEventService.recordEvent(tripId, destinationId, destination.getCity().getName(), TripMemberEventType.DESTINATION_REMOVED, userId);
+         tripEventService.recordEvent(tripId, destinationId, destination.getCity().getName(), TripEventType.DESTINATION_REMOVED, userId);
          tripActivityRepository.deleteAllByTripDestination_Id(destinationId);
          repository.delete(destination);
          repository.flush();
@@ -250,7 +250,7 @@
         TripDestinationModel destination =
                 new TripDestinationModel(trip, city, 0);
          TripDestinationModel saved = repository.save(destination);
-        tripEventService.recordEvent(trip.getId(), saved.getId(), city.getName(), TripMemberEventType.DESTINATION_ADDED, trip.getOwnerId());
+        tripEventService.recordEvent(trip.getId(), saved.getId(), city.getName(), TripEventType.DESTINATION_ADDED, trip.getOwnerId());
 
          return mapper.toDto(saved);
      }

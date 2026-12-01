@@ -1,8 +1,7 @@
-package com.soda2026.journi.tripMember;
+package com.soda2026.journi.tripEvent;
 
-import com.soda2026.journi.tripEvent.TripEventEntityType;
 
-public enum TripMemberEventType {
+public enum TripEventType {
     MEMBER_JOINED(TripEventEntityType.MEMBER),
     MEMBER_LEFT(TripEventEntityType.MEMBER),
     MEMBER_REMOVED(TripEventEntityType.MEMBER),
@@ -21,7 +20,7 @@ public enum TripMemberEventType {
 
     private final TripEventEntityType entityType;
 
-    TripMemberEventType(TripEventEntityType entityType) {
+    TripEventType(TripEventEntityType entityType) {
         this.entityType = entityType;
     }
 

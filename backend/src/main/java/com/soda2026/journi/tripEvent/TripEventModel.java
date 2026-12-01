@@ -1,6 +1,5 @@
-package com.soda2026.journi.tripMember;
+package com.soda2026.journi.tripEvent;
 
-import com.soda2026.journi.tripEvent.TripEventEntityType;
 import jakarta.persistence.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.JdbcTypeCode;
@@ -10,7 +9,7 @@ import java.time.Instant;
 
 @Entity
 @Table(name = "trip_events")
-public class TripMemberEventModel {
+public class TripEventModel {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -24,7 +23,7 @@ public class TripMemberEventModel {
     @Enumerated(EnumType.STRING)
     @JdbcTypeCode(SqlTypes.VARCHAR)
     @Column(name = "event_type", nullable = false, length = 32)
-    private TripMemberEventType eventType = TripMemberEventType.MEMBER_LEFT;
+    private TripEventType eventType = TripEventType.MEMBER_LEFT;
 
     @Enumerated(EnumType.STRING)
     @JdbcTypeCode(SqlTypes.VARCHAR)
@@ -44,19 +43,19 @@ public class TripMemberEventModel {
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
-    protected TripMemberEventModel() {
+    protected TripEventModel() {
     }
 
-    public TripMemberEventModel(Long tripId, String entityName) {
+    public TripEventModel(Long tripId, String entityName) {
         this.tripId = tripId;
         this.entityName = entityName;
     }
 
-    public TripMemberEventModel(
+    public TripEventModel(
             Long tripId,
             Long entityId,
             String entityName,
-            TripMemberEventType eventType,
+            TripEventType eventType,
             Long actorId,
             String actorName
     ) {
@@ -88,12 +87,7 @@ public class TripMemberEventModel {
         return entityId;
     }
 
-    // Compatibility accessors for the existing member-history API.
-    public String getMemberName() {
-        return entityName;
-    }
-
-    public TripMemberEventType getEventType() {
+    public TripEventType getEventType() {
         return eventType;
     }
 
@@ -103,10 +97,6 @@ public class TripMemberEventModel {
 
     public String getActorName() {
         return actorName;
-    }
-
-    public Long getMemberId() {
-        return entityId;
     }
 
     public Instant getCreatedAt() {
