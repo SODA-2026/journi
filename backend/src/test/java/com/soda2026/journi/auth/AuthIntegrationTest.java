@@ -35,6 +35,10 @@ class AuthIntegrationTest {
             com.soda2026.journi.invitation.InvitationController.class,
             com.soda2026.journi.tripDestination.TripDestinationController.class})
     static class Config {
+        @Bean PasswordChangeService passwordChanges() { return mock(PasswordChangeService.class); }
+        @Bean com.soda2026.journi.passwordResetToken.PasswordResetRateLimiter passwordRateLimiter() {
+            return new com.soda2026.journi.passwordResetToken.PasswordResetRateLimiter();
+        }
         @Bean com.soda2026.journi.trip.TripService trips() { return mock(com.soda2026.journi.trip.TripService.class); }
         @Bean com.soda2026.journi.tripDestination.TripDestinationService destinations() {
             return mock(com.soda2026.journi.tripDestination.TripDestinationService.class);
