@@ -62,7 +62,7 @@ export function TripMembers({ tripId, onRemoved }: TripMembersProps) {
     }
 
     return (
-        <section className="mt-5 rounded-xl border border-[#d6e1d9] bg-white p-4" aria-label="Deltagare">
+        <section className="rounded-xl border border-[#d6e1d9] bg-white p-5" aria-label="Deltagare">
             <h2 className="text-lg font-bold text-[#1d4237]">Deltagare</h2>
             {error && (
                 <p role="alert" className="mt-3 text-red-700">{error}</p>

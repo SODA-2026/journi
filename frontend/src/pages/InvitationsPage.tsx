@@ -7,7 +7,9 @@ export function InvitationsPage() {
         <>
             <PageHeader title="Inbjudningar" />
             <IncomingInvitations />
-            <SentInvitations />
+            <div className="mt-6">
+                <SentInvitations />
+            </div>
         </>
     );
 }

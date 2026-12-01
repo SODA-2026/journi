@@ -1,11 +1,10 @@
-import { useEffect, useCallback, useState, useRef } from "react";
+import { useEffect, useCallback, useState, useRef, useId } from "react";
 import type { ActivityResponse, UpdateActivityRequest } from "../../activities/ActivitiesTypes";
 import { getActivities, deleteActivity, updateActivity } from "../../activities/ActivitiesApi";
 import { ActivityForm } from "../../activities/components/ActivityForm";
 import { ActivityList } from "../../activities/components/ActivityList";
 import PlaceSuggestions from "../../places/components/PlaceSuggestions";
-import type { TripDestination } from "../trips";
-import type { DestinationOption } from "../../activities/components/TripActivities";
+import type { DestinationOption, TripDestination } from "../trips";
 
 /**
  * One destination as a collapsible card inside the trip-details page.
@@ -56,7 +55,9 @@ export function DestinationAccordion({
     const [activities, setActivities] = useState<ActivityResponse[]>([]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
+    const [isFormOpen, setIsFormOpen] = useState(false);
     const loadedRef = useRef(false);
+    const panelId = useId();
 
     const refreshActivities = useCallback(async () => {
         setLoading(true);
@@ -91,70 +92,32 @@ export function DestinationAccordion({
     };
 
     return (
-        <div className="border border-[#d6e1d9] rounded-xl">
+        <div className="rounded-xl border border-[#d6e1d9] bg-white">
             {/* ---- header (always visible) ---- */}
-            <button
-                type="button"
-                onClick={() => setOpen((prev) => !prev)}
-                className="flex w-full items-center justify-between gap-3 rounded-lg border border-[#d6e1d9] bg-white px-4 py-3 text-left hover:border-[#235e4f] hover:bg-[#f8faf7] disabled:cursor-not-allowed disabled:opacity-40"
-                disabled={isRemoving}
-            >
-                <div className="min-w-0 flex items-center gap-3">
-                    <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#e7efea] text-sm font-semibold text-[#1d4237]">
+            <div className="flex items-stretch gap-2 px-3 py-2">
+                <button
+                    type="button"
+                    onClick={() => setOpen((prev) => !prev)}
+                    aria-expanded={open}
+                    aria-controls={panelId}
+                    disabled={isRemoving}
+                    className="flex min-w-0 flex-1 items-center gap-3 rounded-lg px-1 py-1 text-left hover:bg-[#f8faf7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#235e4f]/40 disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                    <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#e7efea] text-sm font-semibold text-[#1d4237]">
                         {index + 1}
                     </span>
-                    <div className="min-w-0 text-[#1d4237]">
-                        <span className="font-medium">{destination.city}</span>
-                        <span className="text-[#526c62]">, {destination.country}</span>
-                    </div>
-                </div>
-
-                <div className="flex items-center gap-3">
-                    <span className="text-sm text-[#526c62]">
-                        {headingFor(activities)}
+                    <span className="min-w-0">
+                        <span className="block truncate">
+                            <span className="font-medium text-[#1d4237]">{destination.city}</span>
+                            <span className="text-[#526c62]">, {destination.country}</span>
+                        </span>
+                        <span className="block text-sm text-[#526c62]">
+                            {headingFor(activities)}
+                        </span>
                     </span>
 
-                    <div className="flex shrink-0 gap-1">
-                        <button
-                            type="button"
-                            onClick={(e) => {
-                                e.stopPropagation();
-                                onMoveUp();
-                            }}
-                            disabled={index === 0 || isRemoving}
-                            aria-label={`Flytta ${destination.city} uppåt`}
-                            className="h-8 w-8 rounded-lg border border-[#9fb0aa] text-[#1d4237] transition hover:border-[#235e4f] hover:bg-[#e7efea] disabled:cursor-not-allowed disabled:opacity-40"
-                        >
-                            🠉
-                        </button>
-                        <button
-                            type="button"
-                            onClick={(e) => {
-                                e.stopPropagation();
-                                onMoveDown();
-                            }}
-                            disabled={index === total - 1 || isRemoving}
-                            aria-label={`Flytta ${destination.city} nedåt`}
-                            className="h-8 w-8 rounded-lg border border-[#9fb0aa] text-[#1d4237] transition hover:border-[#235e4f] hover:bg-[#e7efea] disabled:cursor-not-allowed disabled:opacity-40"
-                        >
-                            🠋
-                        </button>
-                        <button
-                            type="button"
-                            onClick={(e) => {
-                                e.stopPropagation();
-                                onRemove(destination.id, destination.city);
-                            }}
-                            disabled={isRemoving}
-                            aria-label={`Ta bort ${destination.city}`}
-                            className="h-8 rounded-lg border border-red-300 px-2.5 text-sm font-medium text-red-700 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-40"
-                        >
-                            Ta bort
-                        </button>
-                    </div>
-
                     <svg
-                        className={`h-5 w-5 shrink-0 text-[#526c62] transition-transform duration-200 ${open ? "rotate-180" : ""}`}
+                        className={`ml-auto h-5 w-5 shrink-0 text-[#526c62] transition-transform duration-200 ${open ? "rotate-180" : ""}`}
                         viewBox="0 0 24 24"
                         fill="none"
                         stroke="currentColor"
@@ -165,12 +128,42 @@ export function DestinationAccordion({
                     >
                         <polyline points="6 9 12 15 18 9" />
                     </svg>
+                </button>
+
+                <div className="flex shrink-0 items-center gap-1">
+                    <button
+                        type="button"
+                        onClick={onMoveUp}
+                        disabled={index === 0 || isRemoving}
+                        aria-label={`Flytta ${destination.city} uppåt`}
+                        className="h-8 w-8 rounded-lg border border-[#9fb0aa] text-[#1d4237] transition hover:border-[#235e4f] hover:bg-[#e7efea] disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                        🠉
+                    </button>
+                    <button
+                        type="button"
+                        onClick={onMoveDown}
+                        disabled={index === total - 1 || isRemoving}
+                        aria-label={`Flytta ${destination.city} nedåt`}
+                        className="h-8 w-8 rounded-lg border border-[#9fb0aa] text-[#1d4237] transition hover:border-[#235e4f] hover:bg-[#e7efea] disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                        🠋
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => onRemove(destination.id, destination.city)}
+                        disabled={isRemoving}
+                        aria-label={`Ta bort ${destination.city}`}
+                        className="h-8 rounded-lg border border-red-300 px-2.5 text-sm font-medium text-red-700 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                        Ta bort
+                    </button>
                 </div>
-            </button>
+            </div>
 
             {/* ---- panel (only when open) ---- */}
             {open && (
-                <div className="border-t border-[#d6e1d9] bg-white p-4 sm:p-5">
+                <div id={panelId} className="border-t border-[#d6e1d9] bg-white p-4 sm:p-5">
                     {error && (
                         <p role="alert" className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
                             {error}
@@ -196,15 +189,26 @@ export function DestinationAccordion({
                         />
                     )}
 
-                    <div className="mt-5 rounded-xl border border-[#9fb0aa] bg-white px-4 py-4 sm:px-5">
-                        <ActivityForm
-                            tripId={tripId}
-                            destinations={allDestinations}
-                            tripStartDate={tripStartDate}
-                            tripEndDate={tripEndDate}
-                            defaultDestinationId={destination.id}
-                            onCreated={() => refreshActivities()}
-                        />
+                    <div className="mt-5">
+                        {isFormOpen ? (
+                            <ActivityForm
+                                tripId={tripId}
+                                destinations={allDestinations}
+                                tripStartDate={tripStartDate}
+                                tripEndDate={tripEndDate}
+                                defaultDestinationId={destination.id}
+                                onCreated={() => refreshActivities()}
+                                onCancel={() => setIsFormOpen(false)}
+                            />
+                        ) : (
+                            <button
+                                type="button"
+                                onClick={() => setIsFormOpen(true)}
+                                className="rounded-lg border border-[#235e4f] px-4 py-2 text-sm font-medium text-[#235e4f] transition hover:bg-[#235e4f]/10"
+                            >
+                                Lägg till aktivitet
+                            </button>
+                        )}
                     </div>
 
                     <PlaceSuggestions
@@ -218,4 +222,3 @@ export function DestinationAccordion({
         </div>
     );
 }
-

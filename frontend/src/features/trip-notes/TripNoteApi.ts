@@ -15,6 +15,17 @@ export function createTripNote(
     });
 }
 
+export function updateTripNote(
+    tripId: number,
+    noteId: number,
+    data: CreateTripNoteRequest
+): Promise<TripNote> {
+    return api(`/trips/${tripId}/notes/${noteId}`, {
+        method: "PUT",
+        body: JSON.stringify(data),
+    });
+}
+
 export function deleteTripNote(tripId: number, noteId: number): Promise<void> {
     return api(`/trips/${tripId}/notes/${noteId}`, {
         method: "DELETE",

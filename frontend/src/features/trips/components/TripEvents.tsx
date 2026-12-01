@@ -53,7 +53,7 @@ export function TripEvents({ tripId, refreshVersion = 0 }: TripEventsProps) {
     }
 
     return (
-        <section aria-label="Händelser" className="border-t border-[#d6e1d9] px-5 py-5 sm:px-8">
+        <section aria-label="Händelser" className="rounded-xl border border-[#d6e1d9] bg-white p-5">
             <h2 className="mb-3 text-lg font-bold text-[#1d4237]">Händelser</h2>
             {hasError && (
                 <p role="alert" className="text-red-700">
