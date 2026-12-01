@@ -143,17 +143,19 @@
          Long tripId = tripIdOf(activity);
          TripModel trip = tripAccessService.requireTripOwnerOrMember(tripId, userId);
 
-         // TILLFÄLLIG REGEL TILLS KAN-91 ÄR BESLUTAD: skaparen eller resans ägare.
+         // Tillfälligt regel tills KAN-91 är klart: skaparen eller resans ägare.
+         // När beslut är taget ändras bara villkoret nedan
          // createdBy kan vara null på gamla rader, då kan bara ägaren ta bort.
          boolean isCreator = activity.getCreatedBy() != null
                  && userId.equals(activity.getCreatedBy().getId());
          boolean isOwner = trip.getOwnerId().equals(userId);
 
-         if (!isCreator && !isOwner) {
+         if(!isCreator && !isOwner) {
              throw new ResponseStatusException(HttpStatus.FORBIDDEN,
-                     "Not allowed to delete this activity");
+                     "You are not allowed to delete this activity");
          }
-         repository.delete(activity);
+
+         repository.deleteById(id);
      }
 
     @Transactional

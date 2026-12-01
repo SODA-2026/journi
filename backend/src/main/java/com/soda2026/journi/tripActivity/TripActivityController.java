@@ -10,7 +10,6 @@
  import org.springframework.http.HttpStatus;
  import org.springframework.http.ResponseEntity;
  import org.springframework.web.bind.annotation.*;
- import com.soda2026.journi.tripActivity.TripActivityService;
 
  import java.util.List;
 
@@ -31,20 +30,24 @@
      }
 
      @GetMapping("/{id}")
-     public TripActivityResponseDTO getById(@PathVariable Long id) {
-         return tripActivityService.findById(id);
+     public TripActivityResponseDTO getById(@PathVariable Long id,
+                                            @AuthenticationPrincipal UserPrincipal user) {
+         return tripActivityService.findById(id, user.getId());
      }
 
      @DeleteMapping("/{id}")
      @ResponseStatus(HttpStatus.NO_CONTENT)
-     public void delete(@PathVariable Long id, @AuthenticationPrincipal UserPrincipal user) {
+     public void delete(@PathVariable Long id,
+                        @AuthenticationPrincipal UserPrincipal user) {
+
          tripActivityService.delete(id, user.getId());
      }
 
      @GetMapping("/trips/{tripId}")
      public List<TripActivityResponseDTO> getActivities(@PathVariable Long tripId,
-                                                        @RequestParam Long tripDestinationId){
-         return tripActivityService.getActivityForDestination(tripId, tripDestinationId);
+                                                        @RequestParam Long tripDestinationId,
+                                                        @AuthenticationPrincipal UserPrincipal user){
+         return tripActivityService.getActivityForDestination(tripId, tripDestinationId, user.getId());
      }
 
      @PostMapping("/trips/{tripId}")
