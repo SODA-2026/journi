@@ -12,7 +12,6 @@ import { ExplorePage } from "../features/explore/ExplorePage";
 
 import { NavBar } from "../shared/NavBar";
 import { AppLayout } from "../shared/layout/AppLayout";
-import { UpdateTripPage } from "../pages/UpdateTripPage";
 import { ProfilePage } from "../pages/ProfilePage";
 import { ForgotPasswordPage } from "../features/users/ForgotPasswordPage";
 import { ResetPasswordPage } from "../features/users/ResetPasswordPage";
@@ -55,7 +54,10 @@ export function AppRoutes() {
                 <Route path="/" element={<HomePage />} />
                 <Route path="/login" element={<LoginForm />} />
                 <Route path="/register" element={<CreateAccountPage />} />
-                <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+                <Route
+                    path="/forgot-password"
+                    element={<ForgotPasswordPage />}
+                />
                 <Route path="/reset-password" element={<ResetPasswordPage />} />
             </Route>
 
@@ -68,10 +70,7 @@ export function AppRoutes() {
                     <Route path="/trips" element={<MyTripsPage />} />
                     <Route path="/trips/new" element={<CreateTripPage />} />
                     <Route path="/trips/:id" element={<TripDetailsPage />} />
-                    <Route
-                        path="/trips/edit/:id"
-                        element={<UpdateTripPage />}
-                    />
+
                     <Route path="/explore" element={<ExplorePage />} />
                     <Route path="/cities/:id" element={<CityPage />} />
                 </Route>
