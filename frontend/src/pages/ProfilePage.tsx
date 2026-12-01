@@ -32,14 +32,14 @@ export function ProfilePage() {
                 description="Se dina uppgifter och uppdatera ditt namn och din profilbild."
             />
             <ProfileCard key={user?.id} />
-            <details className="group mt-6 w-full overflow-hidden rounded-2xl border border-[#d6e1d9] bg-white">
+            <details className="group mt-6 w-full overflow-hidden rounded-2xl bg-white shadow-sm">
                 <summary className="flex cursor-pointer list-none items-center gap-3 p-6 font-medium text-[#1d4237] hover:bg-[#f8faf7] sm:px-8 [&::-webkit-details-marker]:hidden">
                     <Settings size={20} aria-hidden="true" />
                     <span className="flex-1">Kontoinställningar</span>
                     <ChevronDown size={18} aria-hidden="true" className="transition-transform group-open:rotate-180" />
                 </summary>
-                <div className="border-t border-[#d6e1d9] px-6 pb-6 sm:px-8">
-                    <div className="flex items-start gap-3 border-b border-[#d6e1d9] py-5">
+                <div className="px-6 pb-6 sm:px-8">
+                    <div className="flex items-start gap-3 py-5">
                         <Mail size={20} aria-hidden="true" className="mt-1 shrink-0 text-[#526c62]" />
                         <div className="min-w-0">
                             <p className="text-sm text-[#526c62]">E-post</p>
