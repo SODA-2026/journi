@@ -2,7 +2,6 @@ import { useAuth } from "../context/AuthContext";
 import { useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router";
 import logo from "../images/icons/journi-icon-logo.png"
-import home from "../images/icons/home.png"
 import home2 from "../images/icons/home2.png"
 import homeColored from "../images/icons/home-colored.png"
 

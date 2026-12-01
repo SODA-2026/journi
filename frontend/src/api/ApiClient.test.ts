@@ -17,6 +17,7 @@ describe("session API client", () => {
         expect(options.headers.has("Content-Type")).toBe(false);
         expect(options.headers.get("X-CSRF-TOKEN")).toBe("token");
         expect(options.credentials).toBe("include");
+    });
     it("refreshes a stale CSRF session once for a public reset request", async () => {
         fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ headerName: "X-CSRF-TOKEN", token: "old" })))
             .mockResolvedValueOnce(new Response('{"message":"Authentication required"}', { status: 401 }))
@@ -30,13 +31,13 @@ describe("session API client", () => {
         fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ headerName: "X-CSRF-TOKEN", token: "token" })))
             .mockResolvedValueOnce(new Response(JSON.stringify({ message: "Om kontot finns skickar vi ett mejl med en återställningslänk." }), { status: 202 }));
         await expect(requestPasswordReset("user@example.com")).resolves.toBeUndefined();
-        expect(fetchMock.mock.calls[1][0]).toBe("http://localhost:8080/api/auth/password-reset/request");
+        expect(fetchMock.mock.calls[1][0]).toBe("/api/auth/password-reset/request");
     });
     it("sends credentials and fetches CSRF before a mutation", async () => {
         fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ headerName: "X-CSRF-TOKEN", token: "token" })))
             .mockResolvedValueOnce(new Response(JSON.stringify({ id: 42 })));
         await expect(api("/trips/create", { method: "POST", body: "{}" })).resolves.toEqual({ id: 42 });
-        expect(fetchMock.mock.calls[0][0]).toBe("http://localhost:8080/api/auth/csrf");
+        expect(fetchMock.mock.calls[0][0]).toBe("/api/auth/csrf");
         const options = fetchMock.mock.calls[1][1];
         expect(options.credentials).toBe("include");
         expect(options.headers.get("X-CSRF-TOKEN")).toBe("token");

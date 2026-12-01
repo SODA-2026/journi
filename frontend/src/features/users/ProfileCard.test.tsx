@@ -102,7 +102,7 @@ it("uploads a selected image and updates the saved avatar without a URL field", 
     const call = vi.mocked(api).mock.calls.at(-1)!;
     expect(call[0]).toBe("/api/users/me/photo");
     expect((call[1]?.body as FormData).get("photo")).toBe(photo);
-    expect(screen.getAllByRole("img", { name: "Olena" })[0]).toHaveAttribute("src", "http://localhost:8080/api/profile-images/updated.png");
+    expect(screen.getAllByRole("img", { name: "Olena" })[0]).toHaveAttribute("src", "/api/profile-images/updated.png");
 });
 
 it("rejects unsupported files before starting an upload", async () => {
