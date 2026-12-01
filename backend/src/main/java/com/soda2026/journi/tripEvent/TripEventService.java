@@ -52,6 +52,25 @@ public class TripEventService {
     }
 
     @Transactional(readOnly = true)
+    public TripEventPage getEvents(Long tripId, Long requesterId,
+                                   TripEventEntityType category, int page, int size) {
+        tripAccessService.requireTripOwnerOrMember(tripId, requesterId);
+        if (page < 0 || size < 1 || size > 100 || (long) page * size > Integer.MAX_VALUE - 100L) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                    org.springframework.http.HttpStatus.BAD_REQUEST, "Invalid pagination");
+        }
+        String where = " where event.tripId = :tripId";
+        if (category != null) where += " and event.entityType = :category";
+        var query = entityManager.createQuery("select event from TripMemberEventModel event"
+                + where + " order by event.createdAt desc, event.id desc", TripMemberEventModel.class);
+        query.setParameter("tripId", tripId);
+        if (category != null) query.setParameter("category", category);
+        var events = query.setFirstResult(page * size).setMaxResults(size + 1).getResultList();
+        return new TripEventPage(events.stream().limit(size).map(TripEventResponse::from).toList(),
+                page, size, events.size() > size);
+    }
+
+    @Transactional(readOnly = true)
     public List<TripMemberEventResponse> getMemberEvents(Long tripId, Long requesterId) {
         tripAccessService.requireTripOwnerOrMember(tripId, requesterId);
         return entityManager.createQuery("""
