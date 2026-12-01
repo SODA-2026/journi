@@ -5,6 +5,7 @@ import com.soda2026.journi.country.CountryModel;
 import com.soda2026.journi.security.SecurityConfig;
 import com.soda2026.journi.security.UserPrincipal;
 import com.soda2026.journi.trip.TripModel;
+import com.soda2026.journi.tripActivity.TripActivityRepository;
 import com.soda2026.journi.user.UserModel;
 import com.soda2026.journi.user.UserRepository;
 import jakarta.persistence.EntityManager;
@@ -38,6 +39,7 @@ class TripDestinationControllerTest {
     @EnableWebMvc
     @Import({TripAccessService.class, SecurityConfig.class, TripDestinationController.class, TripDestinationService.class, TripDestinationMapper.class})
     static class Config {
+        @Bean TripActivityRepository activities() { return mock(TripActivityRepository.class); }
         @Bean TripRepository trips() { return mock(TripRepository.class); }
         @Bean TripMemberRepository members() { return mock(TripMemberRepository.class); }
         @Bean UserRepository users() { return mock(UserRepository.class); }
