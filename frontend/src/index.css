@@ -1,1 +1,5 @@
 @import "tailwindcss";
+@theme {
+    --font-play: "Playfair Display", sans-serif;
+    --font-corm: "Cormorant Garamond", sans-serif;
+}

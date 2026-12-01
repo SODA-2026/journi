@@ -1,11 +1,14 @@
-import trolltungan from "../images/backgrounds/trolltungan.png"
-import aiView from "../images/backgrounds/Gemini_Generated_Image_fvs7psfvs7psfvs7.jpg"
 import paperBackground from "../images/backgrounds/pappersark.png"
-import scenery1 from "../images/backgrounds/scenery1.jpg"
-import scenery2 from "../images/backgrounds/scenery2.jpg"
-import scenery3 from "../images/backgrounds/scenery3.jpg"
-import scenery4 from "../images/backgrounds/scenery4.jpg"
+import sceneryBackground from "../images/backgrounds/scenery3.png"
 import kompass from "../images/icons/kompassikon.png"
+import stockholm from "../images/cities/stockholm.png"
+import oslo from "../images/cities/oslo.png"
+import kopenhamn from "../images/cities/kopenhamn.png"
+import lund from "../images/cities/lund.png"
+import helsingor from "../images/cities/helsingor.png"
+import { Link } from "react-router"
+import { HugeiconsIcon } from "@hugeicons/react"
+import { ArrowRight04FreeIcons } from "@hugeicons/core-free-icons"
 
 export function HomePage() {
 
@@ -14,9 +17,9 @@ export function HomePage() {
         <div className="h-screen overflow-hidden relative">
             <section 
                 className="h-[60%] bg-cover bg-center"
-                style={{backgroundImage: `url(${scenery3})`}}
+                style={{backgroundImage: `url(${sceneryBackground})`}}
                 >
-                <div className="flex flex-col items-center">
+                <div className="flex flex-col items-center font-play">
                     <h1 className="mt-30 text-6xl font-bold text-amber-100 drop-shadow-[0_1.2px_1.2px_rgba(0,0,0,0.8)]">Planera ditt nästa äventyr</h1>
                     <h2
                         className="mt-5 text-xl text-amber-100 drop-shadow-[0_1.2px_1.2px_rgba(0,0,0,0.8)]">
@@ -32,34 +35,53 @@ export function HomePage() {
                     backgroundSize: "100% 100%"
                 }}
                 >
-                    <div>
-                        <div className="flex justify-between border">
-                            <div className="flex">
-                                <img src={kompass} className="w-10 h-10"/>
-                                <h3>Populära destinationer</h3>
+                    <div className="mx-5 mt-10">
+                        <div className="flex justify-between items-center font-corm">
+                            <div className="flex items-center mb-5">
+                                <img src={kompass} className="w-25"/>
+                                <div>
+                                    <h3 className="text-3xl font-bold">Populära destinationer</h3>
+                                    <p className="text-xl font-semibold">Låt dig inspireras utav några av skandinaviens mest älskade platser.</p>
+                                </div>
                             </div>
-                            <p>Låt dig inspireras utav några av skandinaviens mest älskade platser.</p>
+
+                            <Link to="/explore" className="flex gap-1 text-emerald-900 font-bold text-xl">
+                                Utforska fler destinationer
+                                <HugeiconsIcon icon={ArrowRight04FreeIcons} className="relative top-[3px]"/>
+                            </Link>
                         </div>
-                        <div>
-                            <div>
-                                <img />
-                                <p>Stadnamn här</p>
+
+
+                        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
+                            <div className="relative overflow-hidden rounded-xl group cursor-pointer">
+                                <img src={stockholm} className="h-48 w-full object-cover transition-transform duration-300 group-hover:scale-105" />
+                                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+                                <p className="absolute bottom-3 left-3 text-white font-semibold text-lg">Stockholm</p>  
                             </div>
-                            <div>
-                                <img />
-                                <p>Stadnamn här</p>
+
+                            <div className="relative overflow-hidden rounded-xl group cursor-pointer">
+                                <img src={oslo} className="h-48 w-full object-cover transition-transform duration-300 group-hover:scale-105" />
+                                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+                                <p className="absolute bottom-3 left-3 text-white font-semibold text-lg">Oslo</p>
                             </div>
-                            <div>
-                                <img />
-                                <p>Stadnamn här</p>
+
+                            <div className="relative overflow-hidden rounded-xl group cursor-pointer">
+                                <img src={kopenhamn} className="h-48 w-full object-cover transition-transform duration-300 group-hover:scale-105" />
+                                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+                                <p className="absolute bottom-3 left-3 text-white font-semibold text-lg">Köpenhamn</p>
                             </div>
-                            <div>
-                                <img />
-                                <p>Stadnamn här</p>
+
+                            <div className="relative overflow-hidden rounded-xl group cursor-pointer">
+                                <img src={lund} className="h-48 w-full object-cover transition-transform duration-300 group-hover:scale-105" />
+                                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+                                <p className="absolute bottom-3 left-3 text-white font-semibold text-lg">Lund</p>
                             </div>
-                            <div>
-                                <img />
-                                <p>Stadnamn här</p>
+
+                            <div className="relative overflow-hidden rounded-xl group cursor-pointer">
+                                <img src={helsingor} className="h-48 w-full object-cover transition-transform duration-300 group-hover:scale-105" />
+                            
+                                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+                                <p className="absolute bottom-3 left-3 text-white font-semibold text-lg">Helsingör</p>
                             </div>
                         </div>
                     </div>   
