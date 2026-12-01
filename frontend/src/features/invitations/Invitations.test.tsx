@@ -8,7 +8,7 @@ import { getIncomingInvitations, inviteUser, respondToInvitation } from "./Invit
 import { ApiError } from "../../api/ApiClient";
 
 vi.mock("./InvitationApi", () => ({ getIncomingInvitations: vi.fn(), inviteUser: vi.fn(), respondToInvitation: vi.fn() }));
-const invitation = { id: 1, tripId: 10, tripTitle: "Paris", inviterName: "Olena", startDate: "2026-12-01", endDate: "2026-12-05", destinations: [{ id: 1, city: "Paris", country: "Frankrike" }], status: "PENDING" as const };
+const invitation = { id: 1, tripId: 10, tripTitle: "Paris", inviterName: "Olena", startDate: "2026-12-01", endDate: "2026-12-05", destinations: [{ id: 1, cityId: 1, city: "Paris", country: "Frankrike" }], status: "PENDING" as const };
 beforeEach(() => vi.resetAllMocks());
 afterEach(cleanup);
 
