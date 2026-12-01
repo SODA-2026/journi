@@ -11,7 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
-/** Central entry point for trip history. Member events retain the KAN-111 storage format. */
+/** Central entry point for trip history. All event categories share the same storage. */
 @Service
 public class TripEventService {
     private final EntityManager entityManager;
@@ -26,8 +26,17 @@ public class TripEventService {
     @Transactional(propagation = Propagation.MANDATORY)
     public void recordMemberEvent(Long tripId, Long memberId, String memberName,
                                   TripMemberEventType eventType, Long actorId, String actorName) {
+        if (eventType.getEntityType() != TripEventEntityType.MEMBER) {
+            throw new IllegalArgumentException("Expected a member event");
+        }
+        recordEvent(tripId, memberId, memberName, eventType, actorId, actorName);
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void recordEvent(Long tripId, Long entityId, String entityName,
+                            TripMemberEventType eventType, Long actorId, String actorName) {
         entityManager.persist(new TripMemberEventModel(
-                tripId, memberId, memberName, eventType, actorId, actorName
+                tripId, entityId, entityName, eventType, actorId, actorName
         ));
     }
 
@@ -36,6 +45,7 @@ public class TripEventService {
         tripAccessService.requireTripOwnerOrMember(tripId, requesterId);
         return entityManager.createQuery("""
                 select event from TripMemberEventModel event where event.tripId = :tripId
+                and event.entityType = com.soda2026.journi.tripEvent.TripEventEntityType.MEMBER
                 order by event.createdAt desc, event.id desc
                 """, TripMemberEventModel.class)
                 .setParameter("tripId", tripId)
