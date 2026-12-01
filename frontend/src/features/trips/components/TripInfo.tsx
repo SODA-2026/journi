@@ -110,6 +110,7 @@ export function TripInfo({ tripId }: { tripId: number }) {
                 updated.map((destination) => destination.id),
             );
             setDestinationError("");
+            setEventsVersion(current => current + 1);
         } catch (err) {
             console.error(err);
             setTrip({ ...trip, destinations: trip.destinations });
@@ -128,6 +129,7 @@ export function TripInfo({ tripId }: { tripId: number }) {
                 destinations: current.destinations.filter((destination) => destination.id !== destinationId),
             }));
             setDestinationError("");
+            setEventsVersion(current => current + 1);
         } catch (err) {
             console.error(err);
             setDestinationError("Kunde inte ta bort destinationen. Försök igen.");
