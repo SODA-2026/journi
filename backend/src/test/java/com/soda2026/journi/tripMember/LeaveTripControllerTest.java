@@ -5,6 +5,7 @@ import com.soda2026.journi.security.UserPrincipal;
 import com.soda2026.journi.trip.TripAccessService;
 import com.soda2026.journi.trip.TripModel;
 import com.soda2026.journi.trip.TripRepository;
+import com.soda2026.journi.tripEvent.TripEventService;
 import com.soda2026.journi.user.UserModel;
 import com.soda2026.journi.user.UserRepository;
 import jakarta.persistence.EntityManager;
@@ -37,7 +38,7 @@ class LeaveTripControllerTest {
     @Configuration
     @EnableWebSecurity
     @EnableWebMvc
-    @Import({SecurityConfig.class, TripMemberController.class, TripMemberService.class, TripAccessService.class})
+    @Import({SecurityConfig.class, TripMemberController.class, TripMemberService.class, TripAccessService.class, TripEventService.class})
     static class Config {
         @Bean TripRepository trips() { return mock(TripRepository.class); }
         @Bean TripMemberRepository members() { return mock(TripMemberRepository.class); }

@@ -2,6 +2,7 @@ package com.soda2026.journi.tripMember;
 
 import com.soda2026.journi.trip.TripAccessService;
 import com.soda2026.journi.trip.TripModel;
+import com.soda2026.journi.tripEvent.TripEventService;
 import com.soda2026.journi.user.UserModel;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
@@ -18,7 +19,7 @@ class TripMemberServiceTest {
     private final TripMemberRepository repository = mock(TripMemberRepository.class);
     private final EntityManager entities = mock(EntityManager.class);
     private final TripAccessService access = mock(TripAccessService.class);
-    private final TripMemberService service = new TripMemberService(repository, entities, access);
+    private final TripMemberService service = new TripMemberService(repository, entities, access, new TripEventService(entities, access));
 
     private TripModel setupTrip() {
         TripModel trip = new TripModel();
@@ -109,7 +110,7 @@ class TripMemberServiceTest {
         var trips = mock(com.soda2026.journi.trip.TripRepository.class);
         when(trips.findById(10L)).thenReturn(Optional.of(trip));
         var realAccess = new TripAccessService(trips, repository);
-        var memberService = new TripMemberService(repository, entities, realAccess);
+        var memberService = new TripMemberService(repository, entities, realAccess, new TripEventService(entities, realAccess));
         UserModel user = new UserModel();
         user.setId(2L);
         TripMemberModel member = new TripMemberModel(trip, user);

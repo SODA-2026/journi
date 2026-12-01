@@ -11,6 +11,7 @@ import com.soda2026.journi.tripMember.TripMemberId;
 import com.soda2026.journi.tripMember.TripMemberRepository;
 import com.soda2026.journi.tripMember.TripMemberEventModel;
 import com.soda2026.journi.tripMember.TripMemberEventType;
+import com.soda2026.journi.tripEvent.TripEventService;
 import jakarta.persistence.EntityManager;
 import com.soda2026.journi.user.UserModel;
 import com.soda2026.journi.user.UserRepository;
@@ -56,7 +57,7 @@ class InvitationServiceTest {
             tripMemberRepository,
             tripAccessService,
             tripDestinationRepository,
-            entityManager
+            new TripEventService(entityManager, tripAccessService)
     );
     private final TripModel trip = new TripModel();
     private final UserModel owner = new UserModel("owner@example.com", "Owner", "hash", null);

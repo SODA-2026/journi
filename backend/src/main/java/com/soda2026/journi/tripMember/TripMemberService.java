@@ -2,6 +2,7 @@
 
  import com.soda2026.journi.trip.TripModel;
  import com.soda2026.journi.trip.TripAccessService;
+ import com.soda2026.journi.tripEvent.TripEventService;
  import com.soda2026.journi.tripMember.dto.TripMemberResponse;
  import com.soda2026.journi.tripMember.dto.TripMemberEventResponse;
  import com.soda2026.journi.user.UserModel;
@@ -24,11 +25,13 @@
      private final TripMemberRepository repository;
      private final EntityManager entityManager;
      private final TripAccessService tripAccessService;
+     private final TripEventService tripEventService;
 
-     public TripMemberService(TripMemberRepository repository, EntityManager entityManager, TripAccessService tripAccessService) {
+     public TripMemberService(TripMemberRepository repository, EntityManager entityManager, TripAccessService tripAccessService, TripEventService tripEventService) {
          this.repository = repository;
          this.entityManager = entityManager;
          this.tripAccessService = tripAccessService;
+         this.tripEventService = tripEventService;
      }
 
      @Transactional(readOnly = true)
@@ -58,14 +61,14 @@
          if (actor == null) {
              throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Authenticated user not found");
          }
-         entityManager.persist(new TripMemberEventModel(
+         tripEventService.recordMemberEvent(
                  tripId,
                  userId,
                  member.getUser().getName(),
                  TripMemberEventType.MEMBER_REMOVED,
                  requesterId,
                  actor.getName()
-         ));
+         );
          repository.delete(member);
      }
 
@@ -75,29 +78,20 @@
          TripModel trip = getTrip(tripId);
          requireNonOwnerMember(trip, requesterId);
          TripMemberModel member = getMember(tripId, requesterId);
-         entityManager.persist(new TripMemberEventModel(
+         tripEventService.recordMemberEvent(
                  tripId,
                  requesterId,
                  member.getUser().getName(),
                  TripMemberEventType.MEMBER_LEFT,
                  requesterId,
                  member.getUser().getName()
-         ));
+         );
          repository.delete(member);
      }
 
      @Transactional(readOnly = true)
      public List<TripMemberEventResponse> getEvents(@NotNull @Positive Long tripId, Long requesterId) {
-         tripAccessService.requireTripOwnerOrMember(tripId, requesterId);
-         return entityManager.createQuery("""
-                 select event from TripMemberEventModel event where event.tripId = :tripId
-                 order by event.createdAt desc, event.id desc
-                 """, TripMemberEventModel.class)
-                 .setParameter("tripId", tripId)
-                 .setMaxResults(50)
-                 .getResultList().stream()
-                 .map(TripMemberEventResponse::from)
-                 .toList();
+         return tripEventService.getMemberEvents(tripId, requesterId);
      }
 
      private TripModel getTrip(Long tripId) {
