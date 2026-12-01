@@ -18,10 +18,13 @@ public interface InvitationRepository extends JpaRepository<InvitationModel, Lon
 
     @Query("""
             select new com.soda2026.journi.invitation.Dto.SentInvitationDto(
-                i.id, t.id, t.title, recipient.email, i.status)
+                i.id, t.id, t.title, recipient.email, i.status,
+                case when member.id.userId is not null then true else false end)
             from InvitationModel i
             join i.trip t
             join i.invitee recipient
+            left join TripMemberModel member
+                on member.id.tripId = t.id and member.id.userId = recipient.id
             where i.inviter.id = :userId
             order by i.createdAt desc, i.id desc
             """)

@@ -171,6 +171,7 @@ it("shows only this trip's invitees and refreshes the list after sending", async
         tripId: 20,
         tripTitle: "Another trip",
         inviteeEmail: "other@example.com",
+        participating: false,
         status: "PENDING" as const,
     };
     const sent = {
@@ -178,6 +179,7 @@ it("shows only this trip's invitees and refreshes the list after sending", async
         tripId: trip.id,
         tripTitle: trip.title,
         inviteeEmail: "guest@example.com",
+        participating: false,
         status: "PENDING" as const,
     };
     vi.mocked(getTripInfo).mockResolvedValue(trip);

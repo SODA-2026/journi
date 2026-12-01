@@ -17,26 +17,28 @@ export function SentInvitations({ tripId }: SentInvitationsProps) {
     const [invitations, setInvitations] = useState<SentInvitation[] | null>(null);
     const [hasError, setHasError] = useState(false);
 
-    const currentRequest = useRef(0);
+    const requestState = useRef({ latest: 0 });
 
     const refresh = useCallback(async () => {
-        const request = ++currentRequest.current;
+        const request = ++requestState.current.latest;
         try {
             const items = await getSentInvitations();
-            if (request === currentRequest.current) {
+            if (request === requestState.current.latest) {
                 setInvitations(items);
                 setHasError(false);
             }
         } catch {
-            if (request === currentRequest.current) setHasError(true);
+            if (request === requestState.current.latest) setHasError(true);
         }
     }, []);
 
     useEffect(() => {
-        void refresh();
+        const requests = requestState.current;
+        const initialLoad = setTimeout(refresh, 0);
         window.addEventListener("focus", refresh);
         return () => {
-            currentRequest.current++;
+            clearTimeout(initialLoad);
+            requests.latest++;
             window.removeEventListener("focus", refresh);
         };
     }, [refresh]);
@@ -67,7 +69,11 @@ export function SentInvitations({ tripId }: SentInvitationsProps) {
                                     </Link>
                                 )}
                                 <p>Till {invitation.inviteeEmail}</p>
-                                <p>{statusLabels[invitation.status]}</p>
+                                <p>
+                                    {invitation.status === "ACCEPTED" && invitation.participating === false
+                                        ? "Accepterad — deltar inte längre"
+                                        : statusLabels[invitation.status]}
+                                </p>
                             </li>
                         ))}
                     </ul>

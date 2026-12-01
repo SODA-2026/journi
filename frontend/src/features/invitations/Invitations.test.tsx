@@ -1,14 +1,15 @@
 import "@testing-library/jest-dom/vitest";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { SentInvitations } from "./SentInvitations";
 import { IncomingInvitations } from "./IncomingInvitations";
 import { InviteUserForm } from "./InviteUserForm";
-import { getIncomingInvitations, inviteUser, respondToInvitation } from "./InvitationApi";
+import { getIncomingInvitations, getSentInvitations, inviteUser, respondToInvitation } from "./InvitationApi";
 import { ApiError } from "../../api/ApiClient";
 
-vi.mock("./InvitationApi", () => ({ getIncomingInvitations: vi.fn(), inviteUser: vi.fn(), respondToInvitation: vi.fn() }));
-const invitation = { id: 1, tripId: 10, tripTitle: "Paris", inviterName: "Olena", startDate: "2026-12-01", endDate: "2026-12-05", destinations: [{ id: 1, city: "Paris", country: "Frankrike" }], status: "PENDING" as const };
+vi.mock("./InvitationApi", () => ({ getSentInvitations: vi.fn(), getIncomingInvitations: vi.fn(), inviteUser: vi.fn(), respondToInvitation: vi.fn() }));
+const invitation = { id: 1, tripId: 10, tripTitle: "Paris", inviterName: "Olena", startDate: "2026-12-01", endDate: "2026-12-05", destinations: [{ id: 1, cityId: 1, city: "Paris", country: "Frankrike" }], status: "PENDING" as const };
 beforeEach(() => vi.resetAllMocks());
 afterEach(cleanup);
 
@@ -153,4 +154,21 @@ it.each([404, 409])("clears the temporary trip link after a stale response (%i)"
 
     await screen.findByText("Du har inga väntande inbjudningar.");
     expect(link).not.toBeInTheDocument();
+});
+
+it("distinguishes accepted invitations for current and former participants", async () => {
+    const trip = { tripId: 10, tripTitle: "Paris" };
+    vi.mocked(getSentInvitations).mockResolvedValue([
+        { ...trip, id: 1, inviteeEmail: "current@example.com", status: "ACCEPTED", participating: true },
+        { ...trip, id: 2, inviteeEmail: "former@example.com", status: "ACCEPTED", participating: false },
+        { ...trip, id: 3, inviteeEmail: "pending@example.com", status: "PENDING", participating: false },
+        { ...trip, id: 4, inviteeEmail: "legacy@example.com", status: "ACCEPTED" },
+    ]);
+    render(<MemoryRouter><SentInvitations /></MemoryRouter>);
+    const invitations = await screen.findAllByRole("listitem");
+    const [current, former, pending, legacy] = invitations;
+    expect(within(current).getByText("Accepterad")).toBeInTheDocument();
+    expect(within(former).getByText("Accepterad — deltar inte längre")).toBeInTheDocument();
+    expect(within(pending).getByText("Väntar på svar")).toBeInTheDocument();
+    expect(within(legacy).getByText("Accepterad")).toBeInTheDocument();
 });
