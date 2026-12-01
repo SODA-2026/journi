@@ -1,18 +1,18 @@
 package com.soda2026.journi.user;
 
+import com.soda2026.journi.passwordResetToken.PasswordResetRateLimiter;
 import com.soda2026.journi.security.UserPrincipal;
-import jakarta.validation.Valid;
+import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import jakarta.servlet.http.Cookie;
-import org.springframework.security.core.context.SecurityContextHolder;
-import com.soda2026.journi.passwordResetToken.PasswordResetRateLimiter;
+import jakarta.validation.Valid;
 import org.springframework.core.io.Resource;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -25,16 +25,30 @@ import java.util.Map;
 public class UserController {
 
     private final UserService userService;
-    private final AccountDeletionService accountDeletion;
-    private final PasswordResetRateLimiter rateLimiter;
     private final ProfileImageService profileImageService;
+    private final AccountDeletionService accountDeletion;
+    private final PasswordChangeService passwordChangeService;
+    private final PasswordResetRateLimiter rateLimiter;
 
     public UserController(UserService userService, ProfileImageService profileImageService,
-                          AccountDeletionService accountDeletion, PasswordResetRateLimiter rateLimiter) {
-        this.accountDeletion = accountDeletion;
-        this.rateLimiter = rateLimiter;
+                          AccountDeletionService accountDeletion, PasswordChangeService passwordChangeService,
+                          PasswordResetRateLimiter rateLimiter) {
         this.userService = userService;
         this.profileImageService = profileImageService;
+        this.accountDeletion = accountDeletion;
+        this.passwordChangeService = passwordChangeService;
+        this.rateLimiter = rateLimiter;
+    }
+
+    @PostMapping("/api/users/me/password")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void changePassword(@Valid @RequestBody ChangePasswordRequestDTO data,
+            @AuthenticationPrincipal UserPrincipal user, HttpServletRequest request) {
+        if (!rateLimiter.allowPasswordChange(request.getRemoteAddr(), user.getId())) {
+            throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS,
+                    "För många försök. Vänta en minut och försök igen.");
+        }
+        passwordChangeService.changePassword(user.getId(), data, request.getSession().getId());
     }
 
     @GetMapping("/api/users/me/deletion-preview")
