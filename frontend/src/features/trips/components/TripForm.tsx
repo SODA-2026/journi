@@ -1,7 +1,9 @@
 import { useRef, useState, type FormEvent } from "react";
+import { Link } from "react-router";
+import { ArrowDown, ArrowRight, ArrowUp, CalendarDays, GripVertical, MapPin, Plane, PlusCircle, X } from "lucide-react";
 import { createTrip } from "../TripFetch.ts";
 import { validate } from "../TripValidation.ts";
-import type { TripFormData, TripFormErrors } from "../trips.ts";
+import type { TripFormData, TripFormErrors, TripResponse } from "../trips.ts";
 import { DestinationSelect } from "../../destinations/DestinationSelect.tsx";
 
 const emptyForm: TripFormData = {
@@ -18,7 +20,7 @@ export function TripForm() {
     const [errors, setErrors] = useState<TripFormErrors>({});
     const [submitting, setSubmitting] = useState(false);
     const [submitError, setSubmitError] = useState("");
-    const [successMessage, setSuccessMessage] = useState("");
+    const [createdTrip, setCreatedTrip] = useState<TripResponse | null>(null);
 
     const [showErrors, setShowErrors] = useState(false);
     const [resetKey, setResetKey] = useState(0);
@@ -37,7 +39,7 @@ export function TripForm() {
     const requestInProgress = useRef(false);
 
     const clearMessages = () => {
-        setSuccessMessage("");
+        setCreatedTrip(null);
         setSubmitError("");
     };
 
@@ -108,7 +110,7 @@ export function TripForm() {
 
         try {
             const savedTrip = await createTrip(dataToSubmit);
-            setSuccessMessage(`Trip "${savedTrip.title}" created!`);
+            setCreatedTrip(savedTrip);
             setFormData({ ...emptyForm });
             setDestinations([]);
             setSelectedDestination(null);
@@ -119,7 +121,7 @@ export function TripForm() {
             setResetKey((prev) => prev + 1);
         } catch (err) {
             console.error("Failed to create trip:", err);
-            setSubmitError("Could not create the trip. Please try again.");
+            setSubmitError("Kunde inte skapa resan. Försök igen.");
         } finally {
             requestInProgress.current = false;
             setSubmitting(false);
@@ -150,140 +152,141 @@ export function TripForm() {
         });
     };
 
+    const inputClass = "h-12 w-full min-w-0 rounded-xl border border-[#d6ddd5] bg-white px-4 text-base text-[#1d4237] placeholder:text-[#7b857f] focus:outline-2 focus:outline-[#235e4f]";
+    const iconButtonClass = "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[#235e4f] hover:bg-[#e7efea] focus-visible:outline-2 focus-visible:outline-[#235e4f] disabled:cursor-not-allowed disabled:opacity-30";
+
     return (
-        <div className="mx-auto max-w-3xl">
-            <header className="mb-8">
-                <h1 className="text-3xl font-bold tracking-tight text-[#1d4237]">Skapa en resa</h1>
-                <p className="mt-2 text-[#526c62]">Planera din resa och lägg till destinationer i önskad ordning.</p>
+        <div className="mx-auto w-full max-w-6xl text-[#1d4237]">
+            <header className="relative mb-7 overflow-hidden py-2 sm:mb-9">
+                <div className="relative z-10 max-w-3xl">
+                    <h1 className="text-3xl font-bold tracking-tight">Skapa en resa</h1>
+                    <p className="mt-3 text-[#526c62] sm:text-lg">
+                        Vart går ditt nästa äventyr?
+                    </p>
+                </div>
+                <div aria-hidden="true" className="pointer-events-none absolute right-0 top-0 hidden h-32 w-72 opacity-40 xl:block">
+                    <svg viewBox="0 0 280 120" className="h-full w-full fill-none stroke-[#77a383]" strokeWidth="1.5">
+                        <path d="M50 110 155 13 182 47 198 35 275 106 M91 77 155 13 148 47 169 62 180 81 M10 108 77 57 99 72 M118 110 188 63 228 105" />
+                        <path d="M0 39 C25 5 45 38 68 27 S106 11 124 5" strokeDasharray="5 6" />
+                    </svg>
+                    <Plane size={22} className="absolute left-24 top-0 -rotate-12 text-[#235e4f]" />
+                </div>
             </header>
 
-            <form
-                onSubmit={handleSubmit}
-                noValidate
-                className="rounded-2xl border border-[#d6e1d9] bg-white p-5 shadow-sm sm:p-8"
-            >
-                <fieldset disabled={submitting} className="flex flex-col gap-6">
-                    <div className="flex flex-col gap-2">
-                        <label htmlFor="title" className="text-lg font-medium text-[#1d4237]">Titel</label>
-                        <input
-                            type="text"
-                            name="title"
-                            id="title"
-                            value={formData.title}
-                            onChange={handleChange}
-                            aria-invalid={Boolean(errors.title)}
-                            aria-describedby={errors.title ? "title-error" : undefined}
-                            className="w-full rounded-lg border border-[#9fb0aa] bg-white px-5 py-3.5 text-lg text-[#1d4237] placeholder:text-[#526c62]/60 focus:border-[#235e4f] focus:outline-none focus:ring-2 focus:ring-[#235e4f]/20"
-                            placeholder="Till exempel Vårsemester i Italien"
-                        />
-                        {errors.title && <p id="title-error" className="text-sm text-red-700">{errors.title}</p>}
-                    </div>
-
-                    <div className="grid gap-5 sm:grid-cols-2">
-                        <div className="flex flex-col gap-2">
-                            <label htmlFor="startDate" className="text-lg font-medium text-[#1d4237]">Startdatum</label>
-                            <input
-                                type="date"
-                                name="startDate"
-                                id="startDate"
-                                value={formData.startDate}
-                                onChange={handleChange}
-                                aria-invalid={Boolean(errors.startDate)}
-                                aria-describedby={errors.startDate ? "startDate-error" : undefined}
-                                className="w-full rounded-lg border border-[#9fb0aa] bg-white px-5 py-3.5 text-lg text-[#1d4237] focus:border-[#235e4f] focus:outline-none focus:ring-2 focus:ring-[#235e4f]/20"
-                            />
-                            {errors.startDate && (
-                                <p id="startDate-error" className="text-sm text-red-700">{errors.startDate}</p>
-                            )}
+            <form onSubmit={handleSubmit} noValidate className="rounded-3xl border border-[#e1e5de] bg-white p-5 shadow-sm sm:p-8">
+                <fieldset disabled={submitting} className="min-w-0 divide-y divide-[#e7eae4]">
+                    <section className="grid gap-5 pb-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-8 lg:pb-8">
+                        <div className="flex items-start gap-4">
+                            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#e8f0dd] text-[#134c38]" aria-hidden="true"><CalendarDays size={27} /></span>
+                            <div>
+                                <label htmlFor="title" className="text-xl font-bold text-[#134c38]">Titel</label>
+                                <p className="mt-1 text-sm text-[#526c62]">Ge din resa ett namn.</p>
+                            </div>
                         </div>
-
-                        <div className="flex flex-col gap-2">
-                            <label htmlFor="endDate" className="text-lg font-medium text-[#1d4237]">Slutdatum</label>
-                            <input
-                                type="date"
-                                name="endDate"
-                                id="endDate"
-                                value={formData.endDate}
-                                onChange={handleChange}
-                                aria-invalid={Boolean(errors.endDate)}
-                                aria-describedby={errors.endDate ? "endDate-error" : undefined}
-                                className="w-full rounded-lg border border-[#9fb0aa] bg-white px-5 py-3.5 text-lg text-[#1d4237] focus:border-[#235e4f] focus:outline-none focus:ring-2 focus:ring-[#235e4f]/20"
-                            />
-                            {errors.endDate && (
-                                <p id="endDate-error" className="text-sm text-red-700">{errors.endDate}</p>
-                            )}
+                        <div className="min-w-0">
+                            <input type="text" name="title" id="title" value={formData.title} onChange={handleChange}
+                                aria-invalid={Boolean(errors.title)} aria-describedby={errors.title ? "title-error" : undefined}
+                                className={inputClass} placeholder="Till exempel En helg i Lund, Sverige" />
+                            {errors.title && <p id="title-error" className="mt-2 text-sm text-red-700">{errors.title}</p>}
                         </div>
-                    </div>
-
-                    <section className="rounded-xl border border-[#d6e1d9] bg-[#f8faf7] p-4 sm:p-5">
-                        <h2 className="mb-4 text-xl font-bold text-[#1d4237]">Destinationer</h2>
-                        <DestinationSelect
-                            key={resetKey}
-                            showErrors={showErrors}
-                            onCountryChange={handleCountryChange}
-                            onCityChange={handleCityChange}
-                            onSelectionChange={setSelectedDestination}
-                        />
-                        <button
-                            className="mt-4 rounded-lg border border-[#235e4f] bg-white px-5 py-3 font-medium text-[#235e4f] transition hover:bg-[#235e4f] hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
-                            type="button"
-                            onClick={addDestination}
-                            disabled={!selectedDestination?.cityId}
-                        >
-                            Lägg till destination
-                        </button>
                     </section>
 
-                    {destinations.length > 0 && (
-                        <section>
-                            <h2 className="mb-3 text-xl font-bold text-[#1d4237]">Resplan</h2>
-                            <ol className="flex flex-col gap-2">
+                    <section aria-labelledby="destinations-heading" className="grid gap-5 py-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-8 lg:py-8">
+                        <div className="flex items-start gap-4">
+                            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#e8f0dd] text-[#134c38]" aria-hidden="true"><MapPin size={28} /></span>
+                            <div>
+                                <h2 id="destinations-heading" className="text-xl font-bold text-[#134c38]">Destinationer</h2>
+                                <p className="mt-1 max-w-xs text-sm text-[#526c62]">Välj land och stad och lägg till dina destinationer i rätt ordning.</p>
+                            </div>
+                        </div>
+                        <div className="min-w-0">
+                            <DestinationSelect key={resetKey} showErrors={showErrors}
+                                onCountryChange={handleCountryChange} onCityChange={handleCityChange} onSelectionChange={setSelectedDestination}>
+                                <button type="button" onClick={addDestination} disabled={!selectedDestination?.cityId}
+                                    className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[#709774] bg-[#edf3e5] px-4 py-2 font-semibold text-[#134c38] hover:bg-[#e0ecd4] focus-visible:outline-2 focus-visible:outline-[#235e4f] disabled:cursor-not-allowed disabled:opacity-40 sm:col-span-2 xl:col-span-1 xl:mt-7">
+                                    <PlusCircle size={21} aria-hidden="true" /> Lägg till destination
+                                </button>
+                            </DestinationSelect>
+                            {destinations.length > 0 && <ol aria-label="Resplan" className="mt-5 flex flex-col gap-3">
                                 {destinations.map((destination, index) => (
-                                    <li key={destination.cityId} className="grid items-center gap-3 rounded-lg border border-[#d6e1d9] px-4 py-3 sm:grid-cols-[1fr_auto]">
-                                        <div className="text-lg font-medium text-[#1d4237]">
-                                            <span className="mr-2 inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#e7efea] text-sm">{index + 1}</span>
-                                            {destination.cityName}, {destination.countryName}
-                                        </div>
-                                        <div className="flex gap-2">
-                                            <button
-                                                className="h-10 w-10 rounded-lg border border-[#9fb0aa] text-[#1d4237] transition hover:border-[#235e4f] hover:bg-[#e7efea] disabled:cursor-not-allowed disabled:opacity-40"
-                                                type="button"
-                                                onClick={() => moveDestination(index, -1)}
-                                                disabled={index === 0}
-                                                aria-label={`Flytta ${destination.cityName} uppåt`}
-                                            >
-                                                🠉
-                                            </button>
-                                            <button
-                                                className="h-10 w-10 rounded-lg border border-[#9fb0aa] text-[#1d4237] transition hover:border-[#235e4f] hover:bg-[#e7efea] disabled:cursor-not-allowed disabled:opacity-40"
-                                                type="button"
-                                                onClick={() => moveDestination(index, 1)}
-                                                disabled={index === destinations.length - 1}
-                                                aria-label={`Flytta ${destination.cityName} nedåt`}
-                                            >
-                                                🠋
-                                            </button>
-                                            <button
-                                                className="rounded-lg border border-red-200 px-3 text-sm font-medium text-red-700 transition hover:bg-red-50"
-                                                type="button"
-                                                onClick={() => removeDestination(destination.cityId)}
-                                            >
-                                                Ta bort
-                                            </button>
+                                    <li key={destination.cityId} onDragOver={event => { if (!submitting) event.preventDefault(); }}
+                                        onDrop={event => {
+                                            event.preventDefault();
+                                            if (submitting) return;
+                                            const cityId = Number(event.dataTransfer.getData("text/plain"));
+                                            setDestinations(current => {
+                                                const from = current.findIndex(item => item.cityId === cityId);
+                                                const to = current.findIndex(item => item.cityId === destination.cityId);
+                                                if (from < 0 || to < 0 || from === to) return current;
+                                                const updated = [...current];
+                                                const [moved] = updated.splice(from, 1);
+                                                updated.splice(to, 0, moved);
+                                                return updated;
+                                            });
+                                        }}
+                                        className="flex flex-wrap items-center gap-3 rounded-xl border border-[#dfe5dc] bg-[#f7f9f4] px-3 py-3 sm:flex-nowrap sm:px-4">
+                                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#e5eed9] font-semibold text-[#134c38]">{index + 1}.</span>
+                                        <MapPin size={23} className="hidden shrink-0 text-[#235e4f] sm:block" aria-hidden="true" />
+                                        <span className="min-w-0 flex-1 break-words font-medium">{destination.cityName}, {destination.countryName}</span>
+                                        <div className="ml-auto flex items-center">
+                                            <button type="button" className={iconButtonClass} disabled={index === 0}
+                                                onClick={() => moveDestination(index, -1)} aria-label={`Flytta ${destination.cityName} uppåt`}><ArrowUp size={18} aria-hidden="true" /></button>
+                                            <button type="button" className={iconButtonClass} disabled={index === destinations.length - 1}
+                                                onClick={() => moveDestination(index, 1)} aria-label={`Flytta ${destination.cityName} nedåt`}><ArrowDown size={18} aria-hidden="true" /></button>
+                                            <span draggable={!submitting} onDragStart={event => {
+                                                if (submitting) { event.preventDefault(); return; }
+                                                event.dataTransfer.setData("text/plain", String(destination.cityId));
+                                                event.dataTransfer.effectAllowed = "move";
+                                            }} title="Dra för att ändra ordningen. Du kan också använda pilknapparna."
+                                                className="hidden cursor-grab p-2 text-[#526c62] active:cursor-grabbing sm:inline-flex" aria-hidden="true"><GripVertical size={20} /></span>
+                                            <button type="button" className={`${iconButtonClass} hover:text-red-700`}
+                                                onClick={() => removeDestination(destination.cityId)} aria-label={`Ta bort ${destination.cityName}`}><X size={21} aria-hidden="true" /></button>
                                         </div>
                                     </li>
                                 ))}
-                            </ol>
-                        </section>
-                    )}
+                            </ol>}
+                        </div>
+                    </section>
 
-                    <button className="mt-2 rounded-lg bg-[#235e4f] px-6 py-3 text-lg font-medium text-white transition hover:bg-[#1d4237] disabled:cursor-not-allowed disabled:opacity-60" type="submit" disabled={submitting}>
-                        {submitting ? "Skapar…" : "Skapa resa"}
-                    </button>
+                    <section aria-labelledby="dates-heading" className="grid gap-5 py-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-8 lg:py-8">
+                        <div className="flex items-start gap-4">
+                            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#e8f0dd] text-[#134c38]" aria-hidden="true"><CalendarDays size={27} /></span>
+                            <div>
+                                <h2 id="dates-heading" className="text-xl font-bold text-[#134c38]">Resedatum</h2>
+                                <p className="mt-1 text-sm text-[#526c62]">När planerar du att resa?</p>
+                            </div>
+                        </div>
+                        <div className="grid min-w-0 gap-4 sm:grid-cols-2">
+                            <div className="flex min-w-0 flex-col gap-2">
+                                <label htmlFor="startDate" className="text-sm font-medium text-[#526c62]">Startdatum</label>
+                                <input type="date" name="startDate" id="startDate" value={formData.startDate} onChange={handleChange}
+                                    aria-invalid={Boolean(errors.startDate)} aria-describedby={errors.startDate ? "startDate-error" : undefined} className={inputClass} />
+                                {errors.startDate && <p id="startDate-error" className="text-sm text-red-700">{errors.startDate}</p>}
+                            </div>
+                            <div className="flex min-w-0 flex-col gap-2">
+                                <label htmlFor="endDate" className="text-sm font-medium text-[#526c62]">Slutdatum</label>
+                                <input type="date" name="endDate" id="endDate" value={formData.endDate} onChange={handleChange}
+                                    aria-invalid={Boolean(errors.endDate)} aria-describedby={errors.endDate ? "endDate-error" : undefined} className={inputClass} />
+                                {errors.endDate && <p id="endDate-error" className="text-sm text-red-700">{errors.endDate}</p>}
+                            </div>
+                        </div>
+                    </section>
+
+                    <div className="pt-6 sm:pt-7">
+                        <button className="inline-flex min-h-14 w-full items-center justify-center gap-3 rounded-xl bg-[#134c38] px-6 py-3 text-lg font-semibold text-white hover:bg-[#103c2b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#235e4f] disabled:cursor-not-allowed disabled:opacity-60" type="submit" disabled={submitting}>
+                            {submitting ? "Skapar…" : "Skapa resa"} <ArrowRight size={23} aria-hidden="true" />
+                        </button>
+                    </div>
                 </fieldset>
-
                 {submitError && <p role="alert" className="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-red-700">{submitError}</p>}
-                {successMessage && <p role="status" className="mt-4 rounded-lg border border-[#b8cbbf] bg-[#eef5f0] px-4 py-3 text-[#235e4f]">{successMessage}</p>}
+                {createdTrip && (
+                    <div role="status" className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#b8cbbf] bg-[#eef5f0] px-4 py-3 text-[#235e4f]">
+                        <p>Resan &quot;{createdTrip.title}&quot; har skapats.</p>
+                        <Link to={`/trips/${createdTrip.id}`} className="inline-flex items-center gap-2 rounded font-medium underline underline-offset-4 hover:text-[#134c38] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#235e4f]">
+                            Öppna resan <ArrowRight size={17} aria-hidden="true" />
+                        </Link>
+                    </div>
+                )}
             </form>
         </div>
     );

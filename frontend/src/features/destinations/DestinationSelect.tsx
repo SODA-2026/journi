@@ -1,10 +1,12 @@
-import { useEffect, useState } from "react";
+import { CitySelect } from "./CitySelect";
+import { useEffect, useState, type ReactNode } from "react";
 
 import type { City, Country } from "./destination";
 import { getCities, getCountries } from "./DestinationApi";
 
 type DestinationSelectProps = {
     showErrors: boolean;
+    children?: ReactNode;
     onCountryChange: (countryId: number) => void;
     onCityChange: (cityId: number) => void;
     onSelectionChange?: (selection: { countryId: number; cityId: number; countryName: string; cityName: string }) => void;
@@ -12,6 +14,7 @@ type DestinationSelectProps = {
 
 export function DestinationSelect({
     showErrors,
+    children,
     onCountryChange,
     onCityChange,
     onSelectionChange,
@@ -20,17 +23,18 @@ export function DestinationSelect({
     const [countries, setCountries] = useState<Country[]>([]);
     const [countryId, setCountryId] = useState(0);
     const [cityId, setCityId] = useState(0);
+    const [loadingCities, setLoadingCities] = useState(false);
     const countryError = countryId === 0 ? "Du måste välja ett land" : "";
     const cityError = cityId === 0 ? "Du måste välja en stad" : "";
 
     useEffect(() => {
-        if (countryId === 0) {
-            setCities([]);
-            return;
-        }
+        if (countryId === 0) return;
+        let active = true;
         getCities(countryId)
-            .then((data) => setCities(data))
-            .catch((error) => console.error(error));
+            .then((data) => { if (active) setCities(data); })
+            .catch((error) => console.error(error))
+            .finally(() => { if (active) setLoadingCities(false); });
+        return () => { active = false; };
     }, [countryId]);
 
     useEffect(() => {
@@ -39,8 +43,7 @@ export function DestinationSelect({
             .catch((error) => console.error(error));
     }, []);
 
-    function handleCitySelect(e: React.ChangeEvent<HTMLSelectElement>) {
-        const newCityId = Number(e.target.value);
+    function handleCitySelect(newCityId: number) {
         setCityId(newCityId);
         onCityChange(newCityId);
         if (onSelectionChange) {
@@ -56,22 +59,24 @@ export function DestinationSelect({
     }
     function handleCountrySelect(e: React.ChangeEvent<HTMLSelectElement>) {
         const newCountryId = Number(e.target.value);
+        setCities([]);
+        setLoadingCities(newCountryId !== 0);
         setCountryId(newCountryId);
         onCountryChange(newCountryId);
         onCityChange(0);
         setCityId(0);
     }
     return (
-        <div className="flex w-full flex-col gap-4">
-            <div className="flex flex-col gap-2">
-                <label htmlFor="country" className="text-lg text-[#1d4237]">
+        <div className="grid w-full min-w-0 grid-cols-1 items-start gap-4 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
+            <div className="flex min-w-0 flex-col gap-2">
+                <label htmlFor="country" className="text-sm font-medium text-[#526c62]">
                     Land
                 </label>
                 <select
                     id="country"
                     value={countryId}
                     onChange={handleCountrySelect}
-                    className="w-full rounded-lg border border-[#9fb0aa] bg-white px-5 py-3.5 text-lg text-[#1d4237] focus:border-[#235e4f] focus:outline-none focus:ring-2 focus:ring-[#235e4f]/20"
+                    className="h-12 w-full min-w-0 rounded-xl border border-[#d6ddd5] bg-white px-3 text-base text-[#1d4237] focus:outline-2 focus:outline-[#235e4f]"
                 >
                     <option value={0}>Välj land</option>
                     {countries.map((c) => (
@@ -85,26 +90,12 @@ export function DestinationSelect({
                 )}
             </div>
 
-            <div className="flex flex-col gap-2">
-                <label htmlFor="city" className="text-lg text-[#1d4237]">
+            <div className="flex min-w-0 flex-col gap-2">
+                <label htmlFor="city" className="text-sm font-medium text-[#526c62]">
                     Stad
                 </label>
-                <select
-                    id="city"
-                    value={cityId}
-                    onChange={handleCitySelect}
-                    disabled={countryId === 0}
-                    className="w-full rounded-lg border border-[#9fb0aa] bg-white px-5 py-3.5 text-lg text-[#1d4237] focus:border-[#235e4f] focus:outline-none focus:ring-2 focus:ring-[#235e4f]/20 disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-gray-400"
-                >
-                    <option value={0}>Välj stad</option>
-                    {cities
-                        .filter((c) => c.countryId === countryId)
-                        .map((c) => (
-                            <option key={c.id} value={c.id}>
-                                {c.name}
-                            </option>
-                        ))}
-                </select>
+                <CitySelect cities={cities.filter(city => city.countryId === countryId)} value={cityId}
+                    onChange={handleCitySelect} disabled={countryId === 0} loading={loadingCities} />
                 {countryId === 0 ? (
                     <p className="text-sm text-gray-500">Välj land först</p>
                 ) : (
@@ -114,6 +105,7 @@ export function DestinationSelect({
                     )
                 )}
             </div>
+            {children}
         </div>
     );
 }

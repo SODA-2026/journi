@@ -172,3 +172,28 @@ it("distinguishes accepted invitations for current and former participants", asy
     expect(within(pending).getByText("Väntar på svar")).toBeInTheDocument();
     expect(within(legacy).getByText("Accepterad")).toBeInTheDocument();
 });
+
+it("reveals invitations in batches of five independently in each section", async () => {
+    vi.mocked(getIncomingInvitations).mockResolvedValue(Array.from({ length: 12 }, (_, index) => ({
+        ...invitation, id: index + 1, tripTitle: `Incoming ${index + 1}`,
+    })));
+    vi.mocked(getSentInvitations).mockResolvedValue(Array.from({ length: 12 }, (_, index) => ({
+        id: index + 1, tripId: index + 1, tripTitle: `Sent ${index + 1}`,
+        inviteeEmail: "guest@example.com", status: "PENDING" as const,
+    })));
+    render(<MemoryRouter><IncomingInvitations /><SentInvitations /></MemoryRouter>);
+    await screen.findByText("Incoming 1");
+    await screen.findByText("Sent 1");
+    expect(screen.queryByText("Incoming 6")).not.toBeInTheDocument();
+    expect(screen.queryByText("Sent 6")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Visa fler inbjudningar till dig" }));
+    expect(screen.getByText("Incoming 10")).toBeInTheDocument();
+    expect(screen.queryByText("Incoming 11")).not.toBeInTheDocument();
+    expect(screen.queryByText("Sent 6")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Visa fler inbjudningar till dig" }));
+    expect(screen.getByText("Incoming 12")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Visa fler inbjudningar till dig" })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Visa fler skickade inbjudningar" }));
+    expect(screen.getByText("Sent 10")).toBeInTheDocument();
+    expect(screen.queryByText("Sent 11")).not.toBeInTheDocument();
+});

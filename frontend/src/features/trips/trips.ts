@@ -13,6 +13,7 @@ export interface TripDestinationInput {
 }
 
 export interface TripResponse {
+    id: number;
     title: string;
 }
 
