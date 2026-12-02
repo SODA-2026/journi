@@ -5,6 +5,8 @@
     --font-corm: "Cormorant Garamond", Georgia, serif;
     --font-play: "Playfair Display", Georgia, serif;
     --font-display: "Playfair Display", Georgia, serif;
+    /* Handwriting, for the notebook pages */
+    --font-hand: "Caveat", "Cormorant Garamond", cursive;
 
     /* Parchment surfaces */
     --color-parchment: #efe0bf;
@@ -66,6 +68,12 @@ h4,
 h5,
 h6 {
     font-family: var(--font-display);
+}
+
+/* This plain rule outranks utility classes, so handwriting headings need it. */
+h2.font-hand,
+h3.font-hand {
+    font-family: var(--font-hand);
 }
 
 /* A subtle border for editable fields; keep existing sizing and focus styles. */
