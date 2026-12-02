@@ -23,7 +23,7 @@ export function HomePage() {
                     <h1 className="mt-30 text-6xl font-bold text-amber-100 drop-shadow-[0_1.2px_1.2px_rgba(0,0,0,0.8)]">Planera ditt nästa äventyr</h1>
                     <h2
                         className="mt-5 text-xl text-amber-100 drop-shadow-[0_1.2px_1.2px_rgba(0,0,0,0.8)]">
-                            Upptäck skandinavien, skapa din resa och planera dina nästa steg - allt på ett ställe.
+                            Upptäck skandinavien, skapa din resa och planera dina nästa steg.
                     </h2>
 
                 </div>
