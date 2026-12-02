@@ -17,6 +17,16 @@ export interface UpdateProfileRequestDTO {
   name: string;
 }
 
+export interface ChangePasswordRequestDTO {
+  currentPassword: string;
+  newPassword: string;
+  confirmPassword: string;
+}
+
+export function changeMyPassword(data: ChangePasswordRequestDTO): Promise<void> {
+  return api("/api/users/me/password", { method: "POST", body: JSON.stringify(data) });
+}
+
 export function uploadProfilePhoto(photo: File): Promise<UserResponseDTO> {
   const body = new FormData();
   body.append("photo", photo);

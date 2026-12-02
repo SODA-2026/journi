@@ -1,6 +1,8 @@
 package com.soda2026.journi.user;
 
 import com.soda2026.journi.security.UserPrincipal;
+import com.soda2026.journi.passwordResetToken.PasswordResetRateLimiter;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.core.io.Resource;
 import org.springframework.http.CacheControl;
@@ -21,10 +23,26 @@ public class UserController {
 
     private final UserService userService;
     private final ProfileImageService profileImageService;
+    private final PasswordChangeService passwordChangeService;
+    private final PasswordResetRateLimiter rateLimiter;
 
-    public UserController(UserService userService, ProfileImageService profileImageService) {
+    public UserController(UserService userService, ProfileImageService profileImageService,
+            PasswordChangeService passwordChangeService, PasswordResetRateLimiter rateLimiter) {
         this.userService = userService;
         this.profileImageService = profileImageService;
+        this.passwordChangeService = passwordChangeService;
+        this.rateLimiter = rateLimiter;
+    }
+
+    @PostMapping("/api/users/me/password")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void changePassword(@Valid @RequestBody ChangePasswordRequestDTO data,
+            @AuthenticationPrincipal UserPrincipal user, HttpServletRequest request) {
+        if (!rateLimiter.allowPasswordChange(request.getRemoteAddr(), user.getId())) {
+            throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS,
+                    "För många försök. Vänta en minut och försök igen.");
+        }
+        passwordChangeService.changePassword(user.getId(), data, request.getSession().getId());
     }
 
     @GetMapping("/users")

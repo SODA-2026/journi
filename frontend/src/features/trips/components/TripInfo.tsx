@@ -4,11 +4,9 @@ import type { Place } from "../../places/places";
 import {
     getTripInfo,
     reorderTripDestinations,
-    addTripDestination,
-    addTripPlaceActivity,
+
     deleteTripDestination
 } from "../TripFetch";
-import { useParams } from "react-router";
 import { formatDate } from "../../../shared/formatDate";
 import { Link } from "react-router";
 import { ApiError } from "../../../api/ApiClient";
@@ -28,7 +26,7 @@ export function TripInfo({ tripId }: { tripId: number }) {
     const [deletingDestinationId, setDeletingDestinationId] = useState<number | null>(null);
     const [isLoading, setIsLoading] = useState(true);
     const [trip, setTrip] = useState<TripInfoType>();
-    const [places, setPlaces] = useState<Place[]>([]);
+    const [, setPlaces] = useState<Place[]>([]);
     const [eventsVersion, setEventsVersion] = useState(0);
 
 

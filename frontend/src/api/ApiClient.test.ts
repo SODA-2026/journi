@@ -17,6 +17,7 @@ describe("session API client", () => {
         expect(options.headers.has("Content-Type")).toBe(false);
         expect(options.headers.get("X-CSRF-TOKEN")).toBe("token");
         expect(options.credentials).toBe("include");
+    });
     it("refreshes a stale CSRF session once for a public reset request", async () => {
         fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ headerName: "X-CSRF-TOKEN", token: "old" })))
             .mockResolvedValueOnce(new Response('{"message":"Authentication required"}', { status: 401 }))
