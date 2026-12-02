@@ -52,6 +52,7 @@ class TripActivityServiceTest {
     @Mock private TripAccessService access;
     @Mock private PlaceModel place;
 
+    @Mock private com.soda2026.journi.tripEvent.TripEventService tripEventService;
     @InjectMocks private TripActivityService service;
 
     private TripModel trip;

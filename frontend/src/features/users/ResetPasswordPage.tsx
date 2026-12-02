@@ -1,3 +1,4 @@
+import { PasswordInput } from "../../shared/components/PasswordInput";
 import { useRef, useState, type FormEvent } from "react";
 import { Link, useSearchParams } from "react-router";
 import { ApiError } from "../../api/ApiClient";
@@ -9,6 +10,7 @@ export function ResetPasswordPage() {
     const [password, setPassword] = useState("");
     const [confirmation, setConfirmation] = useState("");
     const [pending, setPending] = useState(false);
+    const [passwordsVisible, setPasswordsVisible] = useState(false);
     const [complete, setComplete] = useState(false);
     const [invalidLink, setInvalidLink] = useState(false);
     const [error, setError] = useState("");
@@ -54,54 +56,54 @@ export function ResetPasswordPage() {
     }
 
     return (
-        <section className="mx-auto max-w-md p-6">
-            <h1 className="mb-4 text-2xl font-bold">Välj ett nytt lösenord</h1>
+        <section className="min-h-screen bg-[#f4f7f3] px-6 pb-12 pt-40">
+            <div className="mx-auto w-full max-w-sm">
+            <h1 className="mb-6 text-center text-2xl font-bold text-[#1d4237]">Välj ett nytt lösenord</h1>
             {complete ? (
                 <>
-                    <p role="status">Ditt lösenord har ändrats. Logga in med ditt nya lösenord.</p>
-                    <Link to="/login" className="underline">Logga in</Link>
+                    <p role="status" className="text-[#365f53]">Ditt lösenord har ändrats. Logga in med ditt nya lösenord.</p>
+                    <Link to="/login" className="mt-4 inline-block text-[#365f53] hover:underline">Logga in</Link>
                 </>
             ) : !token || invalidLink ? (
                 <>
-                    <p role="alert">Länken är ogiltig eller har gått ut.</p>
-                    <Link to="/forgot-password" className="underline">Begär en ny länk</Link>
+                    <p role="alert" className="mt-3 text-red-700">Länken är ogiltig eller har gått ut.</p>
+                    <Link to="/forgot-password" className="mt-4 inline-block text-[#365f53] hover:underline">Begär en ny länk</Link>
                 </>
             ) : (
-                <form onSubmit={submit} className="flex flex-col gap-3">
-                    <label htmlFor="new-password">Nytt lösenord</label>
-                    <input
+                <form onSubmit={submit} className="flex flex-col gap-4">
+                    <label htmlFor="new-password" className="font-medium text-[#606561]">Nytt lösenord</label>
+                    <PasswordInput visible={passwordsVisible} onToggleVisibility={() => setPasswordsVisible(value => !value)}
                         id="new-password"
-                        type="password"
                         autoComplete="new-password"
                         minLength={8}
                         value={password}
                         onChange={(event) => setPassword(event.target.value)}
                         required
                         aria-describedby="reset-password-requirements"
-                        className="rounded border p-2"
+                        className="h-12 rounded-[10px] bg-transparent px-4 text-base placeholder:text-[#949994] focus:outline-2 focus:outline-[#235e4f]"
                     />
-                    <p id="reset-password-requirements">Lösenordet måste innehålla minst 8 tecken.</p>
-                    <label htmlFor="confirm-password">Bekräfta lösenord</label>
-                    <input
+                    <p id="reset-password-requirements" className="text-sm text-[#606561]">Lösenordet måste innehålla minst 8 tecken.</p>
+                    <label htmlFor="confirm-password" className="font-medium text-[#606561]">Bekräfta lösenord</label>
+                    <PasswordInput visible={passwordsVisible} onToggleVisibility={() => setPasswordsVisible(value => !value)}
                         id="confirm-password"
-                        type="password"
                         autoComplete="new-password"
                         minLength={8}
                         value={confirmation}
                         onChange={(event) => setConfirmation(event.target.value)}
                         required
-                        className="rounded border p-2"
+                        className="h-12 rounded-[10px] bg-transparent px-4 text-base placeholder:text-[#949994] focus:outline-2 focus:outline-[#235e4f]"
                     />
                     <button
                         type="submit"
                         disabled={pending}
-                        className="rounded bg-[#235e4f] p-2 text-white disabled:opacity-50"
+                        className="mt-1 h-14 w-full rounded-[10px] bg-[#365f53] px-4 text-lg text-white hover:bg-[#235e4f] disabled:opacity-50"
                     >
                         {pending ? "Sparar…" : "Spara nytt lösenord"}
                     </button>
                 </form>
             )}
-            {error && <p role="alert">{error}</p>}
+            {error && <p role="alert" className="mt-3 text-red-700">{error}</p>}
+            </div>
         </section>
     );
 }

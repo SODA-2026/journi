@@ -1,4 +1,4 @@
-package com.soda2026.journi.tripMember;
+package com.soda2026.journi.tripEvent;
 
 import jakarta.persistence.*;
 import org.hibernate.annotations.CreationTimestamp;
@@ -8,8 +8,8 @@ import org.hibernate.type.SqlTypes;
 import java.time.Instant;
 
 @Entity
-@Table(name = "trip_member_events")
-public class TripMemberEventModel {
+@Table(name = "trip_events")
+public class TripEventModel {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -17,13 +17,18 @@ public class TripMemberEventModel {
     @Column(name = "trip_id", nullable = false)
     private Long tripId;
 
-    @Column(name = "member_name", nullable = false)
-    private String memberName;
+    @Column(name = "entity_name", nullable = false)
+    private String entityName;
 
     @Enumerated(EnumType.STRING)
     @JdbcTypeCode(SqlTypes.VARCHAR)
     @Column(name = "event_type", nullable = false, length = 32)
-    private TripMemberEventType eventType = TripMemberEventType.MEMBER_LEFT;
+    private TripEventType eventType = TripEventType.MEMBER_LEFT;
+
+    @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR)
+    @Column(name = "entity_type", nullable = false, length = 32)
+    private TripEventEntityType entityType = TripEventEntityType.MEMBER;
 
     @Column(name = "actor_id")
     private Long actorId;
@@ -31,32 +36,33 @@ public class TripMemberEventModel {
     @Column(name = "actor_name")
     private String actorName;
 
-    @Column(name = "member_id")
-    private Long memberId;
+    @Column(name = "entity_id")
+    private Long entityId;
 
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
-    protected TripMemberEventModel() {
+    protected TripEventModel() {
     }
 
-    public TripMemberEventModel(Long tripId, String memberName) {
+    public TripEventModel(Long tripId, String entityName) {
         this.tripId = tripId;
-        this.memberName = memberName;
+        this.entityName = entityName;
     }
 
-    public TripMemberEventModel(
+    public TripEventModel(
             Long tripId,
-            Long memberId,
-            String memberName,
-            TripMemberEventType eventType,
+            Long entityId,
+            String entityName,
+            TripEventType eventType,
             Long actorId,
             String actorName
     ) {
-        this(tripId, memberName);
-        this.memberId = memberId;
+        this(tripId, entityName);
+        this.entityId = entityId;
         this.eventType = eventType;
+        this.entityType = eventType.getEntityType();
         this.actorId = actorId;
         this.actorName = actorName;
     }
@@ -69,11 +75,19 @@ public class TripMemberEventModel {
         return tripId;
     }
 
-    public String getMemberName() {
-        return memberName;
+    public TripEventEntityType getEntityType() {
+        return entityType;
     }
 
-    public TripMemberEventType getEventType() {
+    public String getEntityName() {
+        return entityName;
+    }
+
+    public Long getEntityId() {
+        return entityId;
+    }
+
+    public TripEventType getEventType() {
         return eventType;
     }
 
@@ -83,10 +97,6 @@ public class TripMemberEventModel {
 
     public String getActorName() {
         return actorName;
-    }
-
-    public Long getMemberId() {
-        return memberId;
     }
 
     public Instant getCreatedAt() {

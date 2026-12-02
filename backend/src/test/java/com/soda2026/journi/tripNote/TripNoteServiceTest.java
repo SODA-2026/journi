@@ -23,7 +23,7 @@ class TripNoteServiceTest {
     private final UserRepository users = mock(UserRepository.class);
     private final TripMemberRepository members = mock(TripMemberRepository.class);
     private final TripNoteService service =
-            new TripNoteService(notes, trips, users, members, new TripNoteMapper());
+            new TripNoteService(notes, trips, users, members, new TripNoteMapper(), org.mockito.Mockito.mock(com.soda2026.journi.tripEvent.TripEventService.class));
 
     @Test
     void ownerCreatesNoteAndIsStoredAsAuthor() {
@@ -125,7 +125,7 @@ class TripNoteServiceTest {
         assertEquals(1, result.size());
         assertEquals("Author deleted", result.getFirst().content());
         assertNull(result.getFirst().authorId());
-        assertNull(result.getFirst().authorName());
+        assertEquals("Borttagen användare", result.getFirst().authorName());
     }
 
     @Test
@@ -241,6 +241,95 @@ class TripNoteServiceTest {
                 () -> service.delete(10L, 5L, 1L));
 
         verify(notes, never()).delete(any());
+    }
+
+    @Test
+    void authorCanUpdateOwnNote() {
+        TripModel trip = existingTrip();
+        TripNoteModel note = new TripNoteModel(trip, user(2L), "Old");
+        when(notes.findById(5L)).thenReturn(Optional.of(note));
+        when(members.existsById_TripIdAndId_UserId(10L, 2L)).thenReturn(true);
+        when(notes.save(any())).thenAnswer(call -> call.getArgument(0));
+
+        var response = service.updateTripNote(10L, 5L, request("New"), 2L);
+
+        assertEquals("New", note.getContent());
+        assertEquals("New", response.getContent());
+        assertEquals(2L, response.getAuthorId());
+        verify(notes).save(note);
+    }
+
+    @Test
+    void tripOwnerCannotUpdateAnotherAuthorsNote() {
+        TripModel trip = existingTrip();
+        TripNoteModel note = new TripNoteModel(trip, user(2L), "Old");
+        when(notes.findById(5L)).thenReturn(Optional.of(note));
+
+        assertError(HttpStatus.FORBIDDEN, "Not allowed to edit this note",
+                () -> service.updateTripNote(10L, 5L, request("Updated"), 1L));
+
+        verify(notes, never()).save(any());
+    }
+
+    @Test
+    void otherMemberCannotUpdateAnotherAuthorsNote() {
+        TripModel trip = existingTrip();
+        TripNoteModel note = new TripNoteModel(trip, user(2L), "Not yours");
+        when(notes.findById(5L)).thenReturn(Optional.of(note));
+        when(members.existsById_TripIdAndId_UserId(10L, 3L)).thenReturn(true);
+
+        assertError(HttpStatus.FORBIDDEN, "Not allowed to edit this note",
+                () -> service.updateTripNote(10L, 5L, request("Hijack"), 3L));
+
+        verify(notes, never()).save(any());
+    }
+
+    @Test
+    void memberCannotUpdateNoteWithDeletedAuthor() {
+        TripModel trip = existingTrip();
+        TripNoteModel note = new TripNoteModel(trip, null, "Orphaned");
+        when(notes.findById(5L)).thenReturn(Optional.of(note));
+        when(members.existsById_TripIdAndId_UserId(10L, 2L)).thenReturn(true);
+
+        assertError(HttpStatus.FORBIDDEN, "Not allowed to edit this note",
+                () -> service.updateTripNote(10L, 5L, request("Edit"), 2L));
+
+        verify(notes, never()).save(any());
+    }
+
+    @Test
+    void removedAuthorCannotUpdateOwnNote() {
+        TripModel trip = existingTrip();
+        TripNoteModel note = new TripNoteModel(trip, user(2L), "Was mine");
+        when(notes.findById(5L)).thenReturn(Optional.of(note));
+        when(members.existsById_TripIdAndId_UserId(10L, 2L)).thenReturn(false);
+
+        assertError(HttpStatus.FORBIDDEN, "Not a member of this trip",
+                () -> service.updateTripNote(10L, 5L, request("Edit"), 2L));
+
+        verify(notes, never()).save(any());
+    }
+
+    @Test
+    void cannotUpdateMissingNote() {
+        assertError(HttpStatus.NOT_FOUND, "Trip note not found",
+                () -> service.updateTripNote(10L, 5L, request("Edit"), 1L));
+
+        verify(notes, never()).save(any());
+    }
+
+    @Test
+    void cannotUpdateNoteThroughAnotherTrip() {
+        TripModel otherTrip = new TripModel();
+        otherTrip.setId(20L);
+        otherTrip.setOwnerId(1L);
+        TripNoteModel note = new TripNoteModel(otherTrip, user(1L), "Other trip");
+        when(notes.findById(5L)).thenReturn(Optional.of(note));
+
+        assertError(HttpStatus.NOT_FOUND, "Trip note not found",
+                () -> service.updateTripNote(10L, 5L, request("Edit"), 1L));
+
+        verify(notes, never()).save(any());
     }
 
     private TripModel existingTrip() {

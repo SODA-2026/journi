@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { deleteTripNote, getTripNotes } from "../TripNoteApi";
+import { deleteTripNote, getTripNotes, updateTripNote } from "../TripNoteApi";
 import type { TripNote } from "../tripNotes";
 import { TripNoteForm } from "./TripNoteForm";
 import { TripNotesList } from "./TripNotesList";
@@ -7,10 +7,11 @@ import { useAuth } from "../../../context/AuthContext";
 
 type TripNotesProps = {
     tripId: number;
-    tripOwnerId: number;
+    tripOwnerId: number | null;
+    onChanged?: () => void;
 };
 
-export function TripNotes({ tripId, tripOwnerId }: TripNotesProps) {
+export function TripNotes({ tripId, tripOwnerId, onChanged }: TripNotesProps) {
     const { user } = useAuth();
     const [notes, setNotes] = useState<TripNote[]>([]);
     const [isLoading, setIsLoading] = useState(true);
@@ -47,6 +48,7 @@ export function TripNotes({ tripId, tripOwnerId }: TripNotesProps) {
         try {
             await deleteTripNote(tripId, noteId);
             setNotes((current) => current.filter((note) => note.id !== noteId));
+            onChanged?.();
         } catch (error) {
             console.error("Failed to delete trip note:", error);
             setDeleteError("Kunde inte ta bort anteckningen");
@@ -55,21 +57,40 @@ export function TripNotes({ tripId, tripOwnerId }: TripNotesProps) {
         }
     }
 
+    async function handleUpdate(noteId: number, content: string) {
+        const updated = await updateTripNote(tripId, noteId, { content });
+        setNotes((current) =>
+            current.map((note) => (note.id === noteId ? updated : note)),
+        );
+    }
+
     if (isLoading) {
-        return <p>Laddar anteckningar...</p>;
+        return <p className="text-sm text-[#526c62]">Laddar anteckningar...</p>;
     }
 
     if (error) {
-        return <p>{error}</p>;
+        return (
+            <p
+                role="alert"
+                className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+            >
+                {error}
+            </p>
+        );
     }
 
     return (
         <section>
-            <div>
-                <h3>Anteckningar</h3>
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                <p className="text-sm text-[#526c62]">
+                    {notes.length === 0
+                        ? "Spara idéer och påminnelser för resan."
+                        : `${notes.length} ${notes.length === 1 ? "anteckning" : "anteckningar"}`}
+                </p>
                 <button
                     type="button"
                     onClick={() => setIsFormVisible((visible) => !visible)}
+                    className="rounded-lg border border-[#235e4f] px-4 py-2 text-sm font-medium text-[#235e4f] transition hover:bg-[#235e4f]/10"
                 >
                     {isFormVisible ? "Avbryt" : "Lägg till anteckning"}
                 </button>
@@ -81,6 +102,7 @@ export function TripNotes({ tripId, tripOwnerId }: TripNotesProps) {
                     onCreated={(note) => {
                         setNotes((current) => [note, ...current]);
                         setIsFormVisible(false);
+                        onChanged?.();
                     }}
                 />
             )}
@@ -89,10 +111,15 @@ export function TripNotes({ tripId, tripOwnerId }: TripNotesProps) {
                 notes={notes}
                 deletingNoteId={deletingNoteId}
                 onDelete={handleDelete}
+                onUpdate={handleUpdate}
                 currentUserId={user?.id ?? null}
                 tripOwnerId={tripOwnerId}
             />
-            {deleteError && <p role="alert">{deleteError}</p>}
+            {deleteError && (
+                <p role="alert" className="mt-3 text-sm text-red-700">
+                    {deleteError}
+                </p>
+            )}
         </section>
     );
 }

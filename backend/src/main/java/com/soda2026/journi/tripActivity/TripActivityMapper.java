@@ -23,7 +23,7 @@
                 tripActivityModel.getStartTime(),
                 tripActivityModel.getDescription(),
                 tripActivityModel.getStatus(),
-                creator != null ? creator.getId() : null, creator != null ? creator.getName() : null
+                creator != null ? creator.getId() : null, creator != null ? creator.getName() : "Borttagen användare"
         );
      }
 

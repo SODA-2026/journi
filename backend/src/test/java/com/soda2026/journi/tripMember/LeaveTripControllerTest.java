@@ -1,10 +1,13 @@
 package com.soda2026.journi.tripMember;
 
+import com.soda2026.journi.tripEvent.TripEventModel;
+
 import com.soda2026.journi.security.SecurityConfig;
 import com.soda2026.journi.security.UserPrincipal;
 import com.soda2026.journi.trip.TripAccessService;
 import com.soda2026.journi.trip.TripModel;
 import com.soda2026.journi.trip.TripRepository;
+import com.soda2026.journi.tripEvent.TripEventService;
 import com.soda2026.journi.user.UserModel;
 import com.soda2026.journi.user.UserRepository;
 import jakarta.persistence.EntityManager;
@@ -37,7 +40,7 @@ class LeaveTripControllerTest {
     @Configuration
     @EnableWebSecurity
     @EnableWebMvc
-    @Import({SecurityConfig.class, TripMemberController.class, TripMemberService.class, TripAccessService.class})
+    @Import({SecurityConfig.class, TripMemberController.class, TripMemberService.class, TripAccessService.class, TripEventService.class})
     static class Config {
         @Bean TripRepository trips() { return mock(TripRepository.class); }
         @Bean TripMemberRepository members() { return mock(TripMemberRepository.class); }
@@ -70,6 +73,7 @@ class LeaveTripControllerTest {
         user.setId(2L);
         membership = new TripMemberModel(trip, user);
         when(trips.findById(10L)).thenReturn(Optional.of(trip));
+        when(trips.findForUpdate(10L)).thenReturn(Optional.of(trip));
         when(entities.find(TripModel.class, 10L)).thenReturn(trip);
         when(members.findById(new TripMemberId(10L, 2L))).thenReturn(Optional.of(membership));
         when(members.existsById(new TripMemberId(10L, 2L))).thenReturn(true);
@@ -88,8 +92,8 @@ class LeaveTripControllerTest {
                 .andExpect(status().isNoContent());
 
         verify(members).delete(membership);
-        verify(entities).persist(argThat(event -> event instanceof TripMemberEventModel memberEvent
-                && memberEvent.getTripId().equals(10L) && memberEvent.getMemberName().equals("Member")));
+        verify(entities).persist(argThat(event -> event instanceof TripEventModel memberEvent
+                && memberEvent.getTripId().equals(10L) && memberEvent.getEntityName().equals("Member")));
         verify(members, never()).findById(new TripMemberId(10L, 3L));
         assertThrows(org.springframework.web.server.ResponseStatusException.class,
                 () -> access.requireTripOwnerOrMember(10L, 2L));
@@ -135,11 +139,11 @@ class LeaveTripControllerTest {
     @Test
     void onlyOwnerAndRemainingMembersCanReadDepartureHistory() throws Exception {
         @SuppressWarnings("unchecked")
-        var query = (jakarta.persistence.TypedQuery<TripMemberEventModel>) mock(jakarta.persistence.TypedQuery.class);
-        when(entities.createQuery(anyString(), eq(TripMemberEventModel.class))).thenReturn(query);
+        var query = (jakarta.persistence.TypedQuery<TripEventModel>) mock(jakarta.persistence.TypedQuery.class);
+        when(entities.createQuery(anyString(), eq(TripEventModel.class))).thenReturn(query);
         when(query.setParameter("tripId", 10L)).thenReturn(query);
         when(query.setMaxResults(50)).thenReturn(query);
-        when(query.getResultList()).thenReturn(java.util.List.of(new TripMemberEventModel(10L, "Member")));
+        when(query.getResultList()).thenReturn(java.util.List.of(new TripEventModel(10L, "Member")));
 
         for (long id : new long[]{1, 3}) {
             mvc.perform(get("/api/trips/10/members/events").with(user(principal(id))))
@@ -158,7 +162,7 @@ class LeaveTripControllerTest {
     @Test
     void notificationFailurePreventsDeletingMembership() {
         doThrow(new IllegalStateException("Event could not be stored"))
-                .when(entities).persist(any(TripMemberEventModel.class));
+                .when(entities).persist(any(TripEventModel.class));
         var service = context.getBean(TripMemberService.class);
         assertThrows(IllegalStateException.class, () -> service.leaveTrip(10L, 2L));
         verify(members, never()).delete(any());

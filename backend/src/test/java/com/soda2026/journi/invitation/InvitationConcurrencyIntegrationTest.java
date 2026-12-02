@@ -1,11 +1,15 @@
 package com.soda2026.journi.invitation;
 
 import com.soda2026.journi.invitation.Dto.InvitationRequestDto;
+import com.soda2026.journi.security.UserPrincipal;
+import com.soda2026.journi.user.UserRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.web.context.WebApplicationContext;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.ArrayList;
@@ -22,6 +26,11 @@ import java.util.concurrent.TimeUnit;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
 @EnabledIfEnvironmentVariable(named = "KAN40_MYSQL_TESTS", matches = "true")
@@ -34,6 +43,48 @@ class InvitationConcurrencyIntegrationTest {
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
+
+    @Autowired
+    private UserRepository userRepository;
+
+    @Autowired
+    private WebApplicationContext context;
+
+    @Test
+    void sentInvitationsReflectCurrentMembership() throws Exception {
+        String suffix = UUID.randomUUID().toString();
+        String ownerEmail = "kan40-owner-" + suffix + "@example.com";
+        String inviteeEmail = "kan40-invitee-" + suffix + "@example.com";
+        Long tripId = null;
+
+        try {
+            Long ownerId = createUser(ownerEmail);
+            Long inviteeId = createUser(inviteeEmail);
+            tripId = createTrip(ownerId);
+            var request = new InvitationRequestDto(tripId, inviteeEmail);
+            Long invitationId = invitationService.sendInvitation(request, ownerId).id();
+            invitationService.respondToInvitation(invitationId, inviteeId, true);
+
+            var principal = new UserPrincipal(userRepository.findById(ownerId).orElseThrow());
+            var mvc = MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
+            mvc.perform(get("/invitations/sent").with(user(principal)))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$[0].status").value("ACCEPTED"))
+                    .andExpect(jsonPath("$[0].participating").value(true));
+
+            jdbcTemplate.update("delete from trip_members where trip_id = ? and user_id = ?", tripId, inviteeId);
+
+            mvc.perform(get("/invitations/sent").with(user(principal)))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$[0].status").value("ACCEPTED"))
+                    .andExpect(jsonPath("$[0].participating").value(false));
+        } finally {
+            if (tripId != null) {
+                jdbcTemplate.update("delete from trips where id = ?", tripId);
+            }
+            jdbcTemplate.update("delete from users where email in (?, ?)", ownerEmail, inviteeEmail);
+        }
+    }
 
     // Opt in with KAN40_MYSQL_TESTS=true using a local test database.
     // Real MySQL is necessary to reproduce its default REPEATABLE_READ snapshot behaviour.

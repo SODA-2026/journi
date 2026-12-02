@@ -24,6 +24,22 @@ function escapeXml(value: string): string {
     return value.replace(/[<>&"']/g, (char) => entities[char]);
 }
 
+/** Decorative gradient (no label) used as a cover/hero background. */
+export function cityGradient(name: string): string {
+    const hue = hash(name) % 360;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="hsl(${hue}, 46%, 38%)"/>
+<stop offset="1" stop-color="hsl(${(hue + 35) % 360}, 52%, 20%)"/>
+</linearGradient></defs>
+<rect width="640" height="360" fill="url(#bg)"/>
+<circle cx="540" cy="60" r="90" fill="#ffffff" opacity="0.06"/>
+<circle cx="80" cy="330" r="120" fill="#ffffff" opacity="0.05"/>
+</svg>`;
+
+    return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+}
+
 export function cityCover(city: City, countryName?: string): string {
     const hue = hash(city.name) % 360;
     const countryLine = countryName

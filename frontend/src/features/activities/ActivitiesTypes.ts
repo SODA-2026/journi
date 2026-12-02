@@ -11,7 +11,7 @@ export interface ActivityResponse {
     id: number;
     tripDestinationId: number;
     name: string;
-    activityDate: string;
+    activityDate: string | null;
     startTime: string | null; // optional
     description: string | null;
     status: "PROPOSED" | "PLANNED" | "CANCELLED";

@@ -7,6 +7,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.Objects;
+
 @Service
 @Transactional(readOnly = true)
 public class TripAccessService {
@@ -22,7 +24,7 @@ public class TripAccessService {
 
     public boolean isOwner(Long tripId, Long userId) {
         requireAuthenticated(userId);
-        return getTrip(tripId).getOwnerId().equals(userId);
+        return Objects.equals(getTrip(tripId).getOwnerId(), userId);
     }
 
     public boolean isMember(Long tripId, Long userId) {
@@ -60,6 +62,22 @@ public class TripAccessService {
         }
 
         return trip;
+    }
+
+    @Transactional
+    public TripModel requireTripOwnerForUpdate(Long tripId, Long userId) {
+        requireAuthenticated(userId);
+        TripModel trip = lockTrip(tripId);
+        if (!Objects.equals(trip.getOwnerId(), userId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Only the trip owner may perform this action");
+        }
+        return trip;
+    }
+
+    @Transactional
+    public TripModel lockTrip(Long tripId) {
+        return tripRepository.findForUpdate(tripId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Trip not found"));
     }
 
     private TripModel getTrip(Long tripId) {

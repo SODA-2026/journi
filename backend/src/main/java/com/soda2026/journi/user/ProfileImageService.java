@@ -155,7 +155,7 @@ public class ProfileImageService {
         return filename.matches("[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}\\.png");
     }
 
-    private void deleteLocalImage(String imageUrl) {
+    public void deleteLocalImage(String imageUrl) {
         if (imageUrl == null || !imageUrl.startsWith(IMAGE_URL_PREFIX)) {
             return;
         }

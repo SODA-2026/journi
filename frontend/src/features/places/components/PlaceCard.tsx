@@ -28,23 +28,27 @@ export default function PlaceCard({place, tripId, onActivityAdded}: PlaceCardPro
     }
 
     return(
-            <div className="place-card flex flex-col mb-4 border-b">
-                <div className="place-card_header flex items-center gap-2">
-                    <strong >{place.name} </strong>
-                    <span className="place-card_category ml-2 text-gray-600 italic">
-                        - {CATEGORY_LABELS[place.category] ?? place.category}
-                    </span>
-                    <button onClick={handleAddPlace} className="ml-auto rounded-lg bg-[#235e4f] px-3 py-1 text-white hover:bg-[#1d4237]">
-                        +
-                    </button>
-                </div>
-
-            <div className="place-card_discription">
+        <div className="flex items-start gap-2 rounded-lg border border-[#d6e1d9] bg-white p-3">
+            <div className="min-w-0 flex-1">
+                <p className="truncate font-medium text-[#1d4237]">{place.name}</p>
+                <span className="mt-0.5 inline-block rounded-full bg-[#e7efea] px-2 py-0.5 text-xs font-medium text-[#526c62]">
+                    {CATEGORY_LABELS[place.category] ?? place.category}
+                </span>
                 {place.shortDescription && (
-                    <p>{place.shortDescription} </p>
+                    <p className="mt-1 line-clamp-2 text-xs text-[#526c62]">
+                        {place.shortDescription}
+                    </p>
                 )}
             </div>
 
+            <button
+                type="button"
+                onClick={handleAddPlace}
+                aria-label={`Lägg till ${place.name} som aktivitet`}
+                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#235e4f] text-lg leading-none text-[#235e4f] transition hover:bg-[#235e4f] hover:text-white"
+            >
+                +
+            </button>
         </div>
     )
 

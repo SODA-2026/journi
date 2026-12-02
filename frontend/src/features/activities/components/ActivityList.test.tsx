@@ -42,10 +42,10 @@ it("edits an activity inline and submits the four editable fields", async () => 
     onUpdate.mockResolvedValue(undefined);
 
     fireEvent.click(screen.getByRole("button", { name: "Redigera" }));
-    expect(screen.getByLabelText("Time")).toHaveValue("10:00");
+    expect(screen.getByLabelText("Tid")).toHaveValue("10:00");
 
-    fireEvent.change(screen.getByLabelText("Name"), { target: { value: "Lunch" } });
-    fireEvent.change(screen.getByLabelText("Time"), { target: { value: "12:30" } });
+    fireEvent.change(screen.getByLabelText("Namn"), { target: { value: "Lunch" } });
+    fireEvent.change(screen.getByLabelText("Tid"), { target: { value: "12:30" } });
     fireEvent.click(screen.getByRole("button", { name: "Spara" }));
 
     await waitFor(() =>
@@ -62,7 +62,7 @@ it("cancels editing without calling the API", () => {
     const { onUpdate } = renderList();
 
     fireEvent.click(screen.getByRole("button", { name: "Redigera" }));
-    fireEvent.change(screen.getByLabelText("Name"), { target: { value: "Ändrat" } });
+    fireEvent.change(screen.getByLabelText("Namn"), { target: { value: "Ändrat" } });
     fireEvent.click(screen.getByRole("button", { name: "Avbryt" }));
 
     expect(onUpdate).not.toHaveBeenCalled();
@@ -88,11 +88,30 @@ it("does not delete when confirmation is cancelled", () => {
     expect(onDelete).not.toHaveBeenCalled();
 });
 
+it("groups activities without a date under 'Utan datum'", () => {
+    render(
+        <ActivityList
+            activities={[
+                activity,
+                { ...activity, id: 101, name: "Spontan", activityDate: null },
+            ]}
+            destinations={destinations}
+            tripStartDate="2027-05-17"
+            tripEndDate="2027-07-17"
+            onUpdate={vi.fn()}
+            onDelete={vi.fn()}
+        />,
+    );
+
+    expect(screen.getByRole("heading", { name: "Utan datum" })).toBeInTheDocument();
+    expect(screen.getByText("Spontan")).toBeInTheDocument();
+});
+
 it("shows a clear error when editing to a date outside the trip", async () => {
     const { onUpdate } = renderList();
 
     fireEvent.click(screen.getByRole("button", { name: "Redigera" }));
-    fireEvent.change(screen.getByLabelText("Date"), {
+    fireEvent.change(screen.getByLabelText("Datum"), {
         target: { value: "2027-08-01" },
     });
     fireEvent.click(screen.getByRole("button", { name: "Spara" }));

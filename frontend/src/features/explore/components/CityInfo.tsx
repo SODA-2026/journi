@@ -1,22 +1,19 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router";
 import { getCityById } from "../ExploreApi";
 import type { City } from "../../destinations/destination";
 import { cityExtras } from "../../destinations/cityExtras";
-import { Link } from "react-router";
 import { cityCover } from "../cityCovers";
 
 type CityInfoProps = {
+    cityId: number;
     countryNames: Record<number, string>;
+    embedded?: boolean;
 };
 
-export function CityInfo({ countryNames }: CityInfoProps) {
+export function CityInfo({ cityId, countryNames, embedded = false }: CityInfoProps) {
     const [city, setCity] = useState<City>();
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState("");
-
-    const params = useParams();
-    const cityId = Number(params.id);
 
     useEffect(() => {
         let cancelled = false;
@@ -60,16 +57,18 @@ export function CityInfo({ countryNames }: CityInfoProps) {
     const cityExtra = cityExtras[city.name];
     const seasons = cityExtra?.bestSeasons ?? [];
     const images = cityExtra?.images ?? [];
+    const Heading = embedded ? "h2" : "h1";
+    const SectionHeading = embedded ? "h3" : "h2";
     return (
-        <div>
-            <Link to={"/explore"}>Tillbaka</Link>
-            <h1>{countryName}</h1>
-
-            <p>{city.name}</p>
-            <p>{city.shortDescription}</p>
+        <div className="space-y-4">
+            <header>
+                <Heading className="text-xl font-bold text-[#134c38]">{city.name}</Heading>
+                {countryName && <p className="text-sm text-[#526c62]">{countryName}</p>}
+            </header>
+            {city.shortDescription && <p>{city.shortDescription}</p>}
 
             <section>
-                <h2>Bästa restid</h2>
+                <SectionHeading className="font-semibold">Bästa restid</SectionHeading>
                 {seasons.length > 0 ? (
                     <ul>
                         {seasons.map((season) => (
@@ -82,7 +81,7 @@ export function CityInfo({ countryNames }: CityInfoProps) {
             </section>
 
             <section>
-                <h2>Bilder</h2>
+                <SectionHeading className="mb-2 font-semibold">Bilder</SectionHeading>
                 {images.length > 0 ? (
                     <ul>
                         {images.map((image) => (
@@ -90,6 +89,7 @@ export function CityInfo({ countryNames }: CityInfoProps) {
                                 <img
                                     src={image.url}
                                     alt={`Bild på ${city.name}`}
+                                    className="max-h-80 w-full rounded-xl object-cover"
                                 />
                                 <p>
                                     Foto: {image.author},{" "}
@@ -105,7 +105,8 @@ export function CityInfo({ countryNames }: CityInfoProps) {
                         ))}
                     </ul>
                 ) : (
-                    <img src={cityCover(city, countryName)} alt={city.name} />
+                    <img src={cityCover(city, countryName)} alt={city.name}
+                        className="max-h-80 w-full rounded-xl object-cover" />
                 )}
             </section>
         </div>
