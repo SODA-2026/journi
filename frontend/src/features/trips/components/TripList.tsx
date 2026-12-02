@@ -33,23 +33,8 @@ export function TripList() {
 
     if (error) {
         return (
-            <div className="rounded-xl border border-[#d9a892] bg-[#f7e3da] px-6 py-5">
+            <div className="border-t border-[#8a2f1f]/25 py-5">
                 <p className="text-[#8a2f1f]">{error}</p>
-            </div>
-        );
-    }
-
-    if (trips.length === 0) {
-        return (
-            <div className="flex flex-col items-center gap-4 rounded-xl border border-dashed border-[#c9b28a] bg-[#faf1dd]/50 px-6 py-10 text-center">
-                <img src={compass} alt="" aria-hidden="true" className="h-14 w-14 opacity-60" />
-                <p className="text-lg text-[#3b2d1a]">
-                    Du har inga sparade resor än
-                </p>
-
-                <Link to="/trips/new" className="btn-primary text-lg">
-                    Skapa din första resa
-                </Link>
             </div>
         );
     }
@@ -57,37 +42,51 @@ export function TripList() {
     const ownedTrips = trips.filter((trip) => trip.ownerId === user?.id);
     const invitedTrips = trips.filter((trip) => trip.ownerId !== user?.id);
 
+    /* The list sits straight on the sheet: entries are separated by a warm
+       hairline and an index numeral, so no panel is needed around them. */
     function renderTrips(items: TripSummary[], isOwner: boolean) {
         return (
-            <ul className="flex flex-col gap-3">
-                {items.map((trip) => (
+            <ul className="border-t border-[#a9771f]/35">
+                {items.map((trip, index) => (
                     <li
                         key={trip.tripId}
-                        className="paper-panel relative flex items-center justify-between gap-4 rounded-xl px-6 py-5 transition hover:border-[#a9771f]"
+                        className="group relative flex items-start justify-between gap-4 border-b border-[#a9771f]/35 py-6 transition-colors hover:bg-[#faf1dd]/35"
                     >
-                        <div>
-                            <Link
-                                to={`/trips/${trip.tripId}`}
-                                className="text-lg font-semibold text-[#3b2d1a] after:absolute after:inset-0"
+                        <div className="flex min-w-0 gap-5">
+                            <span
+                                aria-hidden="true"
+                                className="mt-0.5 hidden font-corm text-lg tabular-nums text-[#a9771f]/60 sm:block"
                             >
-                                {trip.title}
-                            </Link>
-                            <p className="mt-1 text-sm font-medium text-[#6b4526]">
-                                {isOwner
-                                    ? "Du är skapare"
-                                    : "Du är inbjuden deltagare"}
-                            </p>
-                            <p className="text-sm text-[#3b2d1a]/70">
-                                {trip.ownerId === null ? "Resan saknar ägare" : `Skapare: ${trip.ownerName}`}
-                            </p>
-                            <p className="text-sm text-[#3b2d1a]/70">
-                                Avresa {formatDate(trip.startDate)} · Skapad {formatDate(trip.createdAt)}
-                            </p>
-                            <p className="text-sm text-[#3b2d1a]/70">Deltagare ({trip.participantCount})</p>
+                                {String(index + 1).padStart(2, "0")}
+                            </span>
+                            <div className="min-w-0">
+                                <p className="text-[0.72rem] font-semibold uppercase tracking-[0.18em] text-[#8a5a1c]">
+                                    {isOwner
+                                        ? "Du är skapare"
+                                        : "Du är inbjuden deltagare"}
+                                </p>
+                                <Link
+                                    to={`/trips/${trip.tripId}`}
+                                    className="mt-1 block font-corm text-[1.55rem] leading-snug text-[#3b2d1a] underline-offset-4 transition-colors group-hover:text-[#5a3b26] group-hover:underline group-hover:decoration-[#a9771f]/50 group-hover:decoration-1 sm:text-[1.8rem] after:absolute after:inset-0"
+                                >
+                                    {trip.title}
+                                </Link>
+                                <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-[#6b4526]">
+                                    <span>
+                                        {trip.ownerId === null ? "Resan saknar ägare" : `Skapare: ${trip.ownerName}`}
+                                    </span>
+                                    <span aria-hidden="true" className="text-[#a9771f]/70">·</span>
+                                    <span>Avresa {formatDate(trip.startDate)}</span>
+                                    <span aria-hidden="true" className="text-[#a9771f]/70">·</span>
+                                    <span>Skapad {formatDate(trip.createdAt)}</span>
+                                    <span aria-hidden="true" className="text-[#a9771f]/70">·</span>
+                                    <span>Deltagare ({trip.participantCount})</span>
+                                </p>
+                            </div>
                         </div>
 
                         {isOwner && (
-                            <div className="relative z-10">
+                            <div className="relative z-10 shrink-0">
                                 <DeleteTripButton
                                     tripId={trip.tripId}
                                     title={trip.title}
@@ -102,19 +101,36 @@ export function TripList() {
     }
 
     return (
-        <div className="flex flex-col gap-4">
-            <h2 className="flex items-center gap-3 text-2xl font-bold text-[#3b2d1a]">
-                <img src={compass} alt="" aria-hidden="true" className="h-9 w-9" />
+        <div className="flex flex-col gap-6">
+            <h2 className="flex items-center gap-3 text-3xl font-bold tracking-tight text-[#3b2d1a] sm:text-4xl">
+                <img src={compass} alt="" aria-hidden="true" className="hidden h-12 w-12 shrink-0 opacity-90 sm:block" />
                 Mina resor
             </h2>
-            {ownedTrips.length > 0 && renderTrips(ownedTrips, true)}
-            {invitedTrips.length > 0 && (
-                <section aria-labelledby="invited-trips-heading">
-                    <h3 id="invited-trips-heading" className="mb-3 text-xl font-bold text-[#3b2d1a]">
-                        Resor du deltar i
-                    </h3>
-                    {renderTrips(invitedTrips, false)}
-                </section>
+            <span className="gold-rule -mt-3 block" aria-hidden="true" />
+            {trips.length === 0 ? (
+                /* Nothing written on the page yet: the heading stays, and the
+                   emptiness sits under the same ruling as the ledger rows. */
+                <div className="flex flex-col items-center gap-6 px-6 pb-16 pt-10 text-center">
+                    <p className="text-lg text-[#3b2d1a]">
+                        Du har inga sparade resor än
+                    </p>
+
+                    <Link to="/trips/new" className="btn-primary text-lg">
+                        Skapa din första resa
+                    </Link>
+                </div>
+            ) : (
+                <>
+                    {ownedTrips.length > 0 && renderTrips(ownedTrips, true)}
+                    {invitedTrips.length > 0 && (
+                        <section aria-labelledby="invited-trips-heading">
+                            <h3 id="invited-trips-heading" className="mb-4 text-xl font-bold text-[#3b2d1a] sm:text-2xl">
+                                Resor du deltar i
+                            </h3>
+                            {renderTrips(invitedTrips, false)}
+                        </section>
+                    )}
+                </>
             )}
         </div>
     );
