@@ -17,6 +17,7 @@ import { LeaveTripButton } from "./LeaveTripButton";
 import { TripEvents } from "./TripEvents";
 import { cityGradient } from "../../explore/cityCovers";
 import { UserAvatar } from "../../../shared/components/UserAvatar";
+import { UpdateTripModal } from "./UpdateTripModal";
 
 function dayCount(startDate: string, endDate: string): number {
     const start = new Date(`${startDate}T00:00:00`).getTime();
@@ -32,10 +33,13 @@ export function TripInfo({ tripId }: { tripId: number }) {
     const { user } = useAuth();
     const [error, setError] = useState("");
     const [destinationError, setDestinationError] = useState("");
-    const [deletingDestinationId, setDeletingDestinationId] = useState<number | null>(null);
+    const [deletingDestinationId, setDeletingDestinationId] = useState<
+        number | null
+    >(null);
     const [isLoading, setIsLoading] = useState(true);
     const [trip, setTrip] = useState<TripInfoType>();
     const [eventsVersion, setEventsVersion] = useState(0);
+    const [isEditOpen, setIsEditOpen] = useState(false);
 
     useEffect(() => {
         getTripInfo(tripId)
@@ -53,8 +57,12 @@ export function TripInfo({ tripId }: { tripId: number }) {
 
     const destinationOptions = useMemo(
         () =>
-            trip?.destinations.map((d) => ({ id: d.id, label: d.city, cityId: d.cityId })) ?? [],
-        [trip],
+            trip?.destinations.map((d) => ({
+                id: d.id,
+                label: d.city,
+                cityId: d.cityId,
+            })) ?? [],
+        [trip]
     );
 
     if (isLoading) {
@@ -109,7 +117,7 @@ export function TripInfo({ tripId }: { tripId: number }) {
         try {
             await reorderTripDestinations(
                 trip.id,
-                updated.map((destination) => destination.id),
+                updated.map((destination) => destination.id)
             );
             setDestinationError("");
         } catch (err) {
@@ -120,19 +128,27 @@ export function TripInfo({ tripId }: { tripId: number }) {
     };
 
     const removeDestination = async (destinationId: number, city: string) => {
-        if (!window.confirm(`Ta bort ${city} och dess aktiviteter från resan?`)) return;
+        if (!window.confirm(`Ta bort ${city} och dess aktiviteter från resan?`))
+            return;
 
         setDeletingDestinationId(destinationId);
         try {
             await deleteTripDestination(trip.id, destinationId);
-            setTrip((current) => current && ({
-                ...current,
-                destinations: current.destinations.filter((destination) => destination.id !== destinationId),
-            }));
+            setTrip(
+                (current) =>
+                    current && {
+                        ...current,
+                        destinations: current.destinations.filter(
+                            (destination) => destination.id !== destinationId
+                        ),
+                    }
+            );
             setDestinationError("");
         } catch (err) {
             console.error(err);
-            setDestinationError("Kunde inte ta bort destinationen. Försök igen.");
+            setDestinationError(
+                "Kunde inte ta bort destinationen. Försök igen."
+            );
         } finally {
             setDeletingDestinationId(null);
         }
@@ -165,12 +181,12 @@ export function TripInfo({ tripId }: { tripId: number }) {
                             {trip.title}
                         </h1>
                         <p className="mt-2 text-white/85">
-                            {formatDate(trip.startDate)} – {formatDate(trip.endDate)}
+                            {formatDate(trip.startDate)} –{" "}
+                            {formatDate(trip.endDate)}
                         </p>
                         <p className="mt-1 text-sm text-white/70">
                             Skapad {formatDate(trip.createdAt)}
                         </p>
-
                         <div className="mt-4 flex flex-wrap gap-2">
                             <span className={chipClass}>
                                 {trip.destinations.length} destinationer
@@ -179,7 +195,6 @@ export function TripInfo({ tripId }: { tripId: number }) {
                                 {dayCount(trip.startDate, trip.endDate)} dagar
                             </span>
                         </div>
-
                         <div className="mt-5 flex flex-wrap items-center gap-3">
                             <UserAvatar
                                 imageUrl={null}
@@ -192,12 +207,17 @@ export function TripInfo({ tripId }: { tripId: number }) {
                                 </p>
                                 <p className="font-medium">{trip.ownerName}</p>
                             </div>
-                            <Link
-                                to={`/trips/edit/${tripId}`}
-                                className="ml-auto rounded-lg border border-white/60 bg-white/10 px-4 py-2 text-sm font-medium text-white backdrop-blur transition hover:bg-white/20"
-                            >
-                                Redigera resa
-                            </Link>
+                            {user?.id === trip.ownerId && (
+                                <button
+                                    type="button"
+                                    onClick={() => setIsEditOpen(true)}
+                                    className="ml-auto rounded-lg border border-white/60
+                        bg-white/10 px-4 py-2 text-sm font-medium text-white
+                        backdrop-blur transition hover:bg-white/20"
+                                >
+                                    Redigera
+                                </button>
+                            )}
                         </div>
                     </div>
                 </div>
@@ -210,13 +230,18 @@ export function TripInfo({ tripId }: { tripId: number }) {
                         className="rounded-2xl border border-[#d6e1d9] bg-white p-5 shadow-sm sm:p-6"
                     >
                         <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
-                            <h2 id="itinerary-heading" className="text-xl font-bold text-[#1d4237]">
+                            <h2
+                                id="itinerary-heading"
+                                className="text-xl font-bold text-[#1d4237]"
+                            >
                                 Resplan
                             </h2>
                             {trip.destinations.length > 0 && (
                                 <span className="text-sm text-[#526c62]">
                                     {trip.destinations.length}{" "}
-                                    {trip.destinations.length === 1 ? "destination" : "destinationer"}
+                                    {trip.destinations.length === 1
+                                        ? "destination"
+                                        : "destinationer"}
                                 </span>
                             )}
                         </div>
@@ -254,10 +279,21 @@ export function TripInfo({ tripId }: { tripId: number }) {
                                         tripEndDate={trip.endDate}
                                         index={index}
                                         total={trip.destinations.length}
-                                        isRemoving={deletingDestinationId !== null}
-                                        onMoveUp={() => moveDestination(index, -1)}
-                                        onMoveDown={() => moveDestination(index, 1)}
-                                        onRemove={(destinationId, city) => removeDestination(destinationId, city)}
+                                        isRemoving={
+                                            deletingDestinationId !== null
+                                        }
+                                        onMoveUp={() =>
+                                            moveDestination(index, -1)
+                                        }
+                                        onMoveDown={() =>
+                                            moveDestination(index, 1)
+                                        }
+                                        onRemove={(destinationId, city) =>
+                                            removeDestination(
+                                                destinationId,
+                                                city
+                                            )
+                                        }
                                     />
                                 ))}
                             </div>
@@ -268,13 +304,13 @@ export function TripInfo({ tripId }: { tripId: number }) {
                         aria-labelledby="notes-heading"
                         className="rounded-2xl border border-[#d6e1d9] bg-white p-5 shadow-sm sm:p-6"
                     >
-                        <h2 id="notes-heading" className="mb-4 text-xl font-bold text-[#1d4237]">
+                        <h2
+                            id="notes-heading"
+                            className="mb-4 text-xl font-bold text-[#1d4237]"
+                        >
                             Anteckningar
                         </h2>
-                        <TripNotes
-                            tripId={tripId}
-                            tripOwnerId={trip.ownerId}
-                        />
+                        <TripNotes tripId={tripId} tripOwnerId={trip.ownerId} />
                     </section>
                 </div>
 
@@ -284,7 +320,11 @@ export function TripInfo({ tripId }: { tripId: number }) {
                             <TripMembers
                                 key={trip.id}
                                 tripId={trip.id}
-                                onRemoved={() => setEventsVersion((current) => current + 1)}
+                                currentUserId={user.id}
+                                canRemoveMembers
+                                onRemoved={() =>
+                                    setEventsVersion((current) => current + 1)
+                                }
                             />
                             <SentInvitations tripId={trip.id} />
                         </>
@@ -293,7 +333,9 @@ export function TripInfo({ tripId }: { tripId: number }) {
                             aria-label="Deltagare"
                             className="rounded-xl border border-[#d6e1d9] bg-white p-5"
                         >
-                            <h2 className="text-lg font-bold text-[#1d4237]">Deltagare</h2>
+                            <h2 className="text-lg font-bold text-[#1d4237]">
+                                Deltagare
+                            </h2>
                             <p className="mt-1 text-sm text-[#526c62]">
                                 Du deltar i den här resan.
                             </p>
@@ -308,6 +350,15 @@ export function TripInfo({ tripId }: { tripId: number }) {
                     />
                 </aside>
             </div>
+
+            <UpdateTripModal
+                isOpen={isEditOpen}
+                tripId={tripId}
+                onClose={() => setIsEditOpen(false)}
+                onSaved={(updated) =>
+                    setTrip((prev) => (prev ? { ...prev, ...updated } : prev))
+                }
+            />
         </div>
     );
 }
