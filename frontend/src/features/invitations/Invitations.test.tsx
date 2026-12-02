@@ -1,14 +1,15 @@
 import "@testing-library/jest-dom/vitest";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { SentInvitations } from "./SentInvitations";
 import { IncomingInvitations } from "./IncomingInvitations";
 import { InviteUserForm } from "./InviteUserForm";
-import { getIncomingInvitations, inviteUser, respondToInvitation } from "./InvitationApi";
+import { getIncomingInvitations, getSentInvitations, inviteUser, respondToInvitation } from "./InvitationApi";
 import { ApiError } from "../../api/ApiClient";
 
-vi.mock("./InvitationApi", () => ({ getIncomingInvitations: vi.fn(), inviteUser: vi.fn(), respondToInvitation: vi.fn() }));
-const invitation = { id: 1, tripId: 10, tripTitle: "Paris", inviterName: "Olena", startDate: "2026-12-01", endDate: "2026-12-05", destinations: [{ id: 1, city: "Paris", country: "Frankrike" }], status: "PENDING" as const };
+vi.mock("./InvitationApi", () => ({ getSentInvitations: vi.fn(), getIncomingInvitations: vi.fn(), inviteUser: vi.fn(), respondToInvitation: vi.fn() }));
+const invitation = { id: 1, tripId: 10, tripTitle: "Paris", inviterName: "Olena", startDate: "2026-12-01", endDate: "2026-12-05", destinations: [{ id: 1, cityId: 1, city: "Paris", country: "Frankrike" }], status: "PENDING" as const };
 beforeEach(() => vi.resetAllMocks());
 afterEach(cleanup);
 
@@ -153,4 +154,46 @@ it.each([404, 409])("clears the temporary trip link after a stale response (%i)"
 
     await screen.findByText("Du har inga väntande inbjudningar.");
     expect(link).not.toBeInTheDocument();
+});
+
+it("distinguishes accepted invitations for current and former participants", async () => {
+    const trip = { tripId: 10, tripTitle: "Paris" };
+    vi.mocked(getSentInvitations).mockResolvedValue([
+        { ...trip, id: 1, inviteeEmail: "current@example.com", status: "ACCEPTED", participating: true },
+        { ...trip, id: 2, inviteeEmail: "former@example.com", status: "ACCEPTED", participating: false },
+        { ...trip, id: 3, inviteeEmail: "pending@example.com", status: "PENDING", participating: false },
+        { ...trip, id: 4, inviteeEmail: "legacy@example.com", status: "ACCEPTED" },
+    ]);
+    render(<MemoryRouter><SentInvitations /></MemoryRouter>);
+    const invitations = await screen.findAllByRole("listitem");
+    const [current, former, pending, legacy] = invitations;
+    expect(within(current).getByText("Accepterad")).toBeInTheDocument();
+    expect(within(former).getByText("Accepterad — deltar inte längre")).toBeInTheDocument();
+    expect(within(pending).getByText("Väntar på svar")).toBeInTheDocument();
+    expect(within(legacy).getByText("Accepterad")).toBeInTheDocument();
+});
+
+it("reveals invitations in batches of five independently in each section", async () => {
+    vi.mocked(getIncomingInvitations).mockResolvedValue(Array.from({ length: 12 }, (_, index) => ({
+        ...invitation, id: index + 1, tripTitle: `Incoming ${index + 1}`,
+    })));
+    vi.mocked(getSentInvitations).mockResolvedValue(Array.from({ length: 12 }, (_, index) => ({
+        id: index + 1, tripId: index + 1, tripTitle: `Sent ${index + 1}`,
+        inviteeEmail: "guest@example.com", status: "PENDING" as const,
+    })));
+    render(<MemoryRouter><IncomingInvitations /><SentInvitations /></MemoryRouter>);
+    await screen.findByText("Incoming 1");
+    await screen.findByText("Sent 1");
+    expect(screen.queryByText("Incoming 6")).not.toBeInTheDocument();
+    expect(screen.queryByText("Sent 6")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Visa fler inbjudningar till dig" }));
+    expect(screen.getByText("Incoming 10")).toBeInTheDocument();
+    expect(screen.queryByText("Incoming 11")).not.toBeInTheDocument();
+    expect(screen.queryByText("Sent 6")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Visa fler inbjudningar till dig" }));
+    expect(screen.getByText("Incoming 12")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Visa fler inbjudningar till dig" })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Visa fler skickade inbjudningar" }));
+    expect(screen.getByText("Sent 10")).toBeInTheDocument();
+    expect(screen.queryByText("Sent 11")).not.toBeInTheDocument();
 });

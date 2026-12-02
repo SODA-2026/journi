@@ -6,6 +6,7 @@ import com.soda2026.journi.tripEvent.TripEventType;
  import com.soda2026.journi.trip.TripAccessService;
  import com.soda2026.journi.tripEvent.TripEventService;
  import com.soda2026.journi.tripMember.dto.TripMemberResponse;
+ import com.soda2026.journi.tripMember.dto.TripMembersResponse;
  import com.soda2026.journi.tripMember.dto.TripMemberEventResponse;
  import com.soda2026.journi.user.UserModel;
  import jakarta.persistence.EntityManager;
@@ -17,6 +18,7 @@ import com.soda2026.journi.tripEvent.TripEventType;
  import org.springframework.validation.annotation.Validated;
  import org.springframework.web.server.ResponseStatusException;
 
+ import java.util.ArrayList;
  import java.util.List;
  import java.util.Objects;
 
@@ -37,16 +39,23 @@ import com.soda2026.journi.tripEvent.TripEventType;
      }
 
      @Transactional(readOnly = true)
-     public List<TripMemberResponse> getMembers(
+     public TripMembersResponse getMembers(
              @NotNull @Positive Long tripId,
              Long requesterId
      ) {
          tripAccessService.requireTripOwnerOrMember(tripId, requesterId);
 
-         return repository.findAllById_TripIdOrderById_UserIdAsc(tripId)
-                 .stream()
+         Long ownerId = getTrip(tripId).getOwnerId();
+         var participants = new ArrayList<TripMemberResponse>();
+         if (ownerId != null) {
+             UserModel owner = entityManager.find(UserModel.class, ownerId);
+             participants.add(new TripMemberResponse(tripId, ownerId, owner.getName()));
+         }
+         repository.findAllById_TripIdOrderById_UserIdAsc(tripId).stream()
+                 .filter(member -> !Objects.equals(member.getId().getUserId(), ownerId))
                  .map(TripMemberResponse::from)
-                 .toList();
+                 .forEach(participants::add);
+         return new TripMembersResponse(List.copyOf(participants), participants.size());
      }
 
      @Transactional
@@ -55,7 +64,7 @@ import com.soda2026.journi.tripEvent.TripEventType;
              @NotNull @Positive Long userId,
              Long requesterId
      ) {
-         tripAccessService.requireTripOwner(tripId, requesterId);
+         tripAccessService.requireTripOwnerForUpdate(tripId, requesterId);
          TripModel trip = getTrip(tripId);
          requireNonOwnerMember(trip, userId);
          TripMemberModel member = getMember(tripId, userId);
@@ -76,6 +85,7 @@ import com.soda2026.journi.tripEvent.TripEventType;
 
      @Transactional
      public void leaveTrip(@NotNull @Positive Long tripId, Long requesterId) {
+         TripModel lockedTrip = tripAccessService.lockTrip(tripId);
          tripAccessService.requireTripOwnerOrMember(tripId, requesterId);
          TripModel trip = getTrip(tripId);
          requireNonOwnerMember(trip, requesterId);
@@ -89,6 +99,10 @@ import com.soda2026.journi.tripEvent.TripEventType;
                  member.getUser().getName()
          );
          repository.delete(member);
+         repository.flush();
+         if (lockedTrip.getOwnerId() == null && repository.countById_TripId(tripId) == 0) {
+             entityManager.remove(lockedTrip);
+         }
      }
 
      @Transactional(readOnly = true)

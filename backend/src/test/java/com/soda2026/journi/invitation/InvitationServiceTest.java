@@ -78,6 +78,7 @@ class InvitationServiceTest {
         when(userRepository.findById(1L)).thenReturn(Optional.of(owner));
         when(userRepository.findByEmail("guest@example.com")).thenReturn(Optional.of(recipient));
         when(invitationRepository.save(any())).thenAnswer(call -> call.getArgument(0));
+        when(invitationRepository.findTripIdById(20L)).thenReturn(Optional.of(10L));
         when(invitationRepository.findForUpdate(20L)).thenReturn(Optional.of(invitation));
     }
 

@@ -10,6 +10,8 @@
      @EntityGraph(attributePaths = "user")
      List<TripMemberModel> findAllById_TripIdOrderById_UserIdAsc(Long tripId);
 
+     long countById_TripId(Long tripId);
+
      boolean existsById_TripIdAndId_UserId(Long tripId, Long userId); }
 
  /*

@@ -58,7 +58,7 @@ vi.mock("../features/places/PlacesApi", () => ({
 beforeEach(() => {
     vi.mocked(getActivities).mockResolvedValue([]);
     vi.mocked(getPlacesByCityId).mockResolvedValue([]);
-    vi.mocked(getTripMembers).mockResolvedValue([]);
+    vi.mocked(getTripMembers).mockResolvedValue({ members: [], participantCount: 0 });
     vi.mocked(getTripNotes).mockResolvedValue([]);
     vi.mocked(getTripHistory).mockResolvedValue(history([]));
     auth.user.id = 1;
@@ -161,10 +161,36 @@ it("shows who joined to the owner and other participants", async () => {
     expect(screen.queryByText("Du gick med i resan.")).not.toBeInTheDocument();
 });
 
+it.each([1, null])("shows the roster to a participant without removal controls when owner is %s", async (ownerId) => {
+    auth.user.id = 2;
+    vi.mocked(getTripInfo).mockResolvedValue({ ...trip, ownerId });
+    const participants = [
+        { tripId: 10, userId: 2, name: "Anna Andersson" },
+        { tripId: 10, userId: 3, name: "Sam" },
+    ];
+    if (ownerId !== null) participants.unshift({ tripId: 10, userId: ownerId, name: "Trip owner" });
+    vi.mocked(getTripMembers).mockResolvedValue({
+        members: participants, participantCount: participants.length,
+    });
+
+    renderTripRoute();
+
+    expect(await screen.findByText("Sam")).toBeInTheDocument();
+    expect(screen.getByText("Anna Andersson (du)")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: ownerId === null ? "Deltagare (2)" : "Deltagare (3)" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Ta bort Sam" })).not.toBeInTheDocument();
+});
+
 it("refreshes history after removal and addresses the owner as Du", async () => {
     vi.spyOn(window, "confirm").mockReturnValue(true);
     vi.mocked(getTripInfo).mockResolvedValue(trip);
-    vi.mocked(getTripMembers).mockResolvedValue([{ tripId: 10, userId: 2, name: "Sam" }]);
+    const owner = { tripId: 10, userId: 1, name: "Trip owner" };
+    vi.mocked(getTripMembers)
+        .mockResolvedValueOnce({
+            members: [owner, { tripId: 10, userId: 2, name: "Sam" }],
+            participantCount: 2,
+        })
+        .mockResolvedValueOnce({ members: [owner], participantCount: 1 });
     vi.mocked(removeTripMember).mockResolvedValue(undefined);
     vi.mocked(getTripHistory).mockResolvedValueOnce(history([]))
         .mockResolvedValue(history([{ id: 1, entityName: "Sam", createdAt: "2026-11-22T20:00:00Z",
@@ -174,6 +200,8 @@ it("refreshes history after removal and addresses the owner as Du", async () => 
     fireEvent.click(await screen.findByRole("button", { name: "Ta bort Sam" }));
     expect(await screen.findByText("Du tog bort Sam från resan.")).toBeInTheDocument();
     expect(removeTripMember).toHaveBeenCalledWith(10, 2);
+    expect(await screen.findByRole("heading", { name: "Deltagare (1)" })).toBeInTheDocument();
+    expect(getTripInfo).toHaveBeenCalledTimes(1);
 });
 
 it("clears the previous trip error on navigation", async () => {
@@ -196,6 +224,7 @@ it("shows only this trip's invitees and refreshes the list after sending", async
         tripId: 20,
         tripTitle: "Another trip",
         inviteeEmail: "other@example.com",
+        participating: false,
         status: "PENDING" as const,
     };
     const sent = {
@@ -203,6 +232,7 @@ it("shows only this trip's invitees and refreshes the list after sending", async
         tripId: trip.id,
         tripTitle: trip.title,
         inviteeEmail: "guest@example.com",
+        participating: false,
         status: "PENDING" as const,
     };
     vi.mocked(getTripInfo).mockResolvedValue(trip);

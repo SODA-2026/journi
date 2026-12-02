@@ -61,7 +61,9 @@ class TripCreationMembershipTest {
         otherTrip.setId(20L);
         otherTrip.setOwnerId(8L);
         when(trips.findById(10L)).thenReturn(Optional.of(ownTrip));
+        when(trips.findForUpdate(10L)).thenReturn(Optional.of(ownTrip));
         when(trips.findById(20L)).thenReturn(Optional.of(otherTrip));
+        when(trips.findForUpdate(20L)).thenReturn(Optional.of(otherTrip));
         when(members.existsById(new TripMemberId(20L, 5L))).thenReturn(true);
 
         assertDoesNotThrow(() -> access.requireTripOwner(10L, 5L));

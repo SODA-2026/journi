@@ -125,7 +125,7 @@ class TripNoteServiceTest {
         assertEquals(1, result.size());
         assertEquals("Author deleted", result.getFirst().content());
         assertNull(result.getFirst().authorId());
-        assertNull(result.getFirst().authorName());
+        assertEquals("Borttagen användare", result.getFirst().authorName());
     }
 
     @Test

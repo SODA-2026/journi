@@ -7,7 +7,7 @@ import { useAuth } from "../../../context/AuthContext";
 
 type TripNotesProps = {
     tripId: number;
-    tripOwnerId: number;
+    tripOwnerId: number | null;
     onChanged?: () => void;
 };
 

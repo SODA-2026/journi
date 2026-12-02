@@ -10,6 +10,7 @@ import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Collection;
 
 @Repository
 public interface TripRepository extends JpaRepository<TripModel, Long> {
@@ -28,6 +29,21 @@ public interface TripRepository extends JpaRepository<TripModel, Long> {
             order by t.startDate desc
             """)
     List<TripModel> findAllAccessibleTo(@Param("userId") Long userId);
+
+    @Query("""
+            select trip.id as tripId, count(member) as memberCount
+            from TripModel trip
+            join TripMemberModel member on member.id.tripId = trip.id
+            where trip.id in :tripIds
+              and (trip.ownerId is null or member.id.userId <> trip.ownerId)
+            group by trip.id
+            """)
+    List<TripMemberCount> countMembersByTripIds(@Param("tripIds") Collection<Long> tripIds);
+
+    interface TripMemberCount {
+        Long getTripId();
+        long getMemberCount();
+    }
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select t from TripModel t where t.id = :id")

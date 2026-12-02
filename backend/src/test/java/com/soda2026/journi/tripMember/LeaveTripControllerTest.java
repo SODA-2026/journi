@@ -73,6 +73,7 @@ class LeaveTripControllerTest {
         user.setId(2L);
         membership = new TripMemberModel(trip, user);
         when(trips.findById(10L)).thenReturn(Optional.of(trip));
+        when(trips.findForUpdate(10L)).thenReturn(Optional.of(trip));
         when(entities.find(TripModel.class, 10L)).thenReturn(trip);
         when(members.findById(new TripMemberId(10L, 2L))).thenReturn(Optional.of(membership));
         when(members.existsById(new TripMemberId(10L, 2L))).thenReturn(true);

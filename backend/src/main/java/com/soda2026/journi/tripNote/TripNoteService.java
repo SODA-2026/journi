@@ -69,7 +69,7 @@ public class TripNoteService {
         TripModel trip = tripRepository.findById(tripId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Trip not found"));
 
-        boolean allowed = trip.getOwnerId().equals(userId)
+        boolean allowed = java.util.Objects.equals(trip.getOwnerId(), userId)
                 || tripMemberRepository.existsById_TripIdAndId_UserId(trip.getId(), userId);
 
         if (!allowed) {
@@ -90,7 +90,7 @@ public class TripNoteService {
 
         UserModel author = note.getAuthor();
         boolean isAuthor = author != null && author.getId().equals(currentUserId);
-        boolean isTripOwner = note.getTrip().getOwnerId().equals(currentUserId);
+        boolean isTripOwner = java.util.Objects.equals(note.getTrip().getOwnerId(), currentUserId);
         boolean hasCurrentAccess = isTripOwner
                 || tripMemberRepository.existsById_TripIdAndId_UserId(tripId, currentUserId);
 

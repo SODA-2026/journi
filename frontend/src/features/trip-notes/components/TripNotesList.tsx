@@ -6,7 +6,7 @@ type TripNotesListProps = {
     deletingNoteId: number | null;
     onDelete: (noteId: number) => void;
     currentUserId: number | null;
-    tripOwnerId: number;
+    tripOwnerId: number | null;
 };
 
 export function TripNotesList({

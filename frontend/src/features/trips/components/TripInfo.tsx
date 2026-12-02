@@ -14,6 +14,7 @@ import { TripActivities } from "../../activities/components/TripActivities";
 import { TripNotes } from "../../trip-notes/components/TripNotes";
 import { TripMembers } from "../../trip-members/TripMembers";
 import { LeaveTripButton } from "./LeaveTripButton";
+import { ClaimTripOwnershipButton } from "./ClaimTripOwnershipButton";
 import { TripEvents } from "./TripEvents";
 
 export function TripInfo({ tripId }: { tripId: number }) {
@@ -43,8 +44,6 @@ export function TripInfo({ tripId }: { tripId: number }) {
             })
             .finally(() => setIsLoading(false));
     }, [tripId]);
-
-
 
     // useMemo keeps the array stable between renders
     // without it TripActivities gets a new array every time - endless loop of requests
@@ -144,7 +143,7 @@ export function TripInfo({ tripId }: { tripId: number }) {
             >
                 ← Tillbaka till mina resor
             </Link>
-            <Link to={`/trips/edit/${tripId}`}>redigera resa</Link>
+            {user?.id === trip.ownerId && <Link to={`/trips/edit/${tripId}`}>Redigera resa</Link>}
 
             <article className="overflow-hidden rounded-2xl border border-[#d6e1d9] bg-white shadow-sm">
                 <header className="border-b border-[#d6e1d9] bg-[#f8faf7] px-5 py-6 sm:px-8">
@@ -154,6 +153,11 @@ export function TripInfo({ tripId }: { tripId: number }) {
                     <h1 className="text-3xl font-bold tracking-tight text-[#1d4237]">
                         {trip.title}
                     </h1>
+                    {trip.ownerId !== null && (
+                        <p className="mt-1 font-medium text-[#235e4f]">
+                            Ägare: {user?.id === trip.ownerId ? "Du" : trip.ownerName}
+                        </p>
+                    )}
                     <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-[#526c62]">
                         <p>
                             <span className="font-medium text-[#1d4237]">
@@ -168,11 +172,25 @@ export function TripInfo({ tripId }: { tripId: number }) {
                             {formatDate(trip.endDate)}
                         </p>
                     </div>
-                    {user?.id === trip.ownerId && <SentInvitations tripId={trip.id} />}
-                    {user && user.id !== trip.ownerId && <LeaveTripButton tripId={trip.id} />}
-                    {user?.id === trip.ownerId && (
-                        <TripMembers key={trip.id} tripId={trip.id} onRemoved={refreshHistory} />
+                    {trip.ownerId === null && (
+                        <div className="mt-4 rounded-lg bg-[#e7efea] p-4 text-[#235e4f]">
+                            <p>Resan saknar ägare. Du kan fortsätta planeringen eller ta över ägarskapet.</p>
+                            <ClaimTripOwnershipButton tripId={trip.id} onClaimed={() => {
+                                getTripInfo(tripId).then(setTrip)
+                                    .then(() => setEventsVersion(version => version + 1))
+                                    .catch(() => setError("Ägarskapet har ändrats. Ladda om sidan för att se resan."));
+                            }} />
+                        </div>
                     )}
+                    {user?.id === trip.ownerId && <SentInvitations tripId={trip.id} />}
+                    {user && user.id !== trip.ownerId && <LeaveTripButton tripId={trip.id} ownerless={trip.ownerId === null} />}
+                    <TripMembers
+                        key={`${trip.id}:${trip.ownerId}`}
+                        tripId={trip.id}
+                        currentUserId={user?.id}
+                        canRemoveMembers={user?.id === trip.ownerId}
+                        onRemoved={() => setEventsVersion((current) => current + 1)}
+                    />
                 </header>
 
                 <div className="grid gap-6 p-5 sm:p-8 lg:grid-cols-[1.1fr_0.9fr]">

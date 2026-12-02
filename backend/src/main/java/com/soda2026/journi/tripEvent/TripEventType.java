@@ -5,6 +5,8 @@ public enum TripEventType {
     MEMBER_JOINED(TripEventEntityType.MEMBER),
     MEMBER_LEFT(TripEventEntityType.MEMBER),
     MEMBER_REMOVED(TripEventEntityType.MEMBER),
+    OWNER_DELETED(TripEventEntityType.MEMBER),
+    OWNER_CLAIMED(TripEventEntityType.MEMBER),
     TRIP_CREATED(TripEventEntityType.TRIP),
     TRIP_UPDATED(TripEventEntityType.TRIP),
     TRIP_ARCHIVED(TripEventEntityType.TRIP),

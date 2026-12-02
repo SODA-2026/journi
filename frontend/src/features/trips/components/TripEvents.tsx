@@ -15,6 +15,14 @@ const actions: Record<string, string> = {
     NOTE_CREATED: "skapade en anteckning", NOTE_UPDATED: "redigerade en anteckning", NOTE_DELETED: "tog bort en anteckning",
 };
 function message(event: HistoryEvent, userId?: number) {
+    if (event.eventType === "OWNER_DELETED") {
+        return "Ägarens konto har tagits bort. Resan saknar ägare.";
+    }
+    if (event.eventType === "OWNER_CLAIMED") {
+        const actor = event.actorId !== null && event.actorId === userId
+            ? "Du" : event.actorName ?? "Borttagen användare";
+        return `${actor} tog över ägarskapet.`;
+    }
     const actor = event.actorId !== null && event.actorId === userId ? "Du" : event.actorName ?? "En deltagare";
     const name = event.entityName ?? "En deltagare";
     if (event.eventType === "MEMBER_JOINED") return `${event.entityId === userId ? "Du" : name} gick med i resan.`;
