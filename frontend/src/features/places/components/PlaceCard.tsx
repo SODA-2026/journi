@@ -39,11 +39,11 @@ export default function PlaceCard({place, tripId, onActivityAdded}: PlaceCardPro
                     </button>
                 </div>
 
-            <p className="place-card_discription">
+            <div className="place-card_discription">
                 {place.shortDescription && (
                     <p>{place.shortDescription} </p>
                 )}
-            </p>
+            </div>
 
         </div>
     )
