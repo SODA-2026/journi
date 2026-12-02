@@ -65,33 +65,33 @@ export function TripList() {
                             className="group relative flex items-stretch gap-4 py-8 transition-colors hover:bg-[#faf1dd]/40 sm:gap-7"
                         >
                             <div className="flex w-14 shrink-0 flex-col items-center text-center sm:w-24 sm:pr-5">
-                                <span className="font-hand text-[0.95rem] font-semibold leading-none text-[#7a4a13] sm:text-[1.05rem]">
+                                <span className="text-[0.62rem] font-semibold uppercase leading-none tracking-[0.12em] text-[#7a4a13] sm:text-[0.66rem]">
                                     Avresa
                                 </span>
-                                <span className="mt-1 font-hand text-[2rem] font-bold leading-none tabular-nums text-[#2f2113] sm:text-[2.4rem]">
+                                <span className="mt-1 font-hand text-[2.8rem] font-bold leading-none tabular-nums text-[#2f2113] sm:text-[3.2rem]">
                                     {departure.day}
                                 </span>
-                                <span className="mt-0.5 font-hand text-[1.05rem] font-semibold leading-none text-[#4a3020] sm:text-[1.2rem]">
+                                <span className="font-hand text-[1.5rem] font-bold leading-none text-[#4a3020] sm:text-[1.65rem]">
                                     {departure.month}
                                 </span>
-                                <span className="mt-0.5 font-hand text-[0.9rem] font-semibold tabular-nums text-[#6b4526]">
+                                <span className="mt-0.5 text-[0.8rem] font-semibold tabular-nums text-[#6b4526]">
                                     {departure.year}
                                 </span>
                             </div>
 
                             <div className="min-w-0 flex-1">
-                                <p className="font-hand text-[1.05rem] font-semibold leading-none text-[#7a4a13] sm:text-[1.15rem]">
+                                <p className="text-[0.72rem] font-semibold uppercase leading-none tracking-[0.12em] text-[#7a4a13] sm:text-[0.76rem]">
                                     {isOwner
                                         ? "Du är skapare"
                                         : "Du är inbjuden deltagare"}
                                 </p>
                                 <Link
                                     to={`/trips/${trip.tripId}`}
-                                    className="mt-1 block font-hand text-[1.9rem] font-semibold leading-tight text-[#2f2113] underline-offset-4 transition-colors group-hover:text-[#5a3b26] group-hover:underline group-hover:decoration-[#a9771f]/50 group-hover:decoration-1 sm:text-[2.25rem] after:absolute after:inset-0"
+                                    className="mt-1 block font-hand text-[2.3rem] font-bold leading-tight text-[#2f2113] underline-offset-4 transition-colors group-hover:text-[#5a3b26] group-hover:underline group-hover:decoration-[#a9771f]/50 group-hover:decoration-1 sm:text-[2.75rem] after:absolute after:inset-0"
                                 >
                                     {trip.title}
                                 </Link>
-                                <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 font-hand text-[1.15rem] font-semibold text-[#4a3020]">
+                                <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-base font-semibold text-[#4a3020]">
                                     <span>
                                         {trip.ownerId === null ? "Resan saknar ägare" : `Skapare: ${trip.ownerName}`}
                                     </span>
@@ -120,7 +120,7 @@ export function TripList() {
 
     return (
         <div className="flex flex-col gap-6">
-            <h2 className="flex items-center gap-3 font-hand text-[2.75rem] font-semibold leading-none text-[#3b2d1a] sm:text-[3.25rem]">
+            <h2 className="flex items-center gap-3 font-hand text-[3.5rem] font-bold leading-none text-[#3b2d1a] sm:text-[4.25rem]">
                 <img src={compass} alt="" aria-hidden="true" className="hidden h-12 w-12 shrink-0 opacity-90 sm:block" />
                 Mina resor
             </h2>
@@ -132,7 +132,7 @@ export function TripList() {
                 /* Nothing written on the page yet: the heading stays, and the
                    emptiness sits under the same ruling as the ledger rows. */
                 <div className="ml-[var(--notebook-margin)] flex flex-col items-center gap-6 px-6 pb-16 pt-10 text-center">
-                    <p className="font-hand text-[1.5rem] text-[#3b2d1a]">
+                    <p className="font-hand text-[2.2rem] font-bold text-[#3b2d1a]">
                         Du har inga sparade resor än
                     </p>
 
@@ -145,7 +145,7 @@ export function TripList() {
                     {ownedTrips.length > 0 && renderTrips(ownedTrips, true)}
                     {invitedTrips.length > 0 && (
                         <section aria-labelledby="invited-trips-heading" className="mt-12">
-                            <h3 id="invited-trips-heading" className="mb-3 ml-[var(--notebook-margin)] font-hand text-[1.75rem] font-semibold text-[#3b2d1a] sm:text-[2rem]">
+                            <h3 id="invited-trips-heading" className="mb-3 ml-[var(--notebook-margin)] font-hand text-[2.4rem] font-bold leading-none text-[#3b2d1a] sm:text-[2.75rem]">
                                 Resor du deltar i
                             </h3>
                             {renderTrips(invitedTrips, false)}
