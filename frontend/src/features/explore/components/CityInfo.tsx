@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { getCityById } from "../ExploreApi";
 import type { City } from "../../destinations/destination";
 import { cityExtras } from "../../destinations/cityExtras";
-import { cityCover } from "../cityCovers";
+import { cityCover, cityGradient } from "../cityCovers";
 
 type CityInfoProps = {
     cityId: number;
@@ -10,7 +10,11 @@ type CityInfoProps = {
     embedded?: boolean;
 };
 
-export function CityInfo({ cityId, countryNames, embedded = false }: CityInfoProps) {
+export function CityInfo({
+    cityId,
+    countryNames,
+    embedded = false,
+}: CityInfoProps) {
     const [city, setCity] = useState<City>();
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState("");
@@ -60,53 +64,102 @@ export function CityInfo({ cityId, countryNames, embedded = false }: CityInfoPro
     const Heading = embedded ? "h2" : "h1";
     const SectionHeading = embedded ? "h3" : "h2";
     return (
-        <div className="space-y-4">
-            <header>
-                <Heading className="text-xl font-bold text-[#134c38]">{city.name}</Heading>
-                {countryName && <p className="text-sm text-[#526c62]">{countryName}</p>}
+        <div className="flex flex-col gap-6">
+            <header className="overflow-hidden rounded-2xl border border-[#d6e1d9] bg-white shadow-sm">
+                <div className="relative">
+                    <img
+                        src={cityGradient(city.name)}
+                        alt=""
+                        aria-hidden="true"
+                        className="absolute inset-0 h-full w-full object-cover"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#173c31]/90 via-[#173c31]/55 to-[#173c31]/25" />
+
+                    <div className="relative px-5 py-10 sm:px-8 sm:py-14">
+                        <p className="mb-1 text-xs font-medium uppercase tracking-wide text-white/70">
+                            Resmål
+                        </p>
+                        <Heading className="text-3xl font-bold tracking-tight text-white drop-shadow-sm sm:text-4xl">
+                            {city.name}
+                        </Heading>
+                        {countryName && (
+                            <p className="mt-2 text-white/85">{countryName}</p>
+                        )}
+                    </div>
+                </div>
             </header>
-            {city.shortDescription && <p>{city.shortDescription}</p>}
 
-            <section>
-                <SectionHeading className="font-semibold">Bästa restid</SectionHeading>
-                {seasons.length > 0 ? (
-                    <ul>
-                        {seasons.map((season) => (
-                            <li key={season}>{season}</li>
-                        ))}
-                    </ul>
-                ) : (
-                    <p>Ingen information än</p>
+            <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
+                {city.shortDescription && (
+                    <section className="rounded-2xl border border-[#d6e1d9] bg-white p-5 shadow-sm sm:p-6">
+                        <SectionHeading className="mb-3 text-xl font-bold text-[#1d4237]">
+                            Om {city.name}
+                        </SectionHeading>
+                        <p className="text-[#526c62]">
+                            {city.shortDescription}
+                        </p>
+                    </section>
                 )}
-            </section>
 
-            <section>
-                <SectionHeading className="mb-2 font-semibold">Bilder</SectionHeading>
+                <section className="rounded-2xl border border-[#d6e1d9] bg-white p-5 shadow-sm sm:p-6">
+                    <SectionHeading className="mb-3 text-xl font-bold text-[#1d4237]">
+                        Bästa restid
+                    </SectionHeading>
+                    {seasons.length > 0 ? (
+                        <ul className="flex flex-wrap gap-2">
+                            {seasons.map((season) => (
+                                <li
+                                    key={season}
+                                    className="inline-flex items-center rounded-full bg-[#e7efea] px-3 py-1 text-sm font-medium text-[#1d4237]"
+                                >
+                                    {season}
+                                </li>
+                            ))}
+                        </ul>
+                    ) : (
+                        <p className="text-sm text-[#526c62]">
+                            Ingen information än
+                        </p>
+                    )}
+                </section>
+            </div>
+
+            <section className="rounded-2xl border border-[#d6e1d9] bg-white p-5 shadow-sm sm:p-6">
+                <SectionHeading className="mb-4 text-xl font-bold text-[#1d4237]">
+                    Bilder
+                </SectionHeading>
                 {images.length > 0 ? (
-                    <ul>
+                    <ul className="grid gap-4 sm:grid-cols-2">
                         {images.map((image) => (
                             <li key={image.url}>
-                                <img
-                                    src={image.url}
-                                    alt={`Bild på ${city.name}`}
-                                    className="max-h-80 w-full rounded-xl object-cover"
-                                />
-                                <p>
-                                    Foto: {image.author},{" "}
-                                    <a
-                                        href={image.licenseUrl}
-                                        target="_blank"
-                                        rel="noreferrer"
-                                    >
-                                        {image.license}
-                                    </a>
-                                </p>
+                                <figure className="flex flex-col gap-2">
+                                    <img
+                                        src={image.url}
+                                        alt={`Bild på ${city.name}`}
+                                        loading="lazy"
+                                        className="h-56 w-full rounded-lg object-cover"
+                                    />
+                                    <figcaption className="text-xs text-[#526c62]">
+                                        Foto: {image.author},{" "}
+                                        <a
+                                            href={image.licenseUrl}
+                                            target="_blank"
+                                            rel="noreferrer"
+                                            className="font-medium text-[#235e4f] hover:text-[#1d4237] hover:underline"
+                                        >
+                                            {image.license}
+                                        </a>
+                                    </figcaption>
+                                </figure>
                             </li>
                         ))}
                     </ul>
                 ) : (
-                    <img src={cityCover(city, countryName)} alt={city.name}
-                        className="max-h-80 w-full rounded-xl object-cover" />
+                    <img
+                        src={cityCover(city, countryName)}
+                        alt={city.name}
+                        className="h-56 w-full rounded-lg object-cover"
+                    />
                 )}
             </section>
         </div>
