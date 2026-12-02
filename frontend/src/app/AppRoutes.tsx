@@ -10,23 +10,13 @@ import { CreateTripPage } from "../pages/CreateTripPage";
 import { TripDetailsPage } from "../pages/TripDetailsPage";
 import { ExplorePage } from "../features/explore/ExplorePage";
 
-import { NavBar } from "../shared/NavBar";
+import { PublicLayout } from "../shared/layout/PublicLayout";
 import { AppLayout } from "../shared/layout/AppLayout";
 import { UpdateTripPage } from "../pages/UpdateTripPage";
 import { ProfilePage } from "../pages/ProfilePage";
 import { ForgotPasswordPage } from "../features/users/ForgotPasswordPage";
 import { ResetPasswordPage } from "../features/users/ResetPasswordPage";
 import { CityPage } from "../pages/CityPage";
-
-// Public pages use the top navigation.
-function PublicLayout() {
-    return (
-        <>
-            <NavBar />
-            <Outlet />
-        </>
-    );
-}
 
 // Wait for the session check before showing protected pages.
 function Protected() {

@@ -6,12 +6,12 @@ import oslo from "../images/cities/oslo.png"
 import kopenhamn from "../images/cities/kopenhamn.png"
 import lund from "../images/cities/lund.png"
 import helsingor from "../images/cities/helsingor.png"
-import { Link } from "react-router"
+import { Link, useOutletContext } from "react-router"
 import { HugeiconsIcon } from "@hugeicons/react"
 import { ArrowRight04FreeIcons } from "@hugeicons/core-free-icons"
 
 export function HomePage() {
-
+    const { openExplore } = useOutletContext<{ openExplore: () => void }>();
 
     return (
         <div className="h-screen overflow-hidden relative">
@@ -45,7 +45,10 @@ export function HomePage() {
                                 </div>
                             </div>
 
-                            <Link to="/explore" className="flex gap-1 text-emerald-900 font-bold text-xl">
+                            <Link to="/explore" onClick={event => {
+                                event.preventDefault();
+                                openExplore();
+                            }} className="flex gap-1 text-emerald-900 font-bold text-xl">
                                 Utforska fler destinationer
                                 <HugeiconsIcon icon={ArrowRight04FreeIcons} className="relative top-[3px]"/>
                             </Link>
