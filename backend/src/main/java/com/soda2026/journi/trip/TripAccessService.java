@@ -53,7 +53,7 @@ public class TripAccessService {
 //        }
 
         if(!tripMemberRepository.existsById(new TripMemberId(tripId, userId))){
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Trip not found");
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Trip access denied");
         }
 
         return trip;
