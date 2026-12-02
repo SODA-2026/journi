@@ -17,7 +17,7 @@ public class TripModel {
     @Column(name = "id", nullable = false)
     private Long id;
 
-    @Column(name = "owner_id", nullable = false)
+    @Column(name = "owner_id")
     private Long ownerId;
 
     @ManyToOne(fetch = FetchType.LAZY)

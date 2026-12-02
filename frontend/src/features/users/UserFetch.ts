@@ -49,3 +49,39 @@ export function createUser(data: UserRequestDTO): Promise<UserResponseDTO> {
     body: JSON.stringify(data),
   });
 }
+
+export interface AccountDeletionTrip {
+  tripId: number;
+  title: string;
+  owned: boolean;
+  ownerless: boolean;
+  otherParticipants: number;
+}
+
+export interface AccountDeletionPreview {
+  snapshot: string;
+  trips: AccountDeletionTrip[];
+  emailAvailable: boolean;
+}
+
+export interface AccountDeletionChoice {
+  tripId: number;
+  action: "KEEP" | "DELETE";
+  message: string;
+}
+
+export function getAccountDeletionPreview(): Promise<AccountDeletionPreview> {
+  return api("/api/users/me/deletion-preview");
+}
+
+export function deleteMyAccount(data: {
+  password: string;
+  snapshot: string;
+  trips: AccountDeletionChoice[];
+  farewell: string;
+}): Promise<void> {
+  return api("/api/users/me/deletion", {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
+}

@@ -184,7 +184,7 @@ class TripNoteControllerTest {
                 .andExpect(jsonPath("$.length()").value(1))
                 .andExpect(jsonPath("$[0].content").value("Author deleted"))
                 .andExpect(jsonPath("$[0].authorId").value(nullValue()))
-                .andExpect(jsonPath("$[0].authorName").value(nullValue()));
+                .andExpect(jsonPath("$[0].authorName").value("Borttagen användare"));
     }
 
     @Test

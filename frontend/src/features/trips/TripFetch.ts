@@ -21,7 +21,7 @@ export interface TripEvent {
     id: number;
     memberName: string;
     createdAt: string;
-    eventType: "MEMBER_JOINED" | "MEMBER_LEFT" | "MEMBER_REMOVED";
+    eventType: "MEMBER_JOINED" | "MEMBER_LEFT" | "MEMBER_REMOVED" | "OWNER_DELETED" | "OWNER_CLAIMED";
     actorId: number | null;
     actorName: string | null;
     memberId: number | null;
@@ -130,4 +130,8 @@ export function addTripPlaceActivity(
             placeId,
         }),
     })
+}
+
+export function claimTripOwnership(tripId: number): Promise<void> {
+    return api(`/trips/${tripId}/claim-ownership`, { method: "POST" });
 }

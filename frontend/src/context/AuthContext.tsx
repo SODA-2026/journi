@@ -10,6 +10,7 @@ interface AuthState {
     uploadPhoto: (photo: File) => Promise<AuthUser>;
     removePhoto: () => Promise<AuthUser>;
     logout: () => Promise<void>;
+    clearSession: () => void;
 }
 const Context = createContext<AuthState | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -45,6 +46,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         updateProfile: data => applyProfileUpdate(updateMyProfile(data)),
         uploadPhoto: photo => applyProfileUpdate(uploadProfilePhoto(photo)),
         removePhoto: () => applyProfileUpdate(removeProfilePhoto()),
+        clearSession: () => { clearCsrf(); setUser(null); },
         logout: async () => { await api<void>("/api/auth/logout", { method: "POST" }); clearCsrf(); setUser(null); },
     }}>{children}</Context.Provider>;
 }

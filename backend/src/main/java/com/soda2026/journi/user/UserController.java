@@ -1,8 +1,10 @@
 package com.soda2026.journi.user;
 
-import com.soda2026.journi.security.UserPrincipal;
 import com.soda2026.journi.passwordResetToken.PasswordResetRateLimiter;
+import com.soda2026.journi.security.UserPrincipal;
+import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import org.springframework.core.io.Resource;
 import org.springframework.http.CacheControl;
@@ -10,6 +12,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -23,13 +26,16 @@ public class UserController {
 
     private final UserService userService;
     private final ProfileImageService profileImageService;
+    private final AccountDeletionService accountDeletion;
     private final PasswordChangeService passwordChangeService;
     private final PasswordResetRateLimiter rateLimiter;
 
     public UserController(UserService userService, ProfileImageService profileImageService,
-            PasswordChangeService passwordChangeService, PasswordResetRateLimiter rateLimiter) {
+                          AccountDeletionService accountDeletion, PasswordChangeService passwordChangeService,
+                          PasswordResetRateLimiter rateLimiter) {
         this.userService = userService;
         this.profileImageService = profileImageService;
+        this.accountDeletion = accountDeletion;
         this.passwordChangeService = passwordChangeService;
         this.rateLimiter = rateLimiter;
     }
@@ -43,6 +49,29 @@ public class UserController {
                     "För många försök. Vänta en minut och försök igen.");
         }
         passwordChangeService.changePassword(user.getId(), data, request.getSession().getId());
+    }
+
+    @GetMapping("/api/users/me/deletion-preview")
+    public AccountDeletionPreview deletionPreview(@AuthenticationPrincipal UserPrincipal user) {
+        return accountDeletion.preview(user.getId());
+    }
+
+    @PostMapping("/api/users/me/deletion")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteAccount(@Valid @RequestBody AccountDeletionRequest data,
+            @AuthenticationPrincipal UserPrincipal user, HttpServletRequest request, HttpServletResponse response) {
+        if (!rateLimiter.allow("account-delete", request.getRemoteAddr(), null)) {
+            throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "För många försök. Vänta en minut och försök igen.");
+        }
+        accountDeletion.deleteAccount(user.getId(), data);
+        var session = request.getSession(false);
+        if (session != null) session.invalidate();
+        SecurityContextHolder.clearContext();
+        var cookie = new Cookie("JSESSIONID", "");
+        cookie.setPath("/");
+        cookie.setMaxAge(0);
+        cookie.setHttpOnly(true);
+        response.addCookie(cookie);
     }
 
     @GetMapping("/users")

@@ -18,14 +18,23 @@ public interface InvitationRepository extends JpaRepository<InvitationModel, Lon
 
     @Query("""
             select new com.soda2026.journi.invitation.Dto.SentInvitationDto(
-                i.id, t.id, t.title, recipient.email, i.status)
+                i.id, t.id, t.title, recipient.email, i.status,
+                case when t.ownerId = recipient.id or membership.id.userId is not null then true else false end)
             from InvitationModel i
             join i.trip t
             join i.invitee recipient
+            left join TripMemberModel membership on membership.id.tripId = t.id and membership.id.userId = recipient.id
             where i.inviter.id = :userId
             order by i.createdAt desc, i.id desc
             """)
     List<SentInvitationDto> findSentByUserId(@Param("userId") Long userId);
+
+    @Query("select i.trip.id from InvitationModel i where i.id = :id")
+    Optional<Long> findTripIdById(@Param("id") Long id);
+
+    @org.springframework.data.jpa.repository.Modifying
+    @Query("delete from InvitationModel i where i.trip.id = :tripId and i.status = com.soda2026.journi.invitation.InvitationStatus.PENDING")
+    void deletePendingForTrip(@Param("tripId") Long tripId);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select i from InvitationModel i where i.id = :id")

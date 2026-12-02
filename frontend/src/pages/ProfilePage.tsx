@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router";
 import { ChevronDown, ChevronRight, KeyRound, LogOut, Mail, Settings } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
+import { DeleteAccount } from "../features/users/DeleteAccount";
 import { ProfileCard } from "../features/users/ProfileCard";
 import { ChangePasswordForm } from "../features/users/ChangePasswordForm";
 import { PageHeader } from "../shared/PageHeader";
@@ -10,6 +11,7 @@ export function ProfilePage() {
     const { user, logout } = useAuth();
     const navigate = useNavigate();
     const [isLoggingOut, setIsLoggingOut] = useState(false);
+    const [showDeletion, setShowDeletion] = useState(false);
     const [logoutError, setLogoutError] = useState("");
     const [showPasswordForm, setShowPasswordForm] = useState(false);
 
@@ -34,14 +36,14 @@ export function ProfilePage() {
                 description="Se dina uppgifter och uppdatera ditt namn och din profilbild."
             />
             <ProfileCard key={user?.id} />
-            <details className="group mt-6 w-full overflow-hidden rounded-2xl border border-[#d6e1d9] bg-white">
+            <details className="group mt-6 w-full overflow-hidden rounded-2xl bg-white shadow-sm">
                 <summary className="flex cursor-pointer list-none items-center gap-3 p-6 font-medium text-[#1d4237] hover:bg-[#f8faf7] sm:px-8 [&::-webkit-details-marker]:hidden">
                     <Settings size={20} aria-hidden="true" />
                     <span className="flex-1">Kontoinställningar</span>
                     <ChevronDown size={18} aria-hidden="true" className="transition-transform group-open:rotate-180" />
                 </summary>
-                <div className="border-t border-[#d6e1d9] px-6 pb-6 sm:px-8">
-                    <div className="flex items-start gap-3 border-b border-[#d6e1d9] py-5">
+                <div className="px-6 pb-6 sm:px-8">
+                    <div className="flex items-start gap-3 py-5">
                         <Mail size={20} aria-hidden="true" className="mt-1 shrink-0 text-[#526c62]" />
                         <div className="min-w-0">
                             <p className="text-sm text-[#526c62]">E-post</p>
@@ -70,11 +72,19 @@ export function ProfilePage() {
                         <LogOut size={20} aria-hidden="true" />
                         {isLoggingOut ? "Loggar ut…" : "Logga ut"}
                     </button>
+                    <button
+                        type="button"
+                        onClick={() => setShowDeletion(true)}
+                        className="mt-4 rounded-lg px-3 py-2 font-medium text-red-700 hover:bg-red-50"
+                    >
+                        Ta bort mitt konto
+                    </button>
                     {logoutError && (
                         <p role="alert" className="mt-2 text-sm text-red-700">{logoutError}</p>
                     )}
                 </div>
             </details>
+            {showDeletion && <DeleteAccount onCancel={() => setShowDeletion(false)} />}
         </>
     );
 }

@@ -5,9 +5,10 @@ import { leaveTrip } from "../TripFetch";
 
 type LeaveTripButtonProps = {
     tripId: number;
+    ownerless?: boolean;
 };
 
-export function LeaveTripButton({ tripId }: LeaveTripButtonProps) {
+export function LeaveTripButton({ tripId, ownerless = false }: LeaveTripButtonProps) {
     const navigate = useNavigate();
     const [isLeaving, setIsLeaving] = useState(false);
     const [error, setError] = useState("");
@@ -16,7 +17,9 @@ export function LeaveTripButton({ tripId }: LeaveTripButtonProps) {
     async function handleLeave() {
         if (leaveInProgress.current) return;
         const confirmed = window.confirm(
-            "Vill du lämna resan? Du förlorar åtkomsten, " +
+            ownerless
+                ? "Lämna resan? Om du är den sista deltagaren tas resan och allt innehåll bort permanent."
+                : "Vill du lämna resan? Du förlorar åtkomsten, " +
             "men dina anteckningar och aktiviteter finns kvar för de andra deltagarna.",
         );
         if (!confirmed) return;

@@ -6,7 +6,12 @@ export interface TripMember {
     name: string;
 }
 
-export function getTripMembers(tripId: number): Promise<TripMember[]> {
+export interface TripMembersResponse {
+    members: TripMember[];
+    participantCount: number;
+}
+
+export function getTripMembers(tripId: number): Promise<TripMembersResponse> {
     return api(`/api/trips/${tripId}/members`);
 }
 
