@@ -241,14 +241,10 @@ h3.font-hand {
         position: relative;
     }
 
-    /* The ruling reaches the edges of the sheet, not just the text column. */
+    /* The ruling stays inside the content column. */
     .notebook-lines {
         position: absolute;
-        top: 0;
-        bottom: 0;
-        left: 50%;
-        width: 100vw;
-        transform: translateX(-50%);
+        inset: 0;
         pointer-events: none;
         background-image: repeating-linear-gradient(
             to bottom,
