@@ -94,7 +94,7 @@ export function TripMap({ stops, title = "Din resrutt", description }: {
     return (
         <section
             aria-labelledby={headingId}
-            className="flex flex-1 flex-col min-w-0 rounded-2xl border border-[#e1e5de] bg-white/70 p-4 sm:p-5"
+            className="flex min-h-0 min-w-0 flex-1 flex-col rounded-2xl border border-[#e1e5de] bg-white/70 p-4 sm:p-5"
         >
             <h2 id={headingId} className="sr-only">{title}</h2>
             {description && <p className="mb-2 text-sm text-[#526c62]">{description}</p>}
@@ -102,7 +102,7 @@ export function TripMap({ stops, title = "Din resrutt", description }: {
                 center={europeCenter}
                 zoom={europeZoom}
                 scrollWheelZoom={false}
-                className={`isolate z-0 w-full rounded-2xl bg-[#e8f0dd] lg:h-auto lg:flex-1 ${stops.length === 0 ? "h-64 sm:h-80 lg:min-h-[400px]" : "h-72 sm:h-96 lg:min-h-[530px]"}`}
+                className="isolate z-0 min-h-0 w-full flex-1 rounded-2xl bg-[#e8f0dd]"
             >
                 <TileLayer
                     url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type FocusEvent, type KeyboardEvent, type MouseEvent } from "react";
 import { ChevronDown, Compass } from "lucide-react";
 type DestinationOption = { id: number; name: string };
 
@@ -23,10 +23,17 @@ export function DestinationDropdown<Option extends DestinationOption>({
     const trigger = useRef<HTMLButtonElement>(null);
     const list = useRef<HTMLUListElement>(null);
     const openedWithKeyboard = useRef(false);
+    const restoreTriggerFocus = useRef(false);
     const selectedOption = options.find(option => option.id === value);
 
     useEffect(() => {
-        if (!open) return;
+        if (!open) {
+            if (restoreTriggerFocus.current) {
+                restoreTriggerFocus.current = false;
+                trigger.current?.focus();
+            }
+            return;
+        }
         if (openedWithKeyboard.current) focusOption();
 
         function closeOutside(event: PointerEvent) {
@@ -42,58 +49,65 @@ export function DestinationDropdown<Option extends DestinationOption>({
     }
 
     function closeAndFocus() {
+        restoreTriggerFocus.current = true;
         setOpen(false);
-        trigger.current?.focus();
+    }
+
+    function handleBlur(event: FocusEvent<HTMLDivElement>) {
+        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+    }
+
+    function handleTriggerClick(event: MouseEvent<HTMLButtonElement>) {
+        openedWithKeyboard.current = event.detail === 0;
+        setOpen(current => !current);
+    }
+
+    function handleTriggerKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
+        if (event.key !== "ArrowDown") return;
+        event.preventDefault();
+        openedWithKeyboard.current = true;
+        if (open) focusOption();
+        else setOpen(true);
+    }
+
+    function handleMenuKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+        if (!open) return;
+        if (event.key === "Escape") {
+            event.preventDefault();
+            closeAndFocus();
+            return;
+        }
+
+        if (!(event.target instanceof HTMLButtonElement) || !event.target.hasAttribute("data-destination-option")) return;
+        const buttons = Array.from(list.current?.querySelectorAll<HTMLButtonElement>("[data-destination-option]") ?? []);
+        const index = buttons.indexOf(event.target);
+        let next: number;
+        switch (event.key) {
+            case "ArrowDown":
+                next = (index + 1) % buttons.length;
+                break;
+            case "ArrowUp":
+                next = (index - 1 + buttons.length) % buttons.length;
+                break;
+            case "Home":
+                next = 0;
+                break;
+            case "End":
+                next = buttons.length - 1;
+                break;
+            default:
+                return;
+        }
+        event.preventDefault();
+        buttons[next]?.focus();
     }
 
     return (
         <div ref={root} className="relative min-w-0"
-            onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false); }}
-            onKeyDown={event => {
-                if (event.key === "Escape" && open) {
-                    event.preventDefault();
-                    closeAndFocus();
-                    return;
-                }
-                if (!open || !(event.target instanceof HTMLButtonElement) || !event.target.hasAttribute("data-destination-option")) {
-                    return;
-                }
-                const buttons = Array.from(list.current?.querySelectorAll<HTMLButtonElement>("[data-destination-option]") ?? []);
-                const index = buttons.indexOf(event.target);
-                let next: number;
-                switch (event.key) {
-                    case "ArrowDown":
-                        next = (index + 1) % buttons.length;
-                        break;
-                    case "ArrowUp":
-                        next = (index - 1 + buttons.length) % buttons.length;
-                        break;
-                    case "Home":
-                        next = 0;
-                        break;
-                    case "End":
-                        next = buttons.length - 1;
-                        break;
-                    default:
-                        return;
-                }
-                event.preventDefault();
-                buttons[next]?.focus();
-            }}>
+            onBlur={handleBlur} onKeyDown={handleMenuKeyDown}>
             <button ref={trigger} id={id} type="button" disabled={disabled}
                 aria-expanded={open} aria-haspopup="dialog" aria-controls={open ? `${id}-options` : undefined}
-                onClick={event => {
-                    openedWithKeyboard.current = event.detail === 0;
-                    setOpen(current => !current);
-                }}
-                onKeyDown={event => {
-                    if (event.key === "ArrowDown") {
-                        event.preventDefault();
-                        openedWithKeyboard.current = true;
-                        if (open) focusOption();
-                        else setOpen(true);
-                    }
-                }}
+                onClick={handleTriggerClick} onKeyDown={handleTriggerKeyDown}
                 className="flex h-10 w-full min-w-0 items-center justify-between gap-2 rounded-lg border border-[#235e4f] bg-white px-4 text-left text-base font-normal text-[#1d4237] focus-visible:outline-2 focus-visible:outline-[#235e4f] disabled:cursor-not-allowed disabled:opacity-40">
                 <span className="truncate">{selectedOption?.name ?? placeholder}</span>
                 <ChevronDown size={18} aria-hidden="true" className={`shrink-0 transition-transform ${open ? "rotate-180" : ""}`} />

@@ -1,8 +1,9 @@
 import { useEffect, useRef } from "react";
-import { ArrowRight, X } from "lucide-react";
+import { X } from "lucide-react";
 import { Link } from "react-router";
 import paperBackground from "../../../images/backgrounds/pappersark.png";
 import type { TripResponse } from "../trips";
+import { CompassArrow } from "./RouteIcons";
 
 export function TripCreatedDialog({ trip, onClose }: { trip: TripResponse; onClose: () => void }) {
     const dialogRef = useRef<HTMLDialogElement>(null);
@@ -43,7 +44,7 @@ export function TripCreatedDialog({ trip, onClose }: { trip: TripResponse; onClo
                     to={`/trips/${trip.id}`}
                     className="mt-5 inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-[#235e4f] px-4 text-base text-white hover:bg-[#1d4237] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#235e4f]"
                 >
-                    Öppna resan <ArrowRight size={17} aria-hidden="true" />
+                    Öppna resan <CompassArrow direction="right" tone="light" />
                 </Link>
             </div>
         </dialog>

@@ -1,13 +1,16 @@
 type CompassArrowProps = {
-    direction: "up" | "down";
+    direction: "up" | "down" | "right";
+    tone?: "default" | "light";
     className?: string;
 };
 
-export function CompassArrow({ direction, className = "h-5 w-5" }: CompassArrowProps) {
+const compassRotation = { up: 0, down: 180, right: 90 };
+
+export function CompassArrow({ direction, tone = "default", className = "h-5 w-5" }: CompassArrowProps) {
     return (
         <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
-            <g transform={direction === "down" ? "rotate(180 16 16)" : undefined}>
-                <path d="M16 3L24 26L16 21L8 26Z" fill="#235e4f" />
+            <g transform={`rotate(${compassRotation[direction]} 16 16)`}>
+                <path d="M16 3L24 26L16 21L8 26Z" fill={tone === "light" ? "#fff" : "#235e4f"} />
                 <path d="M16 3L16 21L24 26Z" fill="#b9a16c" />
             </g>
         </svg>

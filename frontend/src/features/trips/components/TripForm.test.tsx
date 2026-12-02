@@ -39,6 +39,29 @@ async function addCity(name: string) {
     fireEvent.click(screen.getByRole("button", { name: "Lägg till destination" }));
 }
 
+it("moves focus without selecting a city and restores it when the menu closes", async () => {
+    render(<MemoryRouter><TripForm /></MemoryRouter>);
+    await selectItaly();
+    const city = screen.getByLabelText("Stad");
+    city.focus();
+
+    fireEvent.click(city, { detail: 1 });
+    const menu = screen.getByRole("dialog", { name: "Välj stad" });
+    const firstOption = await within(menu).findByRole("button", { name: "Rom" });
+    const secondOption = within(menu).getByRole("button", { name: "Florens" });
+    expect(city).toHaveFocus();
+
+    fireEvent.keyDown(city, { key: "ArrowDown" });
+    expect(firstOption).toHaveFocus();
+    fireEvent.keyDown(firstOption, { key: "ArrowDown" });
+    expect(secondOption).toHaveFocus();
+    expect(city).toHaveTextContent("Välj stad");
+
+    fireEvent.keyDown(secondOption, { key: "Escape" });
+    expect(menu).not.toBeInTheDocument();
+    expect(city).toHaveFocus();
+});
+
 it("creates the trip with destinations in the chosen order and resets the form", async () => {
     render(<MemoryRouter><TripForm /></MemoryRouter>);
     expect(screen.getByRole("button", { name: "Lägg till destination" })).toBeDisabled();

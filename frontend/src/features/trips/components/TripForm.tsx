@@ -5,7 +5,7 @@ import { validate } from "../TripValidation.ts";
 import type { TripFormData, TripFormErrors, TripResponse } from "../trips.ts";
 import { DestinationSelect } from "../../destinations/DestinationSelect.tsx";
 import { getCityCoordinates } from "../../destinations/cityCoordinates";
-import { CompassArrow, RemoveRouteIcon } from "./RouteIcons";
+import { TripDestinationList, type TripFormDestination } from "./TripDestinationList";
 import { TripCityPreview } from "./TripCityPreview";
 import { TripCreatedDialog } from "./TripCreatedDialog";
 import coastalScenery from "../../../images/backgrounds/Gemini_Generated_Image_fvs7psfvs7psfvs7.jpg";
@@ -38,15 +38,8 @@ export function TripForm() {
 
     const [showErrors, setShowErrors] = useState(false);
     const [resetKey, setResetKey] = useState(0);
-    const [selectedDestination, setSelectedDestination] = useState<{
-        countryId: number;
-        cityId: number;
-        countryName: string;
-        cityName: string;
-    } | null>(null);
-    const [destinations, setDestinations] = useState<
-        Array<{ countryId: number; cityId: number; countryName: string; cityName: string }>
-    >([]);
+    const [selectedDestination, setSelectedDestination] = useState<TripFormDestination | null>(null);
+    const [destinations, setDestinations] = useState<TripFormDestination[]>([]);
 
     // More security than disabled:submitting in
     // Prevents multiple requests while a request is in progress.
@@ -181,8 +174,11 @@ export function TripForm() {
             routeCountries.size === 1 ? destinations[0].countryName : "",
         ].filter(Boolean).join(" · ");
 
+    const routePanelHeight = routeStops.length === 0
+        ? "min-h-[318px] sm:min-h-[390px] lg:min-h-[470px]"
+        : "min-h-[350px] sm:min-h-[454px] lg:min-h-[600px]";
+
     const inputClass = "h-10 w-full min-w-0 rounded-lg border border-[#9fb0aa] bg-white px-4 text-base text-[#1d4237] placeholder:text-[#7b857f] focus:outline-2 focus:outline-[#235e4f]";
-    const iconButtonClass = "rounded-full p-1.5 transition-colors hover:bg-[#e5eedc] disabled:opacity-25 disabled:cursor-not-allowed disabled:hover:bg-transparent";
 
     return (
         <div className="w-full font-corm text-[#1d4237]">
@@ -264,31 +260,12 @@ export function TripForm() {
                                         <PlusCircle size={21} aria-hidden="true" /> Lägg till destination
                                     </button>
                                 </DestinationSelect>
-                                {destinations.length > 0 && <ol aria-label="Resplan" className="mt-4 flex flex-col gap-3">
-                                    {destinations.map((destination, index) => (
-                                        <li key={destination.cityId}
-                                            className="flex min-h-10 flex-wrap items-center gap-2 rounded-lg border border-[#9fb0aa] bg-white py-0.5 pl-3 pr-2 sm:flex-nowrap">
-                                            <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#e7efea] text-sm font-semibold text-[#1d4237]">{index + 1}.</span>
-                                            <span className="min-w-0 flex-1 break-words font-medium">
-                                                <button
-                                                    type="button"
-                                                    className="rounded-sm text-left text-[#235e4f] underline underline-offset-2 hover:text-[#134c38] focus-visible:outline-2 focus-visible:outline-offset-2"
-                                                    onClick={event => setExploredCity({ ...destination, returnFocus: event.currentTarget })}
-                                                >
-                                                    {destination.cityName}
-                                                </button>, {destination.countryName}
-                                            </span>
-                                            <div className="ml-auto flex shrink-0 items-center gap-1">
-                                                <button type="button" className={iconButtonClass} disabled={index === 0}
-                                                    onClick={() => moveDestination(index, -1)} aria-label="Flytta upp"><CompassArrow direction="up" /></button>
-                                                <button type="button" className={iconButtonClass} disabled={index === destinations.length - 1}
-                                                    onClick={() => moveDestination(index, 1)} aria-label="Flytta ner"><CompassArrow direction="down" /></button>
-                                                <button type="button" className="rounded-full p-1.5 text-[#ab8060] transition-colors hover:bg-[#f4eae3] hover:text-[#b44b40]"
-                                                    onClick={() => removeDestination(destination.cityId)} aria-label="Ta bort"><RemoveRouteIcon /></button>
-                                            </div>
-                                        </li>
-                                    ))}
-                                </ol>}
+                                <TripDestinationList
+                                    destinations={destinations}
+                                    onMove={moveDestination}
+                                    onRemove={removeDestination}
+                                    onExplore={(destination, returnFocus) => setExploredCity({ ...destination, returnFocus })}
+                                />
                             </div>
                         </section>
                     </fieldset>
@@ -299,40 +276,42 @@ export function TripForm() {
                         </button>
                     </div>
                 </div>
-                {exploredCity ? (
-                    <section aria-label="Utforska resmål"
-                        className={`flex min-w-0 flex-col items-start rounded-2xl border border-[#e1e5de] bg-white/70 p-4 [contain:size] sm:p-5 ${routeStops.length === 0 ? "min-h-[318px] sm:min-h-[390px] lg:min-h-[470px]" : "min-h-[350px] sm:min-h-[454px] lg:min-h-[600px]"}`}>
-                        <button
-                            ref={backToMap}
-                            type="button"
-                            onClick={() => {
-                                setExploredCity(null);
-                                const previousTrigger = exploredCity.returnFocus;
-                                if (previousTrigger?.isConnected) {
-                                    previousTrigger.focus();
-                                } else {
-                                    formRef.current?.querySelector<HTMLButtonElement>("#city")?.focus();
-                                }
-                            }}
-                            className="mb-4 inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl px-3 font-semibold text-[#235e4f] hover:bg-[#e8f0dd]"
-                        >
-                            <ArrowLeft size={18} aria-hidden="true" /> Tillbaka till kartan
-                        </button>
-                        <div key={exploredCity.cityId} tabIndex={0} role="region" aria-label="Stadsinformation"
-                            className="min-h-0 w-full flex-1 overflow-x-hidden overflow-y-auto rounded-sm pr-2 [scrollbar-gutter:stable] focus-visible:outline-2 focus-visible:outline-[#235e4f]">
-                            <TripCityPreview
-                                cityId={exploredCity.cityId}
-                                countryName={exploredCity.countryName}
-                            />
-                        </div>
-                    </section>
-                ) : (
-                    <div className="min-w-0 flex flex-col">
-                        <Suspense fallback={<p className="p-5 text-[#526c62]">Laddar karta…</p>}>
-                            <TripMap stops={routeStops} description={routeDescription} />
-                        </Suspense>
+                <div className={`relative min-w-0 ${routePanelHeight}`}>
+                    <div className="absolute inset-0 flex flex-col">
+                        {exploredCity ? (
+                            <section aria-label="Utforska resmål"
+                                className="flex min-h-0 flex-1 flex-col items-start rounded-2xl border border-[#e1e5de] bg-white/70 p-4 sm:p-5">
+                                <button
+                                    ref={backToMap}
+                                    type="button"
+                                    onClick={() => {
+                                        setExploredCity(null);
+                                        const previousTrigger = exploredCity.returnFocus;
+                                        if (previousTrigger?.isConnected) {
+                                            previousTrigger.focus();
+                                        } else {
+                                            formRef.current?.querySelector<HTMLButtonElement>("#city")?.focus();
+                                        }
+                                    }}
+                                    className="mb-4 inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl px-3 font-semibold text-[#235e4f] hover:bg-[#e8f0dd]"
+                                >
+                                    <ArrowLeft size={18} aria-hidden="true" /> Tillbaka till kartan
+                                </button>
+                                <div key={exploredCity.cityId} tabIndex={0} role="region" aria-label="Stadsinformation"
+                                    className="min-h-0 w-full flex-1 overflow-x-hidden overflow-y-auto rounded-sm pr-2 [scrollbar-gutter:stable] focus-visible:outline-2 focus-visible:outline-[#235e4f]">
+                                    <TripCityPreview
+                                        cityId={exploredCity.cityId}
+                                        countryName={exploredCity.countryName}
+                                    />
+                                </div>
+                            </section>
+                        ) : (
+                            <Suspense fallback={<p className="p-5 text-[#526c62]">Laddar karta…</p>}>
+                                <TripMap stops={routeStops} description={routeDescription} />
+                            </Suspense>
+                        )}
                     </div>
-                )}
+                </div>
             </form>
             {createdTrip && <TripCreatedDialog trip={createdTrip} onClose={() => setCreatedTrip(null)} />}
         </div>
