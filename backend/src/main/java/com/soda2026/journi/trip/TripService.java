@@ -1,5 +1,7 @@
 package com.soda2026.journi.trip;
 
+ import com.soda2026.journi.tripEvent.TripEventService;
+ import com.soda2026.journi.tripEvent.TripEventType;
  import com.soda2026.journi.trip.dto.*;
  import com.soda2026.journi.tripDestination.TripDestinationModel;
  import com.soda2026.journi.tripDestination.TripDestinationRepository;
@@ -11,6 +13,8 @@ package com.soda2026.journi.trip;
 
  import java.time.LocalDate;
  import java.util.List;
+ import java.util.Map;
+ import java.util.stream.Collectors;
 
  @Service
  public class TripService {
@@ -20,11 +24,13 @@ package com.soda2026.journi.trip;
      private final TripDestinationRepository tripDestinationRepository;
      private final TripMapper tripMapper;
      private final TripAccessService tripAccessService;
+     private final TripEventService tripEventService;
 
 
-     public TripService(TripRepository tripRepository, TripMapper tripMapper, TripDestinationService tripDestinationService, TripDestinationRepository tripDestinationRepository, TripAccessService tripAccessService) {
+     public TripService(TripRepository tripRepository, TripMapper tripMapper, TripDestinationService tripDestinationService, TripDestinationRepository tripDestinationRepository, TripAccessService tripAccessService, TripEventService tripEventService) {
          this.tripRepository = tripRepository;
          this.tripAccessService = tripAccessService;
+         this.tripEventService = tripEventService;
          this.tripMapper = tripMapper;
          this.tripDestinationService = tripDestinationService;
          this.tripDestinationRepository = tripDestinationRepository;
@@ -51,6 +57,7 @@ package com.soda2026.journi.trip;
         trip.setOwnerId(ownerId);
 
         TripModel savedTrip = tripRepository.save(trip);
+        tripEventService.recordEvent(savedTrip.getId(), savedTrip.getId(), savedTrip.getTitle(), TripEventType.TRIP_CREATED, ownerId);
 
         if (createTripRequest.getDestinations() != null
                 && !createTripRequest.getDestinations().isEmpty()) {
@@ -76,21 +83,39 @@ package com.soda2026.journi.trip;
 
     @Transactional
     public void delete(Long id, Long currentUserId) {
-        tripAccessService.requireTripOwner(id, currentUserId);
+        tripAccessService.requireTripOwnerForUpdate(id, currentUserId);
         tripRepository.deleteById(id);
     }
 
      @Transactional(readOnly = true)
      public List<TripSummaryDTO> findMyTrips(Long userId) {
-         return tripRepository.findAllAccessibleTo(userId).stream()
-                 .map(tripMapper::toTripSummaryDTO).toList();
+         return summarizeTrips(tripRepository.findAllAccessibleTo(userId));
      }
 
      @Transactional(readOnly = true)
      public List<TripSummaryDTO> findTripsByOwnerId(Long ownerId){
-         return tripRepository.findAllByOwnerIdOrderByStartDateDesc(ownerId).stream()
-                 .map(tripMapper::toTripSummaryDTO)
+         return summarizeTrips(tripRepository.findAllByOwnerIdOrderByStartDateDesc(ownerId));
+     }
+
+     private List<TripSummaryDTO> summarizeTrips(List<TripModel> trips) {
+         if (trips.isEmpty()) {
+             return List.of();
+         }
+         var memberCounts = countMembersByTripIds(trips.stream().map(TripModel::getId).toList());
+         return trips.stream()
+                 .map(trip -> tripMapper.toTripSummaryDTO(trip,
+                         countParticipants(trip.getOwnerId(), memberCounts.getOrDefault(trip.getId(), 0L))))
                  .toList();
+     }
+
+     private Map<Long, Long> countMembersByTripIds(List<Long> tripIds) {
+         return tripRepository.countMembersByTripIds(tripIds).stream()
+                 .collect(Collectors.toMap(TripRepository.TripMemberCount::getTripId,
+                         TripRepository.TripMemberCount::getMemberCount));
+     }
+
+     public static long countParticipants(Long ownerId, long nonOwnerMemberCount) {
+         return nonOwnerMemberCount + (ownerId == null ? 0 : 1);
      }
 
      @Transactional(readOnly = true)
@@ -107,7 +132,7 @@ package com.soda2026.journi.trip;
 
      @Transactional
      public UpdateTripResponseDTO updateTrip(Long tripId, Long userId, UpdateTripRequestDTO dto){
-         tripAccessService.requireTripOwner(tripId, userId);
+         tripAccessService.requireTripOwnerForUpdate(tripId, userId);
 
          TripModel trip = tripRepository.findById(tripId)
                  .orElseThrow(()-> new ResponseStatusException(
@@ -127,7 +152,9 @@ package com.soda2026.journi.trip;
          trip.setStartDate(dto.startDate());
          trip.setEndDate(dto.endDate());
 
-         return tripMapper.toUpdateTripResponseDTO(tripRepository.save(trip));
+         TripModel saved = tripRepository.save(trip);
+         tripEventService.recordEvent(tripId, tripId, saved.getTitle(), TripEventType.TRIP_UPDATED, userId);
+         return tripMapper.toUpdateTripResponseDTO(saved);
 
      }
 

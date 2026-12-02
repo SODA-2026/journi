@@ -11,9 +11,8 @@ import com.soda2026.journi.tripDestination.TripDestinationRepository;
 import com.soda2026.journi.tripMember.TripMemberId;
 import com.soda2026.journi.tripMember.TripMemberModel;
 import com.soda2026.journi.tripMember.TripMemberRepository;
-import com.soda2026.journi.tripMember.TripMemberEventModel;
-import com.soda2026.journi.tripMember.TripMemberEventType;
-import jakarta.persistence.EntityManager;
+import com.soda2026.journi.tripEvent.TripEventService;
+import com.soda2026.journi.tripEvent.TripEventType;
 import com.soda2026.journi.user.UserModel;
 import com.soda2026.journi.user.UserRepository;
 import org.springframework.http.HttpStatus;
@@ -36,7 +35,7 @@ public class InvitationService {
     private final TripMemberRepository tripMemberRepository;
     private final TripAccessService tripAccessService;
     private final TripDestinationRepository tripDestinationRepository;
-    private final EntityManager entityManager;
+    private final TripEventService tripEventService;
 
     public InvitationService(
             InvitationRepository invitationRepository,
@@ -46,7 +45,7 @@ public class InvitationService {
             TripMemberRepository tripMemberRepository,
             TripAccessService tripAccessService,
             TripDestinationRepository tripDestinationRepository,
-            EntityManager entityManager
+            TripEventService tripEventService
     ) {
         this.invitationRepository = invitationRepository;
         this.invitationMapper = invitationMapper;
@@ -55,18 +54,13 @@ public class InvitationService {
         this.tripMemberRepository = tripMemberRepository;
         this.tripAccessService = tripAccessService;
         this.tripDestinationRepository = tripDestinationRepository;
-        this.entityManager = entityManager;
+        this.tripEventService = tripEventService;
     }
 
     // After waiting for the trip lock, duplicate checks must see the latest committed invitations.
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public InvitationResponseDto sendInvitation(InvitationRequestDto invitationRequest, Long userId) {
-        tripAccessService.requireTripOwner(invitationRequest.tripId(), userId);
-
-        // Serialize invitations for a trip, including duplicate requests from different tabs.
-        TripModel trip = tripRepository.findForUpdate(invitationRequest.tripId())
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Trip not found"));
+        TripModel trip = tripAccessService.requireTripOwnerForUpdate(invitationRequest.tripId(), userId);
 
         UserModel invitee = userRepository.findByEmail(invitationRequest.email().trim())
                 .orElseThrow(() -> new ResponseStatusException(
@@ -114,6 +108,12 @@ public class InvitationService {
 
     @Transactional
     public InvitationResponseDto respondToInvitation(Long invitationId, Long userId, boolean accept) {
+        Long tripId = invitationRepository.findTripIdById(invitationId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Invitation not found"));
+        TripModel trip = tripAccessService.lockTrip(tripId);
+        if (trip.getOwnerId() == null) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Resan saknar ägare. Inbjudan gäller inte längre.");
+        }
         InvitationModel invitation = invitationRepository.findForUpdate(invitationId)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Invitation not found"));
@@ -130,14 +130,14 @@ public class InvitationService {
             TripMemberId memberId = new TripMemberId(invitation.getTrip().getId(), userId);
             if (!tripMemberRepository.existsById(memberId)) {
                 tripMemberRepository.save(new TripMemberModel(invitation.getTrip(), invitation.getInvitee()));
-                entityManager.persist(new TripMemberEventModel(
+                tripEventService.recordMemberEvent(
                         invitation.getTrip().getId(),
                         userId,
                         invitation.getInvitee().getName(),
-                        TripMemberEventType.MEMBER_JOINED,
+                        TripEventType.MEMBER_JOINED,
                         userId,
                         invitation.getInvitee().getName()
-                ));
+                );
             }
         }
 

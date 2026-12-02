@@ -11,6 +11,8 @@ export function getTripInfo(tripId: number): Promise<TripInfoType> {
     return api(`/trips/mine/${tripId}`);
 }
 
+const apiUrl = "http://localhost:8080/trips";
+
 export function leaveTrip(tripId: number): Promise<void> {
     return api(`/api/trips/${tripId}/members/me`, { method: "DELETE" });
 }
@@ -19,7 +21,7 @@ export interface TripEvent {
     id: number;
     memberName: string;
     createdAt: string;
-    eventType: "MEMBER_JOINED" | "MEMBER_LEFT" | "MEMBER_REMOVED";
+    eventType: "MEMBER_JOINED" | "MEMBER_LEFT" | "MEMBER_REMOVED" | "OWNER_DELETED" | "OWNER_CLAIMED";
     actorId: number | null;
     actorName: string | null;
     memberId: number | null;
@@ -42,7 +44,17 @@ export function updateTripFetch(
         body: JSON.stringify(data),
     });
 }
-export function deleteTrip(id: number): Promise<void> {
+
+export async function getTripsByOwner(ownerId: number): Promise<TripSummary[]> {
+    const response = await fetch(`${apiUrl}/${ownerId}`, {
+        method: "GET",
+    });
+    if (!response.ok) {
+        throw new Error(`Server error: ${response.status}`);
+    }
+    return response.json();
+}
+export async function deleteTrip(id: number): Promise<void> {
     return api(`/trips/${id}`, { method: "DELETE" });
 }
 export function getMyTrips(): Promise<TripSummary[]> {
@@ -94,3 +106,6 @@ export function addTripPlaceActivity(
     })
 }
 
+export function claimTripOwnership(tripId: number): Promise<void> {
+    return api(`/trips/${tripId}/claim-ownership`, { method: "POST" });
+}

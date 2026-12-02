@@ -8,7 +8,7 @@ type TripNotesListProps = {
     onDelete: (noteId: number) => void;
     onUpdate: (noteId: number, content: string) => Promise<void>;
     currentUserId: number | null;
-    tripOwnerId: number;
+    tripOwnerId: number | null;
 };
 
 export function TripNotesList({

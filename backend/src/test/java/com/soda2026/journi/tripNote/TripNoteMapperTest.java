@@ -33,7 +33,7 @@ class TripNoteMapperTest {
         var dto = mapper.toDto(note);
 
         assertNull(dto.getAuthorId());
-        assertNull(dto.getAuthorName());
+        assertEquals("Borttagen användare", dto.getAuthorName());
         assertEquals(10L, dto.getTripId());
         assertEquals("Orphaned", dto.getContent());
     }
@@ -45,7 +45,7 @@ class TripNoteMapperTest {
         var dto = mapper.toTripNoteSummaryDto(note);
 
         assertNull(dto.authorId());
-        assertNull(dto.authorName());
+        assertEquals("Borttagen användare", dto.authorName());
         assertEquals("Orphaned", dto.content());
     }
 

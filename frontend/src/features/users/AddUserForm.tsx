@@ -1,5 +1,6 @@
+import { PasswordInput } from "../../shared/components/PasswordInput";
 import { useAuth } from "../../context/AuthContext";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 import React, { useState } from 'react';
 import { type UserRequestDTO } from "./UserFetch";
 
@@ -37,32 +38,44 @@ export function AddUserForm() {
   };
 
   return (
-    <form onSubmit={handleSubmit}>
-      <input
-        type="text"
-        name="name"
-        value={formData.name}
-        onChange={handleChange}
-        placeholder="Name"
-      />
-      <input
-        type="email"
-        name="email"
-        value={formData.email}
-        onChange={handleChange}
-        placeholder="Email"
-      />
-      <input
-        type="password"
-        name="password"
-        aria-describedby="password-requirements"
-        value={formData.password}
-        onChange={handleChange}
-        placeholder="Password"
-      />
-      <p id="password-requirements">Lösenordet måste innehålla minst 8 tecken.</p>
-      <button type="submit" disabled={pending}>Submit</button>
-      {error && <p role="alert">{error}</p>}
-    </form>
+    <section className="min-h-screen bg-[#f4f7f3] px-6 pb-12 pt-40">
+      <form onSubmit={handleSubmit} className="mx-auto w-full max-w-sm">
+        <h1 className="text-center text-2xl font-bold text-[#1d4237]">Skapa konto</h1>
+        <p className="mb-6 mt-2 text-center text-[#606561]">Ditt nästa äventyr väntar.</p>
+        <fieldset disabled={pending} className="flex min-w-0 flex-col gap-4">
+          <div className="flex flex-col gap-3">
+            <label htmlFor="register-name" className="font-medium text-[#606561]">Namn</label>
+            <input
+              id="register-name" type="text" name="name" autoComplete="name" maxLength={100} required
+              value={formData.name} onChange={handleChange} placeholder="Ange ditt namn"
+              className="h-12 w-full min-w-0 rounded-[10px] bg-transparent px-4 text-base placeholder:text-[#949994] focus:outline-2 focus:outline-[#235e4f]"
+            />
+          </div>
+          <div className="flex flex-col gap-3">
+            <label htmlFor="register-email" className="font-medium text-[#606561]">E-post</label>
+            <input
+              id="register-email" type="email" name="email" autoComplete="email" maxLength={255} required
+              value={formData.email} onChange={handleChange} placeholder="namn@exempel.se"
+              className="h-12 w-full min-w-0 rounded-[10px] bg-transparent px-4 text-base placeholder:text-[#949994] focus:outline-2 focus:outline-[#235e4f]"
+            />
+          </div>
+          <div className="flex flex-col gap-3">
+            <label htmlFor="register-password" className="font-medium text-[#606561]">Lösenord</label>
+            <PasswordInput
+              id="register-password" name="password" autoComplete="new-password" minLength={8} required
+              aria-describedby="password-requirements" value={formData.password}
+              onChange={handleChange} placeholder="Välj ett lösenord"
+              className="h-12 rounded-[10px] bg-transparent px-4 text-base placeholder:text-[#949994] focus:outline-2 focus:outline-[#235e4f]"
+            />
+            <p id="password-requirements" className="text-sm text-[#606561]">Lösenordet måste innehålla minst 8 tecken.</p>
+          </div>
+          <button type="submit" className="mt-1 h-14 w-full rounded-[10px] bg-[#365f53] px-4 text-lg text-white hover:bg-[#235e4f] disabled:opacity-50">
+            {pending ? "Skapar konto…" : "Skapa konto"}
+          </button>
+        </fieldset>
+        {error && <p role="alert" className="mt-3 text-red-700">{error}</p>}
+        <p className="mt-4 text-center">Har du redan ett konto? <Link to="/login" className="font-medium hover:underline">Logga in</Link></p>
+      </form>
+    </section>
   );
 }
