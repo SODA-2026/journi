@@ -56,15 +56,15 @@ export function TripList() {
        its departure date set as a stamp in a left gutter. */
     function renderTrips(items: TripSummary[], isOwner: boolean) {
         return (
-            <ul className="border-t border-[#a9771f]/35">
+            <ul>
                 {items.map((trip) => {
                     const departure = splitDate(trip.startDate);
                     return (
                         <li
                             key={trip.tripId}
-                            className="group relative flex items-stretch gap-4 border-b border-[#a9771f]/35 py-6 transition-colors hover:bg-[#faf1dd]/35 sm:gap-7"
+                            className="group relative flex items-stretch gap-4 py-6 transition-colors hover:bg-[#faf1dd]/40 sm:gap-7"
                         >
-                            <div className="flex w-14 shrink-0 flex-col items-center border-r border-[#a9771f]/30 pr-3 text-center sm:w-24 sm:pr-5">
+                            <div className="flex w-14 shrink-0 flex-col items-center text-center sm:w-24 sm:pr-5">
                                 <span className="text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-[#7a4a13] sm:text-[0.66rem]">
                                     Avresa
                                 </span>
@@ -125,10 +125,13 @@ export function TripList() {
                 Mina resor
             </h2>
             <span className="gold-rule -mt-3 block" aria-hidden="true" />
+            <div className="notebook mt-1 min-h-[calc(100dvh-12rem)]">
+            <span aria-hidden="true" className="notebook-lines" />
+            <div className="relative">
             {trips.length === 0 ? (
                 /* Nothing written on the page yet: the heading stays, and the
                    emptiness sits under the same ruling as the ledger rows. */
-                <div className="flex flex-col items-center gap-6 px-6 pb-16 pt-10 text-center">
+                <div className="ml-[var(--notebook-margin)] flex flex-col items-center gap-6 px-6 pb-16 pt-10 text-center">
                     <p className="text-lg text-[#3b2d1a]">
                         Du har inga sparade resor än
                     </p>
@@ -150,6 +153,8 @@ export function TripList() {
                     )}
                 </>
             )}
+            </div>
+            </div>
         </div>
     );
 }

@@ -226,6 +226,46 @@ h6 {
         filter: blur(0.4px);
     }
 
+    /* A page of ruled notebook paper: hairlines running the full width of the
+       sheet and a margin rule the date stamps sit against. */
+    .notebook {
+        --notebook-margin: 3.5rem;
+        position: relative;
+    }
+
+    /* The ruling reaches the edges of the sheet, not just the text column. */
+    .notebook-lines {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 50%;
+        width: 100vw;
+        transform: translateX(-50%);
+        pointer-events: none;
+        background-image: repeating-linear-gradient(
+            to bottom,
+            transparent 0 calc(1.75rem - 1px),
+            rgb(107 82 45 / 15%) calc(1.75rem - 1px) 1.75rem
+        );
+    }
+
+    .notebook::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: var(--notebook-margin);
+        width: 1px;
+        background: rgb(176 87 63 / 35%);
+        pointer-events: none;
+    }
+
+    @media (min-width: 40rem) {
+        .notebook {
+            --notebook-margin: 6rem;
+        }
+    }
+
     .gold-rule {
         height: 2px;
         width: 3.5rem;
