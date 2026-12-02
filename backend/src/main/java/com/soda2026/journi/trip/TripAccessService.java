@@ -43,12 +43,7 @@ public class TripAccessService {
     public TripModel requireTripOwnerOrMember(Long tripId, Long userId) {
         requireAuthenticated(userId);
         TripModel trip = getTrip(tripId);
-        boolean isOwner = trip.getOwnerId().equals(userId);
-//        if (isOwner) {
-//            return;
-//        }
-
-        if(trip.getOwnerId().equals(userId)){
+        if (Objects.equals(trip.getOwnerId(), userId)) {
             return trip;
         }
 

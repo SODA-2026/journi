@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { createPortal } from "react-dom";
 import { AddUserForm } from "../features/users/AddUserForm";
 import { LoginForm } from "../features/users/LoginForm";
-import logo from "../images/icons/journi-icon-logo.png";
+//import logo from "../images/icons/journi-icon-logo.png";
 import paperBackground from "../images/backgrounds/pappersark.png";
 
 export type AuthMode = "login" | "register";
