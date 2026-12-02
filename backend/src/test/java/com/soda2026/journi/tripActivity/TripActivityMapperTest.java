@@ -31,7 +31,7 @@ class TripActivityMapperTest {
         TripActivityResponseDTO dto = mapper.toDto(activity);
 
         assertNull(dto.createdById());
-        assertNull(dto.createdByName());
+        assertEquals("Borttagen användare", dto.createdByName());
     }
 
     @Test

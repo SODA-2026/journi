@@ -17,6 +17,7 @@ export interface SentInvitation {
     tripId: number;
     tripTitle: string;
     inviteeEmail: string;
+    participating?: boolean;
     status: Invitation["status"];
 }
 

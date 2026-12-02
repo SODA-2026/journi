@@ -3,3 +3,21 @@
     --font-play: "Playfair Display", sans-serif;
     --font-corm: "Cormorant Garamond", sans-serif;
 }
+
+/* A subtle border for editable fields; keep existing sizing and focus styles. */
+:where(
+  input:not([type="checkbox"], [type="radio"], [type="file"], [type="hidden"], [type="range"], [type="color"], [type="button"], [type="submit"], [type="reset"], [type="image"]),
+  textarea,
+  select
+) {
+  border-width: 1px;
+  border-style: solid;
+}
+
+:where(
+  input:not([type="checkbox"], [type="radio"], [type="file"], [type="hidden"], [type="range"], [type="color"], [type="button"], [type="submit"], [type="reset"], [type="image"]),
+  textarea,
+  select
+):not(:focus) {
+  border-color: rgb(159 176 170 / 40%);
+}
