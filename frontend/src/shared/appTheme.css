@@ -1,0 +1,39 @@
+body.journi-app-theme {
+    min-height: 100vh;
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+}
+
+body.journi-app-theme :focus-visible {
+    outline-color: var(--color-primary);
+}
+
+body.journi-app-theme .skip-link {
+    border: 1px solid var(--color-secondary);
+    background-color: var(--color-card);
+    color: var(--color-ink);
+}
+
+body.journi-app-theme [class~="text-[#1d4237]"] {
+    color: var(--color-ink);
+}
+
+body.journi-app-theme [class~="bg-[#365f53]"] {
+    background-color: var(--color-primary);
+}
+
+body.journi-app-theme [class~="hover:bg-[#235e4f]"]:hover {
+    background-color: var(--color-primary-strong);
+}
+
+body.journi-app-theme [class~="border-amber-700/30"] {
+    border-color: color-mix(in srgb, var(--color-line) 30%, transparent);
+}
+
+body.journi-app-theme [class~="bg-white/60"] {
+    background-color: var(--color-card);
+}
+
+body.journi-app-theme [class~="hover:bg-amber-300"]:hover {
+    background-color: color-mix(in srgb, var(--color-sky) 20%, var(--color-card));
+}

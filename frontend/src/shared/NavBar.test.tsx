@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen, within } from "@testing-library/rea
 import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, expect, it, vi } from "vitest";
 import { HomePage } from "../pages/HomePage";
+import { AuthModal } from "./AuthModal";
 import { PublicLayout } from "./layout/PublicLayout";
 
 vi.mock("../context/AuthContext", () => ({
@@ -52,6 +53,18 @@ it("opens account creation from the navigation and closes on Escape", () => {
     fireEvent.keyDown(window, { key: "Escape" });
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(document.body).not.toHaveStyle({ overflow: "hidden" });
+});
+
+it("uses the app card color for the auth modal outside the home page", () => {
+    render(
+        <MemoryRouter initialEntries={["/login"]}>
+            <AuthModal mode="login" onClose={vi.fn()} onModeChange={vi.fn()} />
+        </MemoryRouter>,
+    );
+
+    const dialog = screen.getByRole("dialog", { name: "Logga in" });
+    expect(dialog.style.backgroundImage).toBe("");
+    expect(dialog.style.backgroundColor).toBe("var(--color-card)");
 });
 
 it("opens the login modal from both explore actions when logged out", () => {

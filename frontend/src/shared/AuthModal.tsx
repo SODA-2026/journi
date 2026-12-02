@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { createPortal } from "react-dom";
+import { useLocation } from "react-router";
 import { AddUserForm } from "../features/users/AddUserForm";
 import { LoginForm } from "../features/users/LoginForm";
 import logo from "../images/icons/journi-icon-logo.png";
@@ -14,6 +15,8 @@ interface AuthModalProps {
 }
 
 export function AuthModal({ mode, onClose, onModeChange }: AuthModalProps) {
+    const { pathname } = useLocation();
+
     useEffect(() => {
         const previousOverflow = document.body.style.overflow;
         document.body.style.overflow = "hidden";
@@ -40,9 +43,11 @@ export function AuthModal({ mode, onClose, onModeChange }: AuthModalProps) {
                 aria-modal="true"
                 aria-label={mode === "login" ? "Logga in" : "Skapa konto"}
                 className="relative max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto rounded-3xl bg-transparent shadow-2xl"
-                style={{
+                style={pathname === "/" ? {
                     backgroundImage: `url(${paperBackground})`,
                     backgroundSize: "cover",
+                } : {
+                    backgroundColor: "var(--color-card)",
                 }}
             >
                 <button

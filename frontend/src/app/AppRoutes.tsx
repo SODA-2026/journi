@@ -1,4 +1,5 @@
-import { Navigate, Outlet, Route, Routes } from "react-router";
+import { useLayoutEffect } from "react";
+import { Navigate, Outlet, Route, Routes, useLocation } from "react-router";
 import { useAuth } from "../context/AuthContext";
 import { HomePage } from "../pages/HomePage";
 import { LoginForm } from "../features/users/LoginForm";
@@ -16,6 +17,7 @@ import { ProfilePage } from "../pages/ProfilePage";
 import { ForgotPasswordPage } from "../features/users/ForgotPasswordPage";
 import { ResetPasswordPage } from "../features/users/ResetPasswordPage";
 import { CityPage } from "../pages/CityPage";
+import "../shared/appTheme.css";
 
 // Wait for the session check before showing protected pages.
 function Protected() {
@@ -37,6 +39,14 @@ function Protected() {
 }
 
 export function AppRoutes() {
+    const { pathname } = useLocation();
+
+    useLayoutEffect(() => {
+        const themeClass = "journi-app-theme";
+        document.body.classList.toggle(themeClass, pathname !== "/");
+        return () => document.body.classList.remove(themeClass);
+    }, [pathname]);
+
     return (
         <Routes>
             {/* Public pages with NavBar */}
