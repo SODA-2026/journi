@@ -63,7 +63,7 @@ export function TripList() {
                 {items.map((trip) => (
                     <li
                         key={trip.tripId}
-                        className="relative flex items-center justify-between gap-4 rounded-xl border border-[#c9b28a] bg-[#faf1dd] px-6 py-5 transition hover:border-[#a9771f]"
+                        className="paper-panel relative flex items-center justify-between gap-4 rounded-xl px-6 py-5 transition hover:border-[#a9771f]"
                     >
                         <div>
                             <Link

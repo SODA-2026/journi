@@ -89,20 +89,26 @@ h6 {
 /* ---------- Reusable parchment theme pieces ---------- */
 
 @layer components {
+    /* Panels read as a lighter slip of the same paper laid on the sheet: the
+       tone is translucent so the sheet's grain still shows through, the
+       outline is a warm hairline rather than a crisp UI border, and the top
+       edge catches a little light where it lifts off the page. */
     .paper-panel {
-        background-color: var(--color-paper);
-        border: 1px solid var(--color-line);
+        background-color: rgb(250 241 221 / 82%);
+        border: 1px solid rgb(169 119 31 / 22%);
         box-shadow:
-            0 1px 0 rgb(59 45 26 / 6%),
-            0 12px 30px -24px rgb(59 45 26 / 45%);
+            inset 0 1px 0 rgb(255 252 244 / 60%),
+            0 1px 1px rgb(59 45 26 / 5%),
+            0 10px 26px -18px rgb(59 45 26 / 50%);
     }
 
     .paper-panel-strong {
-        background-color: var(--color-paper);
-        border: 1px solid var(--color-line);
+        background-color: rgb(250 241 221 / 93%);
+        border: 1px solid rgb(169 119 31 / 26%);
         box-shadow:
-            0 1px 0 rgb(59 45 26 / 8%),
-            0 18px 45px -30px rgb(59 45 26 / 55%);
+            inset 0 1px 0 rgb(255 252 244 / 70%),
+            0 1px 1px rgb(59 45 26 / 6%),
+            0 18px 45px -28px rgb(59 45 26 / 55%);
     }
 
     .field {

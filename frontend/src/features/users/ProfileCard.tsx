@@ -98,14 +98,14 @@ export function ProfileCard({ overview = false }: { overview?: boolean }) {
                 disabled={isSaving}
                 aria-label="Byt profilbild"
                 title="Byt profilbild"
-                className="group relative rounded-full border-[6px] border-[#faf1dd] bg-[#faf1dd] shadow-sm transition hover:ring-4 hover:ring-[#d2a548]/50 disabled:opacity-60"
+                className="group relative rounded-full border-[6px] border-paper-soft bg-paper-soft shadow-sm transition hover:ring-4 hover:ring-[#d2a548]/50 disabled:opacity-60"
             >
                 <UserAvatar
                     imageUrl={user.profileImage}
                     name={user.name}
                     className={overview ? "h-20 w-20" : "h-28 w-28 sm:h-32 sm:w-32"}
                 />
-                <span className="absolute bottom-0 right-0 flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#faf1dd] bg-[#5a3b26] text-[#f4e3c0]">
+                <span className="absolute bottom-0 right-0 flex h-9 w-9 items-center justify-center rounded-full border-2 border-paper-soft bg-[#5a3b26] text-[#f4e3c0]">
                     {isSaving ? <LoaderCircle size={17} className="animate-spin" /> : <Camera size={17} />}
                 </span>
             </button>
@@ -152,9 +152,8 @@ export function ProfileCard({ overview = false }: { overview?: boolean }) {
 
     return (
         <article className="w-full overflow-hidden rounded-2xl paper-panel shadow-sm">
-            <div className="h-28 bg-gradient-to-r from-[#6b4526] via-[#8a6a45] to-[#d8c49e] sm:h-36" />
-            <div className="px-6 pb-8 sm:px-8">
-                <div className="-mt-16 mb-6 flex items-end justify-between gap-4">
+            <div className="px-6 pb-8 pt-7 sm:px-8 sm:pt-8">
+                <div className="mb-6 flex items-end justify-between gap-4">
                     {photoButton}
                     {user.profileImage && (
                         <button
