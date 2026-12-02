@@ -65,39 +65,39 @@ export function TripList() {
                             className="group relative flex items-stretch gap-4 border-b border-[#a9771f]/35 py-6 transition-colors hover:bg-[#faf1dd]/35 sm:gap-7"
                         >
                             <div className="flex w-14 shrink-0 flex-col items-center border-r border-[#a9771f]/30 pr-3 text-center sm:w-24 sm:pr-5">
-                                <span className="text-[0.56rem] uppercase tracking-[0.16em] text-[#8a5a1c] sm:text-[0.6rem]">
+                                <span className="text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-[#7a4a13] sm:text-[0.66rem]">
                                     Avresa
                                 </span>
-                                <span className="mt-1 font-corm text-[1.7rem] leading-none tabular-nums text-[#3b2d1a] sm:text-[2.2rem]">
+                                <span className="mt-1 font-play text-[1.6rem] font-bold leading-none tabular-nums text-[#2f2113] sm:text-[2rem]">
                                     {departure.day}
                                 </span>
-                                <span className="mt-1 font-corm text-[0.9rem] leading-none text-[#6b4526] sm:text-base">
+                                <span className="mt-1 text-[0.9rem] font-semibold leading-none text-[#4a3020] sm:text-base">
                                     {departure.month}
                                 </span>
-                                <span className="mt-1 text-[0.66rem] font-medium tabular-nums text-[#6b4526]">
+                                <span className="mt-1 text-[0.75rem] font-semibold tabular-nums text-[#6b4526]">
                                     {departure.year}
                                 </span>
                             </div>
 
                             <div className="min-w-0 flex-1">
-                                <p className="text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-[#8a5a1c] sm:text-[0.72rem]">
+                                <p className="text-[0.72rem] font-semibold uppercase tracking-[0.12em] text-[#7a4a13] sm:text-[0.76rem]">
                                     {isOwner
                                         ? "Du är skapare"
                                         : "Du är inbjuden deltagare"}
                                 </p>
                                 <Link
                                     to={`/trips/${trip.tripId}`}
-                                    className="mt-1 block font-corm text-[1.55rem] leading-snug text-[#3b2d1a] underline-offset-4 transition-colors group-hover:text-[#5a3b26] group-hover:underline group-hover:decoration-[#a9771f]/50 group-hover:decoration-1 sm:text-[1.8rem] after:absolute after:inset-0"
+                                    className="mt-1 block font-play text-[1.35rem] font-bold leading-snug text-[#2f2113] underline-offset-4 transition-colors group-hover:text-[#5a3b26] group-hover:underline group-hover:decoration-[#a9771f]/50 group-hover:decoration-1 sm:text-[1.6rem] after:absolute after:inset-0"
                                 >
                                     {trip.title}
                                 </Link>
-                                <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-[#6b4526]">
+                                <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-base font-semibold text-[#4a3020]">
                                     <span>
                                         {trip.ownerId === null ? "Resan saknar ägare" : `Skapare: ${trip.ownerName}`}
                                     </span>
-                                    <span aria-hidden="true" className="text-[#a9771f]/70">·</span>
+                                    <span aria-hidden="true" className="hidden text-[#a9771f]/70 sm:inline">·</span>
                                     <span>Skapad {formatDate(trip.createdAt)}</span>
-                                    <span aria-hidden="true" className="text-[#a9771f]/70">·</span>
+                                    <span aria-hidden="true" className="hidden text-[#a9771f]/70 sm:inline">·</span>
                                     <span>Deltagare ({trip.participantCount})</span>
                                 </p>
                             </div>
