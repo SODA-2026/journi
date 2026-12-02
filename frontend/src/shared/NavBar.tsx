@@ -8,7 +8,7 @@ import homeColored from "../images/icons/home-colored.png"
 function navLinkClass({ isActive }: { isActive: boolean }) {
     return isActive
         ? "rounded-full bg-[#235e4f] px-4 py-2 text-white"
-        : "rounded-full bg-amber-600 px-4 py-2 text-black border hover:bg-amber-300";
+        : "rounded-full bg-amber-600 px-4 py-2 text-black border hover:bg-amber-300 text-xl";
 }
 
 export function NavBar() {
@@ -17,13 +17,13 @@ export function NavBar() {
     const [error, setError] = useState("");
     return (
         <header className="absolute inset-x-0 top-0 z-10 bg-linear-to-t from-amber-0 to-gray-800">
-            <nav className="flex items-center justify-between">
+            <nav className="flex items-center justify-between font-corm">
                 <div className="flex justify-between">
-                    <Link to="/" className="text-2xl font-bold text-amber-100 flex items-center p-4 gap-2">
+                    <Link to="/" className="text-3xl font-bold text-amber-100 flex items-center p-4 gap-2">
                         <img src={logo} alt="Journi-logo" className="w-20 h-20" />
                         Journi
                     </Link>
-                    <div className="ml-15 flex gap-10 items-center p-4 text-lg">
+                    <div className="ml-15 flex gap-10 items-center p-4 text-xl">
                         <Link to="/" className="flex group items-center border-b border-transparent gap-2 p-2 text-amber-100 hover:border-current hover:text-amber-600">
                             <img src={home2} className="absolute w-6 h-6 group-hover:opacity-0" />
                             <img src={homeColored} className="opacity-0 w-6 h-6 group-hover:opacity-100" />
@@ -38,7 +38,7 @@ export function NavBar() {
                     </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-4 mr-10">
+                <div className="flex flex-wrap items-center gap-4 mr-10 text-xl">
                     {/* <NavLink to="/trips" end className={navLinkClass}>
                         Mina resor
                     </NavLink> */}
