@@ -19,7 +19,7 @@ class TripCreationMembershipTest {
     private final TripAccessService access = new TripAccessService(trips, members);
     private final TripService service = new TripService(trips,
             new TripMapper(new TripDestinationMapper()), destinations,
-            mock(TripDestinationRepository.class), access);
+            mock(TripDestinationRepository.class), access, org.mockito.Mockito.mock(com.soda2026.journi.tripEvent.TripEventService.class));
 
     private CreateTripRequest request() {
         var request = new CreateTripRequest("Holiday", LocalDate.of(2027, 6, 1),

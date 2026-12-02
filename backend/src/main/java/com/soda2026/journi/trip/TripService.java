@@ -1,5 +1,7 @@
 package com.soda2026.journi.trip;
 
+ import com.soda2026.journi.tripEvent.TripEventService;
+ import com.soda2026.journi.tripEvent.TripEventType;
  import com.soda2026.journi.trip.dto.*;
  import com.soda2026.journi.tripDestination.TripDestinationModel;
  import com.soda2026.journi.tripDestination.TripDestinationRepository;
@@ -22,11 +24,13 @@ package com.soda2026.journi.trip;
      private final TripDestinationRepository tripDestinationRepository;
      private final TripMapper tripMapper;
      private final TripAccessService tripAccessService;
+     private final TripEventService tripEventService;
 
 
-     public TripService(TripRepository tripRepository, TripMapper tripMapper, TripDestinationService tripDestinationService, TripDestinationRepository tripDestinationRepository, TripAccessService tripAccessService) {
+     public TripService(TripRepository tripRepository, TripMapper tripMapper, TripDestinationService tripDestinationService, TripDestinationRepository tripDestinationRepository, TripAccessService tripAccessService, TripEventService tripEventService) {
          this.tripRepository = tripRepository;
          this.tripAccessService = tripAccessService;
+         this.tripEventService = tripEventService;
          this.tripMapper = tripMapper;
          this.tripDestinationService = tripDestinationService;
          this.tripDestinationRepository = tripDestinationRepository;
@@ -53,6 +57,7 @@ package com.soda2026.journi.trip;
         trip.setOwnerId(ownerId);
 
         TripModel savedTrip = tripRepository.save(trip);
+        tripEventService.recordEvent(savedTrip.getId(), savedTrip.getId(), savedTrip.getTitle(), TripEventType.TRIP_CREATED, ownerId);
 
         if (createTripRequest.getDestinations() != null
                 && !createTripRequest.getDestinations().isEmpty()) {
@@ -147,7 +152,9 @@ package com.soda2026.journi.trip;
          trip.setStartDate(dto.startDate());
          trip.setEndDate(dto.endDate());
 
-         return tripMapper.toUpdateTripResponseDTO(tripRepository.save(trip));
+         TripModel saved = tripRepository.save(trip);
+         tripEventService.recordEvent(tripId, tripId, saved.getTitle(), TripEventType.TRIP_UPDATED, userId);
+         return tripMapper.toUpdateTripResponseDTO(saved);
 
      }
 

@@ -39,6 +39,7 @@ class TripDestinationControllerTest {
     @EnableWebMvc
     @Import({TripAccessService.class, SecurityConfig.class, TripDestinationController.class, TripDestinationService.class, TripDestinationMapper.class})
     static class Config {
+        @Bean com.soda2026.journi.tripEvent.TripEventService tripEventService() { return mock(com.soda2026.journi.tripEvent.TripEventService.class); }
         @Bean TripRepository trips() { return mock(TripRepository.class); }
         @Bean TripMemberRepository members() { return mock(TripMemberRepository.class); }
         @Bean UserRepository users() { return mock(UserRepository.class); }

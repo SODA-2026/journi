@@ -1,5 +1,9 @@
 package com.soda2026.journi.user;
 
+import com.soda2026.journi.tripEvent.TripEventType;
+
+import com.soda2026.journi.tripEvent.TripEventModel;
+
 import com.soda2026.journi.security.UserPrincipal;
 import com.soda2026.journi.trip.*;
 import com.soda2026.journi.tripMember.*;
@@ -150,9 +154,23 @@ class AccountDeletionIntegrationTest {
         assertEquals(2, memberships.getMembers(trip.getId(), participant.getId()).participantCount());
         assertEquals(1, deletion.preview(owner.getId()).trips().getFirst().otherParticipants());
         var note = notes.saveAndFlush(new TripNoteModel(trip, owner, "Shared content"));
-        new TransactionTemplate(transactions).executeWithoutResult(status -> entityManager.persist(
-                new TripMemberEventModel(trip.getId(), owner.getId(), owner.getName(), TripMemberEventType.MEMBER_JOINED,
-                        owner.getId(), owner.getName())));
+        new TransactionTemplate(transactions).executeWithoutResult(status -> {
+            entityManager.persist(new TripEventModel(
+                    trip.getId(), owner.getId(), owner.getName(),
+                    TripEventType.MEMBER_JOINED, owner.getId(), owner.getName()));
+            entityManager.persist(new TripEventModel(
+                    trip.getId(), owner.getId(), "Museum",
+                    TripEventType.ACTIVITY_CREATED, owner.getId(), owner.getName()));
+            entityManager.persist(new TripEventModel(
+                    trip.getId(), owner.getId(), "Malmö",
+                    TripEventType.DESTINATION_ADDED, owner.getId(), owner.getName()));
+            entityManager.persist(new TripEventModel(
+                    trip.getId(), owner.getId(), "Shared note",
+                    TripEventType.NOTE_CREATED, owner.getId(), owner.getName()));
+            entityManager.persist(new TripEventModel(
+                    trip.getId(), owner.getId(), "Shared trip",
+                    TripEventType.TRIP_UPDATED, owner.getId(), owner.getName()));
+        });
         deletion.deleteAccount(owner.getId(), request(owner, List.of(choice(trip, AccountDeletionRequest.Action.KEEP))));
         assertNull(trips.findById(trip.getId()).orElseThrow().getOwnerId());
         assertEquals(1, memberships.getMembers(trip.getId(), participant.getId()).participantCount());
@@ -163,6 +181,26 @@ class AccountDeletionIntegrationTest {
         assertEquals("Shared content", notes.findById(note.getId()).orElseThrow().getContent());
         assertNull(jdbc.queryForObject("SELECT author_id FROM trip_notes WHERE id = ?", Long.class, note.getId()));
         var history = memberships.getEvents(trip.getId(), participant.getId());
+        assertFalse(history.isEmpty());
+
+        var preservedEvents = jdbc.queryForList(
+                "SELECT entity_id, entity_name, actor_id, actor_name FROM trip_events " +
+                "WHERE trip_id = ? AND entity_type <> 'MEMBER'",
+                trip.getId());
+
+        assertEquals(4, preservedEvents.size());
+        for (var event : preservedEvents) {
+            assertEquals(owner.getId(), ((Number) event.get("entity_id")).longValue());
+            assertNull(event.get("actor_id"));
+            assertEquals("Borttagen användare", event.get("actor_name"));
+        }
+
+        assertEquals(
+                java.util.Set.of("Museum", "Malmö", "Shared note", "Shared trip"),
+                preservedEvents.stream()
+                        .map(event -> (String) event.get("entity_name"))
+                        .collect(java.util.stream.Collectors.toSet()));
+
         assertTrue(history.stream().allMatch(event -> event.actorId() == null && event.memberId() == null));
         assertTrue(history.stream().allMatch(event -> event.memberName().equals("Borttagen användare")));
         assertThrows(ResponseStatusException.class, () -> access.requireTripOwnerOrMember(trip.getId(), owner.getId()));

@@ -1,5 +1,9 @@
 package com.soda2026.journi.trip;
 
+import com.soda2026.journi.tripEvent.TripEventType;
+
+import com.soda2026.journi.tripEvent.TripEventModel;
+
 import com.soda2026.journi.tripMember.*;
 import com.soda2026.journi.user.UserRepository;
 import jakarta.persistence.EntityManager;
@@ -36,7 +40,7 @@ public class TripOwnershipService {
         trip.setOwnerId(userId);
         // Owners are stored in trips.owner_id, not as an additional membership.
         members.delete(membership);
-        entityManager.persist(new TripMemberEventModel(tripId, userId, user.getName(),
-                TripMemberEventType.OWNER_CLAIMED, userId, user.getName()));
+        entityManager.persist(new TripEventModel(tripId, userId, user.getName(),
+                TripEventType.OWNER_CLAIMED, userId, user.getName()));
     }
 }

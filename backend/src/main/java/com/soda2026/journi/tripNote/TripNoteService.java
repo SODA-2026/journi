@@ -1,5 +1,7 @@
 package com.soda2026.journi.tripNote;
 
+import com.soda2026.journi.tripEvent.TripEventService;
+import com.soda2026.journi.tripEvent.TripEventType;
 import com.soda2026.journi.trip.TripModel;
 import com.soda2026.journi.trip.TripRepository;
 import com.soda2026.journi.tripMember.TripMemberRepository;
@@ -23,17 +25,19 @@ public class TripNoteService {
     private final UserRepository userRepository;
     private final TripMemberRepository tripMemberRepository;
     private final TripNoteMapper mapper;
+    private final TripEventService tripEventService;
 
     public TripNoteService(TripNoteRepository tripNoteRepository,
                            TripRepository tripRepository,
                            UserRepository userRepository,
                            TripMemberRepository tripMemberRepository,
-                           TripNoteMapper mapper) {
+                           TripNoteMapper mapper, TripEventService tripEventService) {
         this.tripNoteRepository = tripNoteRepository;
         this.tripRepository = tripRepository;
         this.userRepository = userRepository;
         this.tripMemberRepository = tripMemberRepository;
         this.mapper = mapper;
+        this.tripEventService = tripEventService;
     }
 
     @Transactional
@@ -43,6 +47,7 @@ public class TripNoteService {
         UserModel author = userRepository.getReferenceById(userId);
 
         TripNoteModel saved = tripNoteRepository.save(mapper.toEntity(dto, trip, author));
+        tripEventService.recordEvent(tripId, saved.getId(), "Anteckning", TripEventType.NOTE_CREATED, userId);
         return mapper.toDto(saved);
     }
 
@@ -97,6 +102,7 @@ public class TripNoteService {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Not allowed to delete this note");
         }
 
+        tripEventService.recordEvent(tripId, noteId, "Anteckning", TripEventType.NOTE_DELETED, currentUserId);
         tripNoteRepository.delete(note); // or tripNoteRepository.deleteById(noteId);
     }
 }

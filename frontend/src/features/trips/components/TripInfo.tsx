@@ -26,6 +26,10 @@ export function TripInfo({ tripId }: { tripId: number }) {
     const [trip, setTrip] = useState<TripInfoType>();
     const [eventsVersion, setEventsVersion] = useState(0);
 
+    function refreshHistory() {
+        setEventsVersion(current => current + 1);
+    }
+
 
     useEffect(() => {
         getTripInfo(tripId)
@@ -98,6 +102,7 @@ export function TripInfo({ tripId }: { tripId: number }) {
                 updated.map((destination) => destination.id),
             );
             setDestinationError("");
+            refreshHistory();
         } catch (err) {
             console.error(err);
             setTrip({ ...trip, destinations: trip.destinations });
@@ -116,6 +121,7 @@ export function TripInfo({ tripId }: { tripId: number }) {
                 destinations: current.destinations.filter((destination) => destination.id !== destinationId),
             }));
             setDestinationError("");
+            refreshHistory();
         } catch (err) {
             console.error(err);
             setDestinationError("Kunde inte ta bort destinationen. Försök igen.");
@@ -271,6 +277,7 @@ export function TripInfo({ tripId }: { tripId: number }) {
                                 destinations={destinationOptions}
                                 tripStartDate={trip.startDate}
                                 tripEndDate={trip.endDate}
+                                onChanged={refreshHistory}
                             />
                         </section>
                         <section className="rounded-xl border border-[#d6e1d9] p-5">
@@ -280,6 +287,7 @@ export function TripInfo({ tripId }: { tripId: number }) {
                             <TripNotes
                                 tripId={tripId}
                                 tripOwnerId={trip.ownerId}
+                                onChanged={refreshHistory}
                             />
                         </section>
                     </div>

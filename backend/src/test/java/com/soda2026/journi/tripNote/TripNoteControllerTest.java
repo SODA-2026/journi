@@ -37,6 +37,7 @@ class TripNoteControllerTest {
     @EnableWebMvc
     @Import({SecurityConfig.class, TripNoteController.class, TripNoteService.class, TripNoteMapper.class})
     static class Config {
+        @Bean com.soda2026.journi.tripEvent.TripEventService tripEventService() { return org.mockito.Mockito.mock(com.soda2026.journi.tripEvent.TripEventService.class); }
         @Bean TripNoteRepository notes() { return mock(TripNoteRepository.class); }
         @Bean TripRepository trips() { return mock(TripRepository.class); }
         @Bean UserRepository users() { return mock(UserRepository.class); }

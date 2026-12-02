@@ -8,9 +8,10 @@ import { useAuth } from "../../../context/AuthContext";
 type TripNotesProps = {
     tripId: number;
     tripOwnerId: number | null;
+    onChanged?: () => void;
 };
 
-export function TripNotes({ tripId, tripOwnerId }: TripNotesProps) {
+export function TripNotes({ tripId, tripOwnerId, onChanged }: TripNotesProps) {
     const { user } = useAuth();
     const [notes, setNotes] = useState<TripNote[]>([]);
     const [isLoading, setIsLoading] = useState(true);
@@ -47,6 +48,7 @@ export function TripNotes({ tripId, tripOwnerId }: TripNotesProps) {
         try {
             await deleteTripNote(tripId, noteId);
             setNotes((current) => current.filter((note) => note.id !== noteId));
+            onChanged?.();
         } catch (error) {
             console.error("Failed to delete trip note:", error);
             setDeleteError("Kunde inte ta bort anteckningen");
@@ -81,6 +83,7 @@ export function TripNotes({ tripId, tripOwnerId }: TripNotesProps) {
                     onCreated={(note) => {
                         setNotes((current) => [note, ...current]);
                         setIsFormVisible(false);
+                        onChanged?.();
                     }}
                 />
             )}

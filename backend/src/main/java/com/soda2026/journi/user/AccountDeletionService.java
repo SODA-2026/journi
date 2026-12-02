@@ -1,5 +1,9 @@
 package com.soda2026.journi.user;
 
+import com.soda2026.journi.tripEvent.TripEventType;
+
+import com.soda2026.journi.tripEvent.TripEventModel;
+
 import com.soda2026.journi.invitation.InvitationRepository;
 import com.soda2026.journi.trip.*;
 import com.soda2026.journi.tripMember.*;
@@ -146,8 +150,8 @@ public class AccountDeletionService {
             } else if (owned) {
                 invitations.deletePendingForTrip(trip.getId());
                 trip.setOwnerId(null);
-                entityManager.persist(new TripMemberEventModel(trip.getId(), null, "Borttagen användare",
-                        TripMemberEventType.OWNER_DELETED, null, "Borttagen användare"));
+                entityManager.persist(new TripEventModel(trip.getId(), null, "Borttagen användare",
+                        TripEventType.OWNER_DELETED, null, "Borttagen användare"));
             } else {
                 memberships.leaveTrip(trip.getId(), userId);
             }
@@ -166,15 +170,15 @@ public class AccountDeletionService {
     private void anonymizeHistory(Long userId) {
         entityManager.flush();
         entityManager.createNativeQuery("""
-                UPDATE trip_member_events
+                UPDATE trip_events
                 SET actor_id = NULL, actor_name = 'Borttagen användare'
                 WHERE actor_id = :userId
                 """)
                 .setParameter("userId", userId).executeUpdate();
         entityManager.createNativeQuery("""
-                UPDATE trip_member_events
-                SET member_id = NULL, member_name = 'Borttagen användare'
-                WHERE member_id = :userId
+                UPDATE trip_events
+                SET entity_id = NULL, entity_name = 'Borttagen användare'
+                WHERE entity_type = 'MEMBER' AND entity_id = :userId
                 """)
                 .setParameter("userId", userId).executeUpdate();
     }
