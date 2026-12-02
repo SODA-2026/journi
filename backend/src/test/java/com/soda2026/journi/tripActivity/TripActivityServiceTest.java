@@ -5,6 +5,7 @@ import com.soda2026.journi.place.PlaceRepository;
 import com.soda2026.journi.trip.TripAccessService;
 import com.soda2026.journi.trip.TripModel;
 import com.soda2026.journi.trip.TripRepository;
+import com.soda2026.journi.tripActivity.dto.AddPlaceActivityDTO;
 import com.soda2026.journi.tripActivity.dto.TripActivityRequestDTO;
 import com.soda2026.journi.tripActivity.dto.TripActivityResponseDTO;
 import com.soda2026.journi.tripActivity.dto.UpdateActivityRequestDTO;
@@ -75,6 +76,9 @@ class TripActivityServiceTest {
 
         when(tripDestinationRepository.findByIdAndTrip_Id(1L, 1L))
                 .thenReturn(Optional.of(destination));
+
+        when(trip.getOwnerId()).thenReturn(1L); // användare 1 = ägare i testerna
+        when(access.requireTripOwnerOrMember(anyLong(), anyLong())).thenReturn(trip);
     }
 
     private void givenDate(LocalDate date) {
@@ -248,5 +252,132 @@ class TripActivityServiceTest {
         assertEquals(HttpStatus.NOT_FOUND, error.getStatusCode());
         verifyNoInteractions(access);
         verify(repository, never()).deleteById(anyLong());
+    }
+
+    // --- KAN-110: delete-regeln (skapare eller ägare, tillfällig tills KAN-91) ---
+
+    private TripActivityModel activityCreatedBy(Long creatorId) {
+        TripActivityModel activity = existingActivity();
+        if (creatorId != null) {
+            UserModel creator = mock(UserModel.class);
+            when(creator.getId()).thenReturn(creatorId);
+            activity.setCreatedBy(creator);
+        }
+        return activity;
+    }
+
+    @Test
+    void memberCanDeleteOwnActivity() {
+        when(repository.findById(100L)).thenReturn(Optional.of(activityCreatedBy(2L)));
+
+        service.delete(100L, 2L);
+
+        verify(repository).deleteById(100L);
+    }
+
+    @Test
+    void memberCannotDeleteOthersActivity() {
+        when(repository.findById(100L)).thenReturn(Optional.of(activityCreatedBy(2L)));
+
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                () -> service.delete(100L, 3L));
+
+        assertEquals(HttpStatus.FORBIDDEN, error.getStatusCode());
+        verify(repository, never()).deleteById(anyLong());
+    }
+
+    @Test
+    void memberCannotDeleteActivityWithoutCreator() {
+        when(repository.findById(100L)).thenReturn(Optional.of(activityCreatedBy(null)));
+
+        assertThrows(ResponseStatusException.class, () -> service.delete(100L, 3L));
+
+        verify(repository, never()).deleteById(anyLong());
+    }
+
+    @Test
+    void ownerCanDeleteOthersActivity() {
+        when(repository.findById(100L)).thenReturn(Optional.of(activityCreatedBy(2L)));
+
+        service.delete(100L, 1L); // 1L = ägare
+
+        verify(repository).deleteById(100L);
+    }
+
+// --- KAN-110: läsning ---
+
+    @Test
+    void memberCanReadActivityById() {
+        TripActivityModel activity = existingActivity();
+        TripActivityResponseDTO dto = mock(TripActivityResponseDTO.class);
+        when(repository.findById(100L)).thenReturn(Optional.of(activity));
+        when(mapper.toDto(activity)).thenReturn(dto);
+
+        assertSame(dto, service.findById(100L, 2L));
+        verify(access).requireTripOwnerOrMember(5L, 2L);
+    }
+
+    @Test
+    void outsiderCannotReadActivityById() {
+        when(repository.findById(100L)).thenReturn(Optional.of(existingActivity()));
+        doThrow(new ResponseStatusException(HttpStatus.NOT_FOUND, "Trip not found"))
+                .when(access).requireTripOwnerOrMember(5L, 3L);
+
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                () -> service.findById(100L, 3L));
+
+        assertEquals(HttpStatus.NOT_FOUND, error.getStatusCode());
+        verify(mapper, never()).toDto(any());
+    }
+
+    @Test
+    void outsiderCannotListActivitiesForDestination() {
+        doThrow(new ResponseStatusException(HttpStatus.NOT_FOUND, "Trip not found"))
+                .when(access).requireTripOwnerOrMember(1L, 3L);
+
+        assertThrows(ResponseStatusException.class,
+                () -> service.getActivityForDestination(1L, 4L, 3L));
+
+        // kontrollen körs före all datahämtning
+        verifyNoInteractions(repository);
+        verifyNoInteractions(tripDestinationRepository.existsByIdAndTrip_Id(4L, 1L) ? null : mapper);
+    }
+
+// --- KAN-110: skapa ---
+
+    @Test
+    void outsiderCannotCreateActivity() {
+        doThrow(new ResponseStatusException(HttpStatus.NOT_FOUND, "Trip not found"))
+                .when(access).requireTripOwnerOrMember(1L, 3L);
+
+        assertThrows(ResponseStatusException.class,
+                () -> service.createActivity(1L, request, 3L));
+
+        verify(repository, never()).save(any());
+    }
+
+    @Test
+    void cannotCreateActivityInDestinationFromAnotherTrip() {
+        // tripDestinationId 1 tillhör resa 1, inte resa 2: queryn ger tomt svar
+        when(tripDestinationRepository.findByIdAndTrip_Id(1L, 2L)).thenReturn(Optional.empty());
+
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                () -> service.createActivity(2L, request, 1L));
+
+        assertEquals(HttpStatus.NOT_FOUND, error.getStatusCode());
+        verify(repository, never()).save(any());
+    }
+
+    @Test
+    void outsiderCannotAddPlaceToTrip() {
+        doThrow(new ResponseStatusException(HttpStatus.NOT_FOUND, "Trip not found"))
+                .when(access).requireTripOwnerOrMember(5L, 3L);
+
+        assertThrows(ResponseStatusException.class,
+                () -> service.addPlaceToActivity(5L, mock(AddPlaceActivityDTO.class), 3L));
+
+        // inga destinationer eller aktiviteter skapas
+        verifyNoInteractions(tripDestinationService);
+        verify(tripDestinationRepository, never()).existsByIdAndTrip_Id(anyLong(), anyLong());
     }
 }
