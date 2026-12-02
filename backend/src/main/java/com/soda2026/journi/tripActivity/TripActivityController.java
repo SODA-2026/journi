@@ -24,10 +24,6 @@
 
      }
 
-     @GetMapping
-     public List<TripActivityResponseDTO> getAll() {
-         return tripActivityService.findAll();
-     }
 
      @GetMapping("/{id}")
      public TripActivityResponseDTO getById(@PathVariable Long id,

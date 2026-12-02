@@ -49,9 +49,6 @@
      }
 
 
-     public List<TripActivityResponseDTO> findAll() {
-         return mapper.toDtos(repository.findAll());
-     }
 
      @Transactional(readOnly = true)
      public TripActivityResponseDTO findById(Long id, Long userId) {

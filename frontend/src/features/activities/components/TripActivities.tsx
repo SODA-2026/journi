@@ -6,6 +6,7 @@ import { deleteActivity, getActivities, updateActivity } from "../ActivitiesApi"
 import { ActivityForm } from "./ActivityForm";
 import { ActivityList } from "./ActivityList";
 import PlaceSuggestions from "../../places/components/PlaceSuggestions";
+import { ApiError } from "../../../api/ApiClient"
 
 interface DestinationOption {
     id: number;
@@ -74,8 +75,21 @@ export function TripActivities({ tripId, destinations, tripStartDate, tripEndDat
     }
 
     async function handleDelete(id: number) {
-        await deleteActivity(id);
-        await refreshActivities();
+        try{
+            await deleteActivity(id);
+            await refreshActivities();
+        } catch (e) {
+            if(e instanceof ApiError && e.status === 403){
+                // Users can only delete their own activities
+                alert("Du kan bara ta bort dina egna aktiviteter.")
+            } else if(e instanceof ApiError && e.status === 404) {
+                // Activities that are deleted or ones that they don't have access to
+                await refreshActivities();
+            } else {
+                alert("Kunde inte ta bort aktiviteten")
+            }
+        }
+
     }
 
     return (
@@ -110,7 +124,7 @@ export function TripActivities({ tripId, destinations, tripStartDate, tripEndDat
                 />
             )}
 
-            {/* New suggestions of places for every destinations */}
+            {/* New suggestions of places for every destination */}
 
             {destinations.map((d) => (
                 <PlaceSuggestions key={d.id} cityId={d.cityId} cityName={d.label} tripId={tripId} onActivityAdded={refreshActivities}/>
