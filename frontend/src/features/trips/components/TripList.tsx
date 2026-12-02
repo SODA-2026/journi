@@ -7,6 +7,16 @@ import { DeleteTripButton } from "./DeleteTripButton";
 import { useAuth } from "../../../context/AuthContext";
 import compass from "../../../images/icons/kompassikon.png";
 
+/* Splits a departure date into the parts of the stamped block. */
+function splitDate(isoString: string) {
+    const date = new Date(isoString);
+    return {
+        day: date.toLocaleDateString("sv-SE", { day: "numeric" }),
+        month: date.toLocaleDateString("sv-SE", { month: "long" }),
+        year: date.toLocaleDateString("sv-SE", { year: "numeric" }),
+    };
+}
+
 export function TripList() {
     const { user } = useAuth();
     const [trips, setTrips] = useState<TripSummary[]>([]);
@@ -42,25 +52,35 @@ export function TripList() {
     const ownedTrips = trips.filter((trip) => trip.ownerId === user?.id);
     const invitedTrips = trips.filter((trip) => trip.ownerId !== user?.id);
 
-    /* The list sits straight on the sheet: entries are separated by a warm
-       hairline and an index numeral, so no panel is needed around them. */
+    /* No card: each trip is an entry in a departure board written on the sheet,
+       its departure date set as a stamp in a left gutter. */
     function renderTrips(items: TripSummary[], isOwner: boolean) {
         return (
             <ul className="border-t border-[#a9771f]/35">
-                {items.map((trip, index) => (
-                    <li
-                        key={trip.tripId}
-                        className="group relative flex items-start justify-between gap-4 border-b border-[#a9771f]/35 py-6 transition-colors hover:bg-[#faf1dd]/35"
-                    >
-                        <div className="flex min-w-0 gap-5">
-                            <span
-                                aria-hidden="true"
-                                className="mt-0.5 hidden font-corm text-lg tabular-nums text-[#a9771f]/60 sm:block"
-                            >
-                                {String(index + 1).padStart(2, "0")}
-                            </span>
-                            <div className="min-w-0">
-                                <p className="text-[0.72rem] font-semibold uppercase tracking-[0.18em] text-[#8a5a1c]">
+                {items.map((trip) => {
+                    const departure = splitDate(trip.startDate);
+                    return (
+                        <li
+                            key={trip.tripId}
+                            className="group relative flex items-stretch gap-4 border-b border-[#a9771f]/35 py-6 transition-colors hover:bg-[#faf1dd]/35 sm:gap-7"
+                        >
+                            <div className="flex w-14 shrink-0 flex-col items-center border-r border-[#a9771f]/30 pr-3 text-center sm:w-24 sm:pr-5">
+                                <span className="text-[0.56rem] uppercase tracking-[0.16em] text-[#8a5a1c] sm:text-[0.6rem]">
+                                    Avresa
+                                </span>
+                                <span className="mt-1 font-corm text-[1.7rem] leading-none tabular-nums text-[#3b2d1a] sm:text-[2.2rem]">
+                                    {departure.day}
+                                </span>
+                                <span className="mt-1 font-corm text-[0.9rem] leading-none text-[#6b4526] sm:text-base">
+                                    {departure.month}
+                                </span>
+                                <span className="mt-1 text-[0.66rem] font-medium tabular-nums text-[#6b4526]">
+                                    {departure.year}
+                                </span>
+                            </div>
+
+                            <div className="min-w-0 flex-1">
+                                <p className="text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-[#8a5a1c] sm:text-[0.72rem]">
                                     {isOwner
                                         ? "Du är skapare"
                                         : "Du är inbjuden deltagare"}
@@ -76,26 +96,24 @@ export function TripList() {
                                         {trip.ownerId === null ? "Resan saknar ägare" : `Skapare: ${trip.ownerName}`}
                                     </span>
                                     <span aria-hidden="true" className="text-[#a9771f]/70">·</span>
-                                    <span>Avresa {formatDate(trip.startDate)}</span>
-                                    <span aria-hidden="true" className="text-[#a9771f]/70">·</span>
                                     <span>Skapad {formatDate(trip.createdAt)}</span>
                                     <span aria-hidden="true" className="text-[#a9771f]/70">·</span>
                                     <span>Deltagare ({trip.participantCount})</span>
                                 </p>
                             </div>
-                        </div>
 
-                        {isOwner && (
-                            <div className="relative z-10 shrink-0">
-                                <DeleteTripButton
-                                    tripId={trip.tripId}
-                                    title={trip.title}
-                                    onDeleted={handleTripDeleted}
-                                />
-                            </div>
-                        )}
-                    </li>
-                ))}
+                            {isOwner && (
+                                <div className="relative z-10 shrink-0">
+                                    <DeleteTripButton
+                                        tripId={trip.tripId}
+                                        title={trip.title}
+                                        onDeleted={handleTripDeleted}
+                                    />
+                                </div>
+                            )}
+                        </li>
+                    );
+                })}
             </ul>
         );
     }
