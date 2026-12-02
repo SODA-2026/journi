@@ -62,7 +62,8 @@
      }
 
      private Long tripIdOf(TripActivityModel activityModel) {
-         return activityModel.getTripDestination().getId();
+
+         return activityModel.getTripDestination().getTrip().getId();
      }
 
 
@@ -157,7 +158,8 @@
 
     @Transactional
      public void addPlaceToActivity(Long tripId, AddPlaceActivityDTO request, Long userId) {
-        PlaceModel place = placeRepository.findById(request.placeId())
+        tripAccessService.requireTripOwnerOrMember(tripId, userId);
+         PlaceModel place = placeRepository.findById(request.placeId())
                 .orElseThrow(() ->
                         new ResponseStatusException(
                                 HttpStatus.NOT_FOUND,
