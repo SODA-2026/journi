@@ -68,7 +68,7 @@ export function Sidebar({ collapsed, onNavigate }: SidebarProps) {
                             `flex items-center gap-3 rounded-xl p-3 ${
                                 isActive
                                     ? "bg-[#36745e] text-white"
-                                    : "text-[#d4e4db] hover:bg-white/10"
+                                    : "text-[#1d4237] hover:bg-[#235e4f]/10"
                             }`
                         }
                     >
@@ -78,7 +78,7 @@ export function Sidebar({ collapsed, onNavigate }: SidebarProps) {
                 ))}
             </nav>
 
-            <div className="mt-auto border-t border-white/15 pt-4">
+            <div className="mt-auto border-t border-[#235e4f]/20 pt-4">
                 {/* User profile */}
                 <NavLink
                     to="/profile"
@@ -88,7 +88,7 @@ export function Sidebar({ collapsed, onNavigate }: SidebarProps) {
                     className={({ isActive }) =>
                         `mb-3 flex items-center gap-3 rounded-xl ${
                             collapsed ? "justify-center p-2" : "p-3"
-                        } ${isActive ? "bg-[#36745e] text-white" : "hover:bg-white/10"}`
+                        } ${isActive ? "bg-[#36745e] text-white" : "hover:bg-[#235e4f]/10"}`
                     }
                 >
                     <UserAvatar
@@ -106,14 +106,14 @@ export function Sidebar({ collapsed, onNavigate }: SidebarProps) {
                     onClick={signOut}
                     aria-label="Logga ut"
                     title={collapsed ? "Logga ut" : undefined}
-                    className="flex w-full items-center gap-3 rounded-xl p-3 text-left hover:bg-white/10 disabled:opacity-50"
+                    className="flex w-full items-center gap-3 rounded-xl p-3 text-left hover:bg-[#235e4f]/10 disabled:opacity-50"
                 >
                     <LogOut size={20} aria-hidden="true" className="shrink-0" />
                     {!collapsed && <span>{isLoggingOut ? "Loggar ut…" : "Logga ut"}</span>}
                 </button>
 
                 {logoutError && (
-                    <p role="alert" className="mt-2 text-sm text-red-200">
+                    <p role="alert" className="mt-2 text-sm text-red-800">
                         {logoutError}
                     </p>
                 )}
