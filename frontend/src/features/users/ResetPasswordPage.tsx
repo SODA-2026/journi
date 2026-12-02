@@ -3,6 +3,7 @@ import { useRef, useState, type FormEvent } from "react";
 import { Link, useSearchParams } from "react-router";
 import { ApiError } from "../../api/ApiClient";
 import { resetPassword } from "./PasswordResetApi";
+import { AuthShell, authPasswordClass } from "../../shared/layout/AuthShell";
 
 export function ResetPasswordPage() {
     const [params] = useSearchParams();
@@ -56,22 +57,22 @@ export function ResetPasswordPage() {
     }
 
     return (
-        <section className="min-h-screen bg-[#f4f7f3] px-6 pb-12 pt-40">
-            <div className="mx-auto w-full max-w-sm">
-            <h1 className="mb-6 text-center text-2xl font-bold text-[#1d4237]">Välj ett nytt lösenord</h1>
+        <AuthShell>
+            <h1 className="mb-6 text-center text-3xl font-bold text-[#3b2d1a]">Välj ett nytt lösenord</h1>
+            <span className="gold-rule mx-auto mb-6 block" aria-hidden="true" />
             {complete ? (
                 <>
-                    <p role="status" className="text-[#365f53]">Ditt lösenord har ändrats. Logga in med ditt nya lösenord.</p>
-                    <Link to="/login" className="mt-4 inline-block text-[#365f53] hover:underline">Logga in</Link>
+                    <p role="status" className="text-[#5a3b26]">Ditt lösenord har ändrats. Logga in med ditt nya lösenord.</p>
+                    <Link to="/login" className="mt-4 inline-block font-semibold text-[#5a3b26] hover:text-[#7a5614] hover:underline">Logga in</Link>
                 </>
             ) : !token || invalidLink ? (
                 <>
-                    <p role="alert" className="mt-3 text-red-700">Länken är ogiltig eller har gått ut.</p>
-                    <Link to="/forgot-password" className="mt-4 inline-block text-[#365f53] hover:underline">Begär en ny länk</Link>
+                    <p role="alert" className="mt-3 text-[#8a2f1f]">Länken är ogiltig eller har gått ut.</p>
+                    <Link to="/forgot-password" className="mt-4 inline-block font-semibold text-[#5a3b26] hover:text-[#7a5614] hover:underline">Begär en ny länk</Link>
                 </>
             ) : (
                 <form onSubmit={submit} className="flex flex-col gap-4">
-                    <label htmlFor="new-password" className="font-medium text-[#606561]">Nytt lösenord</label>
+                    <label htmlFor="new-password" className="font-semibold text-[#77613f]">Nytt lösenord</label>
                     <PasswordInput visible={passwordsVisible} onToggleVisibility={() => setPasswordsVisible(value => !value)}
                         id="new-password"
                         autoComplete="new-password"
@@ -80,10 +81,10 @@ export function ResetPasswordPage() {
                         onChange={(event) => setPassword(event.target.value)}
                         required
                         aria-describedby="reset-password-requirements"
-                        className="h-12 rounded-[10px] bg-transparent px-4 text-base placeholder:text-[#949994] focus:outline-2 focus:outline-[#235e4f]"
+                        className={authPasswordClass}
                     />
-                    <p id="reset-password-requirements" className="text-sm text-[#606561]">Lösenordet måste innehålla minst 8 tecken.</p>
-                    <label htmlFor="confirm-password" className="font-medium text-[#606561]">Bekräfta lösenord</label>
+                    <p id="reset-password-requirements" className="text-sm text-[#77613f]">Lösenordet måste innehålla minst 8 tecken.</p>
+                    <label htmlFor="confirm-password" className="font-semibold text-[#77613f]">Bekräfta lösenord</label>
                     <PasswordInput visible={passwordsVisible} onToggleVisibility={() => setPasswordsVisible(value => !value)}
                         id="confirm-password"
                         autoComplete="new-password"
@@ -91,19 +92,21 @@ export function ResetPasswordPage() {
                         value={confirmation}
                         onChange={(event) => setConfirmation(event.target.value)}
                         required
-                        className="h-12 rounded-[10px] bg-transparent px-4 text-base placeholder:text-[#949994] focus:outline-2 focus:outline-[#235e4f]"
+                        className={authPasswordClass}
                     />
                     <button
                         type="submit"
                         disabled={pending}
-                        className="mt-1 h-14 w-full rounded-[10px] bg-[#365f53] px-4 text-lg text-white hover:bg-[#235e4f] disabled:opacity-50"
+                        className="btn-primary mt-1 h-14 w-full text-lg disabled:opacity-50"
                     >
                         {pending ? "Sparar…" : "Spara nytt lösenord"}
                     </button>
                 </form>
             )}
-            {error && <p role="alert" className="mt-3 text-red-700">{error}</p>}
-            </div>
-        </section>
+            {error && <p role="alert" className="mt-3 text-[#8a2f1f]">{error}</p>}
+            <p className="mt-5 border-t border-dashed border-[#c9b28a] pt-4 text-center">
+                <Link to="/login" className="font-semibold text-[#5a3b26] hover:text-[#7a5614] hover:underline">Tillbaka till inloggning</Link>
+            </p>
+        </AuthShell>
     );
 }

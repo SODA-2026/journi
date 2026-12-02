@@ -3,6 +3,7 @@ import { useAuth } from "../../context/AuthContext";
 import { Link, useNavigate } from "react-router";
 import React, { useState } from 'react';
 import { type UserRequestDTO } from "./UserFetch";
+import { AuthShell, authFieldClass, authPasswordClass } from "../../shared/layout/AuthShell";
 
 
 export function AddUserForm() {
@@ -38,44 +39,49 @@ export function AddUserForm() {
   };
 
   return (
-    <section className="min-h-screen bg-[#f4f7f3] px-6 pb-12 pt-40">
-      <form onSubmit={handleSubmit} className="mx-auto w-full max-w-sm">
-        <h1 className="text-center text-2xl font-bold text-[#1d4237]">Skapa konto</h1>
-        <p className="mb-6 mt-2 text-center text-[#606561]">Ditt nästa äventyr väntar.</p>
+    <AuthShell>
+      <form onSubmit={handleSubmit} className="w-full">
+        <div className="text-center">
+          <h1 className="text-3xl font-bold text-[#3b2d1a]">Skapa konto</h1>
+          <span className="gold-rule mx-auto mt-3 block" aria-hidden="true" />
+          <p className="mb-6 mt-3 text-[#77613f]">Ditt nästa äventyr väntar.</p>
+        </div>
         <fieldset disabled={pending} className="flex min-w-0 flex-col gap-4">
-          <div className="flex flex-col gap-3">
-            <label htmlFor="register-name" className="font-medium text-[#606561]">Namn</label>
+          <div className="flex flex-col gap-2">
+            <label htmlFor="register-name" className="font-semibold text-[#77613f]">Namn</label>
             <input
               id="register-name" type="text" name="name" autoComplete="name" maxLength={100} required
               value={formData.name} onChange={handleChange} placeholder="Ange ditt namn"
-              className="h-12 w-full min-w-0 rounded-[10px] bg-transparent px-4 text-base placeholder:text-[#949994] focus:outline-2 focus:outline-[#235e4f]"
+              className={authFieldClass}
             />
           </div>
-          <div className="flex flex-col gap-3">
-            <label htmlFor="register-email" className="font-medium text-[#606561]">E-post</label>
+          <div className="flex flex-col gap-2">
+            <label htmlFor="register-email" className="font-semibold text-[#77613f]">E-post</label>
             <input
               id="register-email" type="email" name="email" autoComplete="email" maxLength={255} required
               value={formData.email} onChange={handleChange} placeholder="namn@exempel.se"
-              className="h-12 w-full min-w-0 rounded-[10px] bg-transparent px-4 text-base placeholder:text-[#949994] focus:outline-2 focus:outline-[#235e4f]"
+              className={authFieldClass}
             />
           </div>
-          <div className="flex flex-col gap-3">
-            <label htmlFor="register-password" className="font-medium text-[#606561]">Lösenord</label>
+          <div className="flex flex-col gap-2">
+            <label htmlFor="register-password" className="font-semibold text-[#77613f]">Lösenord</label>
             <PasswordInput
               id="register-password" name="password" autoComplete="new-password" minLength={8} required
               aria-describedby="password-requirements" value={formData.password}
               onChange={handleChange} placeholder="Välj ett lösenord"
-              className="h-12 rounded-[10px] bg-transparent px-4 text-base placeholder:text-[#949994] focus:outline-2 focus:outline-[#235e4f]"
+              className={authPasswordClass}
             />
-            <p id="password-requirements" className="text-sm text-[#606561]">Lösenordet måste innehålla minst 8 tecken.</p>
+            <p id="password-requirements" className="text-sm text-[#77613f]">Lösenordet måste innehålla minst 8 tecken.</p>
           </div>
-          <button type="submit" className="mt-1 h-14 w-full rounded-[10px] bg-[#365f53] px-4 text-lg text-white hover:bg-[#235e4f] disabled:opacity-50">
+          <button type="submit" className="btn-primary mt-1 h-14 w-full text-lg disabled:opacity-50">
             {pending ? "Skapar konto…" : "Skapa konto"}
           </button>
         </fieldset>
-        {error && <p role="alert" className="mt-3 text-red-700">{error}</p>}
-        <p className="mt-4 text-center">Har du redan ett konto? <Link to="/login" className="font-medium hover:underline">Logga in</Link></p>
+        {error && <p role="alert" className="mt-3 text-[#8a2f1f]">{error}</p>}
+        <p className="mt-5 border-t border-dashed border-[#c9b28a] pt-4 text-center">
+          Har du redan ett konto? <Link to="/login" className="font-semibold text-[#5a3b26] hover:text-[#7a5614] hover:underline">Logga in</Link>
+        </p>
       </form>
-    </section>
+    </AuthShell>
   );
 }

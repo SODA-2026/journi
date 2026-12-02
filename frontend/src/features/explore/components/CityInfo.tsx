@@ -35,21 +35,21 @@ export function CityInfo({ cityId, countryNames, embedded = false }: CityInfoPro
     }, [cityId]);
 
     if (isLoading) {
-        return <p className="text-lg text-[#1d4237]/70">Laddar städer...</p>;
+        return <p className="text-lg text-[#3b2d1a]/70">Laddar städer...</p>;
     }
 
     if (error) {
         return (
-            <div className="rounded-xl border border-red-200 bg-red-50 px-6 py-5">
-                <p className="text-red-700">{error}</p>
+            <div className="rounded-xl border border-[#d9a892] bg-[#f7e3da] px-6 py-5">
+                <p className="text-[#8a2f1f]">{error}</p>
             </div>
         );
     }
 
     if (!city) {
         return (
-            <div className="rounded-xl border border-red-200 bg-red-50 px-6 py-5">
-                <p className="text-red-700">staden hittades inte</p>
+            <div className="rounded-xl border border-[#d9a892] bg-[#f7e3da] px-6 py-5">
+                <p className="text-[#8a2f1f]">staden hittades inte</p>
             </div>
         );
     }
@@ -60,10 +60,16 @@ export function CityInfo({ cityId, countryNames, embedded = false }: CityInfoPro
     const Heading = embedded ? "h2" : "h1";
     const SectionHeading = embedded ? "h3" : "h2";
     return (
-        <div className="space-y-4">
+        <div
+            className={
+                embedded
+                    ? "space-y-4"
+                    : "paper-panel-strong space-y-5 rounded-2xl p-6 sm:p-8"
+            }
+        >
             <header>
-                <Heading className="text-xl font-bold text-[#134c38]">{city.name}</Heading>
-                {countryName && <p className="text-sm text-[#526c62]">{countryName}</p>}
+                <Heading className={`font-bold text-[#4a3020] ${embedded ? "text-xl" : "text-3xl"}`}>{city.name}</Heading>
+                {countryName && <p className="text-sm text-[#77613f]">{countryName}</p>}
             </header>
             {city.shortDescription && <p>{city.shortDescription}</p>}
 

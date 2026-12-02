@@ -49,7 +49,7 @@ export function TripActivities({ tripId, destinations, tripStartDate, tripEndDat
 
     if (destinations.length === 0) {
         return (
-            <p className="rounded-xl border border-dashed border-[#9fb0aa] px-4 py-6 text-center text-sm text-[#526c62]">
+            <p className="rounded-xl border border-dashed border-[#c9b28a] px-4 py-6 text-center text-sm text-[#77613f]">
                 Lägg till ett resmål innan du skapar aktiviteter
             </p>
         );
@@ -93,13 +93,13 @@ export function TripActivities({ tripId, destinations, tripStartDate, tripEndDat
             />
 
             {loading ? (
-                <p className="text-sm text-[#1d4237]/70">
+                <p className="text-sm text-[#3b2d1a]/70">
                     Laddar aktiviteter...
                 </p>
             ) : error ? (
                 <p
                     role="alert"
-                    className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+                    className="rounded-lg border border-[#d9a892] bg-[#f7e3da] px-4 py-3 text-sm text-[#8a2f1f]"
                 >
                     {error}
                 </p>

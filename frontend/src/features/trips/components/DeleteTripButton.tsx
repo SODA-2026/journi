@@ -34,11 +34,11 @@ export function DeleteTripButton({ tripId, title, onDeleted }: DeleteTripButtonP
                 onClick={handleDelete}
                 disabled={deleting}
                 aria-label={`Delete trip ${title}`}
-                className="rounded-lg border border-red-600 px-4 py-2 text-red-700 hover:bg-red-600 hover:text-white focus-visible:ring-2 focus-visible:ring-red-600 disabled:opacity-50"
+                className="rounded-lg border border-red-600 px-4 py-2 text-[#8a2f1f] hover:bg-red-600 hover:text-white focus-visible:ring-2 focus-visible:ring-red-600 disabled:opacity-50"
             >
                 {deleting ? "Deleting…" : "Delete"}
             </button>
-            {error && <p role="alert" className="mt-2 text-sm text-red-700">{error}</p>}
+            {error && <p role="alert" className="mt-2 text-sm text-[#8a2f1f]">{error}</p>}
         </div>
     );
 }

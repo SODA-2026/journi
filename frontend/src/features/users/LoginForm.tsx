@@ -2,6 +2,7 @@ import { PasswordInput } from "../../shared/components/PasswordInput";
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router";
 import { useAuth } from "../../context/AuthContext";
+import { AuthShell, authFieldClass, authPasswordClass } from "../../shared/layout/AuthShell";
 
 // Prefill the login form from .env.local when running `vite dev`.
 const devEmail = import.meta.env.DEV ? import.meta.env.VITE_DEV_EMAIL : "";
@@ -30,35 +31,40 @@ export function LoginForm() {
     }
 
     return (
-        <section className="min-h-screen bg-[#f4f7f3] px-6 pb-12 pt-40">
-            <form onSubmit={submit} className="mx-auto w-full max-w-sm">
-                <h1 className="text-center text-2xl font-bold text-[#1d4237]">Logga in</h1>
-                <p className="mb-6 mt-2 text-center text-[#606561]">Ditt nästa äventyr väntar.</p>
+        <AuthShell>
+            <form onSubmit={submit} className="w-full">
+                <div className="text-center">
+                    <h1 className="text-3xl font-bold text-[#3b2d1a]">Logga in</h1>
+                    <span className="gold-rule mx-auto mt-3 block" aria-hidden="true" />
+                    <p className="mb-6 mt-3 text-[#77613f]">Ditt nästa äventyr väntar.</p>
+                </div>
                 <fieldset disabled={pending} className="flex min-w-0 flex-col gap-4">
-                    <div className="flex flex-col gap-3">
-                        <label htmlFor="login-email" className="font-medium text-[#606561]">E-post</label>
+                    <div className="flex flex-col gap-2">
+                        <label htmlFor="login-email" className="font-semibold text-[#77613f]">E-post</label>
                         <input
                             id="login-email" name="email" type="email" autoComplete="username"
                             defaultValue={devEmail} required placeholder="namn@exempel.se"
-                            className="h-12 w-full min-w-0 rounded-[10px] bg-transparent px-4 text-base placeholder:text-[#949994] focus:outline-2 focus:outline-[#235e4f]"
+                            className={authFieldClass}
                         />
                     </div>
-                    <div className="flex flex-col gap-3">
-                        <label htmlFor="login-password" className="font-medium text-[#606561]">Lösenord</label>
+                    <div className="flex flex-col gap-2">
+                        <label htmlFor="login-password" className="font-semibold text-[#77613f]">Lösenord</label>
                         <PasswordInput
                             id="login-password" name="password" autoComplete="current-password"
                             defaultValue={devPassword} required placeholder="Ange ditt lösenord"
-                            className="h-12 rounded-[10px] bg-transparent px-4 text-base placeholder:text-[#949994] focus:outline-2 focus:outline-[#235e4f]"
+                            className={authPasswordClass}
                         />
                     </div>
-                    <Link to="/forgot-password" className="self-end text-[#365f53] hover:underline">Glömt lösenord?</Link>
-                    <button type="submit" className="mt-1 h-14 w-full rounded-[10px] bg-[#365f53] px-4 text-lg text-white hover:bg-[#235e4f] disabled:opacity-50">
+                    <Link to="/forgot-password" className="self-end text-[#5a3b26] hover:text-[#7a5614] hover:underline">Glömt lösenord?</Link>
+                    <button type="submit" className="btn-primary mt-1 h-14 w-full text-lg disabled:opacity-50">
                         {pending ? "Loggar in…" : "Logga in"}
                     </button>
                 </fieldset>
-                {error && <p role="alert" className="mt-3 text-red-700">{error}</p>}
-                <p className="mt-4 text-center">Inget konto? <Link to="/register" className="font-medium hover:underline">Skapa konto</Link></p>
+                {error && <p role="alert" className="mt-3 text-[#8a2f1f]">{error}</p>}
+                <p className="mt-5 border-t border-dashed border-[#c9b28a] pt-4 text-center">
+                    Inget konto? <Link to="/register" className="font-semibold text-[#5a3b26] hover:text-[#7a5614] hover:underline">Skapa konto</Link>
+                </p>
             </form>
-        </section>
+        </AuthShell>
     );
 }

@@ -28,8 +28,8 @@ export function ClaimTripOwnershipButton({ tripId, onClaimed }: { tripId: number
             type="button"
             onClick={claim}
             disabled={pending}
-            className="rounded-lg bg-[#235e4f] px-4 py-2 font-medium text-white hover:bg-[#1d4237] disabled:opacity-50"
+            className="rounded-lg bg-[#6b4526] px-4 py-2 font-medium text-white hover:bg-[#3b2d1a] disabled:opacity-50"
         >{pending ? "Sparar…" : "Ta över ägarskapet"}</button>
-        {error && <p role="alert" className="mt-2 text-red-700">{error}</p>}
+        {error && <p role="alert" className="mt-2 text-[#8a2f1f]">{error}</p>}
     </div>;
 }

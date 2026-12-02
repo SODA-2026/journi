@@ -83,20 +83,20 @@ export function DestinationDropdown<Option extends DestinationOption>({
                         setOpen(true);
                     }
                 }}
-                className="flex h-12 w-full min-w-0 items-center justify-between gap-2 rounded-xl border border-[#d6ddd5] bg-white px-3 text-left text-base text-[#1d4237] focus-visible:outline-2 focus-visible:outline-[#235e4f] disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-gray-400">
+                className="flex h-12 w-full min-w-0 items-center justify-between gap-2 rounded-xl border border-[#c9b28a] bg-[#faf1dd] px-3 text-left text-base text-[#3b2d1a] focus-visible:outline-2 focus-visible:outline-[#a9771f] disabled:cursor-not-allowed disabled:bg-[#f0e2c4] disabled:text-[#a08d6c]">
                 <span className="truncate">{selectedOption?.name ?? placeholder}</span>
                 <ChevronDown size={18} aria-hidden="true" className={`shrink-0 transition-transform ${open ? "rotate-180" : ""}`} />
             </button>
             {open && <div id={`${id}-options`} role="dialog" aria-label={placeholder}
-                className="absolute left-0 top-full z-30 mt-2 w-full rounded-2xl border border-[#d6ddd5] bg-white shadow-xl">
+                className="absolute left-0 top-full z-30 mt-2 w-full rounded-2xl paper-panel shadow-xl">
                 <ul ref={list} className="max-h-64 overflow-y-auto p-2">
-                    {loading && <li className="p-3 text-sm text-[#526c62]">{loadingText}</li>}
-                    {!loading && options.length === 0 && <li className="p-3 text-sm text-[#526c62]">{emptyText}</li>}
+                    {loading && <li className="p-3 text-sm text-[#77613f]">{loadingText}</li>}
+                    {!loading && options.length === 0 && <li className="p-3 text-sm text-[#77613f]">{emptyText}</li>}
                     {options.map(option => (
                         <li key={option.id} className="group flex items-center gap-1">
                             <button type="button" data-destination-option aria-pressed={value === option.id}
                                 onClick={() => { onChange(option.id); closeAndFocus(); }}
-                                className="flex min-h-11 min-w-0 flex-1 items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-base text-[#1d4237] hover:bg-[#e8f0dd] focus:bg-[#e8f0dd] focus:outline-none">
+                                className="flex min-h-11 min-w-0 flex-1 items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-base text-[#3b2d1a] hover:bg-[#f0e2c4] focus:bg-[#f0e2c4] focus:outline-none">
                                 <span className="min-w-0 wrap-anywhere">{option.name}</span>
                                 {value === option.id && <Check size={17} className="shrink-0" aria-hidden="true" />}
                             </button>
@@ -106,7 +106,7 @@ export function DestinationDropdown<Option extends DestinationOption>({
                                     aria-label={`Utforska ${option.name}`}
                                     title={`Utforska ${option.name}`}
                                     onClick={() => { closeAndFocus(); onExplore(option); }}
-                                    className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-lg border border-[#d6ddd5] bg-[#edf3e5] px-2 text-sm font-medium text-[#134c38] hover:bg-[#e0ecd4] focus-visible:outline-2 focus-visible:outline-[#235e4f] xl:[@media(hover:hover)_and_(pointer:fine)]:group-[:not(:hover):not(:focus-within)]:opacity-0"
+                                    className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-lg border border-[#d8c49e] bg-[#f5ecd6] px-2 text-sm font-medium text-[#4a3020] hover:bg-[#e6d4ae] focus-visible:outline-2 focus-visible:outline-[#a9771f] xl:[@media(hover:hover)_and_(pointer:fine)]:group-[:not(:hover):not(:focus-within)]:opacity-0"
                                 >
                                     <Compass size={18} aria-hidden="true" />
                                     <span className="sm:hidden">Utforska</span>

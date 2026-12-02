@@ -4,7 +4,7 @@ import { ApiError } from "../../api/ApiClient";
 import { changeMyPassword } from "./UserFetch";
 
 const passwordInputClassName =
-    "h-12 rounded-[10px] border border-[#9fb0aa] bg-transparent px-4 text-base placeholder:text-[#949994] focus:outline-2 focus:outline-[#235e4f]";
+    "h-12 rounded-[10px] border border-[#c9b28a] bg-transparent px-4 text-base placeholder:text-[#a08d6c] focus:outline-2 focus:outline-[#a9771f]";
 
 export function ChangePasswordForm() {
     const [currentPassword, setCurrentPassword] = useState("");
@@ -53,7 +53,7 @@ export function ChangePasswordForm() {
         <form onSubmit={submit} className="mx-auto my-4 w-full max-w-sm p-4" aria-label="Ändra lösenord">
             <fieldset disabled={pending} className="flex min-w-0 flex-col gap-4">
                 <div className="flex flex-col gap-3">
-                    <label htmlFor="current-password" className="font-medium text-[#606561]">Nuvarande lösenord</label>
+                    <label htmlFor="current-password" className="font-medium text-[#77613f]">Nuvarande lösenord</label>
                     <input
                         type={passwordInputType}
                         id="current-password"
@@ -65,7 +65,7 @@ export function ChangePasswordForm() {
                     />
                 </div>
                 <div className="flex flex-col gap-3">
-                    <label htmlFor="new-password" className="font-medium text-[#606561]">Nytt lösenord</label>
+                    <label htmlFor="new-password" className="font-medium text-[#77613f]">Nytt lösenord</label>
                     <input
                         type={passwordInputType}
                         id="new-password"
@@ -77,10 +77,10 @@ export function ChangePasswordForm() {
                         onChange={event => setNewPassword(event.target.value)}
                         className={passwordInputClassName}
                     />
-                    <p id="new-password-requirements" className="text-sm text-[#606561]">Lösenordet måste innehålla minst 8 tecken.</p>
+                    <p id="new-password-requirements" className="text-sm text-[#77613f]">Lösenordet måste innehålla minst 8 tecken.</p>
                 </div>
                 <div className="flex flex-col gap-3">
-                    <label htmlFor="confirm-password" className="font-medium text-[#606561]">Bekräfta nytt lösenord</label>
+                    <label htmlFor="confirm-password" className="font-medium text-[#77613f]">Bekräfta nytt lösenord</label>
                     <input
                         type={passwordInputType}
                         id="confirm-password"
@@ -92,18 +92,18 @@ export function ChangePasswordForm() {
                         className={passwordInputClassName}
                     />
                 </div>
-                <label className="flex items-center gap-2 text-sm text-[#606561]">
+                <label className="flex items-center gap-2 text-sm text-[#77613f]">
                     <input type="checkbox" checked={passwordsVisible}
                         onChange={event => setPasswordsVisible(event.target.checked)} />
                     Visa lösenord
                 </label>
-                <Link to="/forgot-password" className="self-end text-[#365f53] hover:underline">Glömt lösenord?</Link>
-                <button type="submit" className="mt-1 h-14 w-full rounded-[10px] bg-[#365f53] px-4 text-lg text-white hover:bg-[#235e4f] disabled:opacity-50">
+                <Link to="/forgot-password" className="self-end text-[#5a3b26] hover:underline">Glömt lösenord?</Link>
+                <button type="submit" className="mt-1 h-14 w-full rounded-[10px] bg-[#5a3b26] px-4 text-lg text-white hover:bg-[#6b4526] disabled:opacity-50">
                     {pending ? "Sparar…" : "Spara lösenord"}
                 </button>
             </fieldset>
-            {error && <p role="alert" className="mt-3 text-red-700">{error}</p>}
-            {success && <p role="status" className="mt-3 text-[#235e4f]">Ditt lösenord har ändrats.</p>}
+            {error && <p role="alert" className="mt-3 text-[#8a2f1f]">{error}</p>}
+            {success && <p role="status" className="mt-3 text-[#6b4526]">Ditt lösenord har ändrats.</p>}
         </form>
     );
 }

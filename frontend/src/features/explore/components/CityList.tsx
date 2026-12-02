@@ -6,6 +6,7 @@ import { AddToTripModal } from "../../../shared/components/AddToTripModal";
 import { addTripDestination } from "../../trips/TripFetch";
 import { getTripInfo } from "../../trips/TripFetch";
 import { Link } from "react-router";
+import compass from "../../../images/icons/kompassikon.png";
 
 type CityListProps = {
     countryNames: Record<number, string>;
@@ -48,21 +49,22 @@ export function CityList({ countryNames }: CityListProps) {
     }, []);
 
     if (isLoading) {
-        return <p className="text-lg text-[#1d4237]/70">Laddar städer...</p>;
+        return <p className="text-lg text-[#3b2d1a]/70">Laddar städer...</p>;
     }
 
     if (error) {
         return (
-            <div className="rounded-xl border border-red-200 bg-red-50 px-6 py-5">
-                <p className="text-red-700">{error}</p>
+            <div className="rounded-xl border border-[#d9a892] bg-[#f7e3da] px-6 py-5">
+                <p className="text-[#8a2f1f]">{error}</p>
             </div>
         );
     }
 
     if (cities.length === 0) {
         return (
-            <div className="flex flex-col items-center gap-4 rounded-xl border border-dashed border-[#9fb0aa] px-6 py-10 text-center">
-                <p className="text-lg text-[#1d4237]">
+            <div className="flex flex-col items-center gap-4 rounded-xl border border-dashed border-[#c9b28a] bg-[#faf1dd]/50 px-6 py-10 text-center">
+                <img src={compass} alt="" aria-hidden="true" className="h-14 w-14 opacity-60" />
+                <p className="text-lg text-[#3b2d1a]">
                     Det finns inga tillagda städer än
                 </p>
             </div>
@@ -78,7 +80,7 @@ export function CityList({ countryNames }: CityListProps) {
                     return (
                         <li
                             key={city.id}
-                            className="overflow-hidden rounded-xl border border-[#9fb0aa] bg-white"
+                            className="overflow-hidden rounded-xl paper-panel"
                         >
                             <img
                                 src={cityCover(city, countryName)}
@@ -92,11 +94,11 @@ export function CityList({ countryNames }: CityListProps) {
                                 }}
                             />
                             <div className="px-6 py-5">
-                                <h3 className="text-lg font-semibold text-[#1d4237]">
+                                <h3 className="text-lg font-semibold text-[#3b2d1a]">
                                     {city.name}
                                 </h3>
                                 {countryName && (
-                                    <p className="text-sm text-[#1d4237]/70">
+                                    <p className="text-sm text-[#3b2d1a]/70">
                                         {countryName}
                                     </p>
                                 )}
@@ -107,13 +109,13 @@ export function CityList({ countryNames }: CityListProps) {
                                             setSelectedCity(city);
                                             setShowModal(true);
                                         }}
-                                        className="inline-flex h-10 items-center justify-center rounded-lg border border-[#235e4f] bg-[#235e4f] px-4 text-white hover:bg-[#1d4237]"
+                                        className="btn-primary h-10"
                                     >
                                         Lägg till i resa
                                     </button>
                                     <Link
                                         to={`/cities/${city.id}`}
-                                        className="inline-flex h-10 items-center justify-center rounded-lg border border-[#235e4f] px-4 text-[#235e4f] hover:bg-[#235e4f]/10"
+                                        className="btn-outline h-10"
                                     >
                                         Visa mer
                                         <span className="sr-only">

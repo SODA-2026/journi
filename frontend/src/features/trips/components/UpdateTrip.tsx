@@ -69,7 +69,7 @@ export function UpdateTrip() {
 
     if (isLoading) {
         return (
-            <div className="rounded-xl border border-[#d6e1d9] bg-white px-6 py-8 text-[#526c62]">
+            <div className="rounded-xl border border-[#c9b28a] bg-[#faf1dd] px-6 py-8 text-[#77613f]">
                 Laddar resa...
             </div>
         );
@@ -80,13 +80,13 @@ export function UpdateTrip() {
             <div className="mx-auto max-w-3xl">
                 <Link
                     to="/trips"
-                    className="mb-5 inline-flex items-center text-sm font-medium text-[#235e4f] hover:text-[#1d4237] hover:underline"
+                    className="mb-5 inline-flex items-center text-sm font-medium text-[#6b4526] hover:text-[#3b2d1a] hover:underline"
                 >
                     ← Tillbaka till mina resor
                 </Link>
                 <div
                     role="alert"
-                    className="rounded-xl border border-red-200 bg-red-50 px-6 py-5 text-red-700"
+                    className="rounded-xl border border-[#d9a892] bg-[#f7e3da] px-6 py-5 text-[#8a2f1f]"
                 >
                     {error}
                 </div>

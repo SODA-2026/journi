@@ -49,12 +49,12 @@ export function LeaveTripButton({ tripId, ownerless = false }: LeaveTripButtonPr
                 type="button"
                 disabled={isLeaving}
                 onClick={handleLeave}
-                className="rounded-lg border border-red-200 px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+                className="rounded-lg border border-[#d9a892] px-4 py-2 text-sm font-medium text-[#8a2f1f] hover:bg-[#f7e3da] disabled:cursor-not-allowed disabled:opacity-50"
             >
                 {isLeaving ? "Lämnar resan..." : "Lämna resan"}
             </button>
             {error && (
-                <p role="alert" className="mt-3 text-red-700">{error}</p>
+                <p role="alert" className="mt-3 text-[#8a2f1f]">{error}</p>
             )}
         </div>
     );
