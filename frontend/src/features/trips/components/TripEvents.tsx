@@ -66,40 +66,40 @@ export function TripEvents({ tripId, refreshVersion = 0 }: { tripId: number; ref
     function resetView() { setResult(null); setLoading(true); setPage(0); }
     const events = result?.content ?? [];
     return (
-        <section aria-label="Händelsehistorik" className="border-t border-[#d6e1d9] px-5 py-5 sm:px-8">
+        <section aria-label="Händelsehistorik" className="border-t border-line/15 px-5 py-5 sm:px-8">
             <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 className="text-lg font-bold text-[#1d4237]">Händelsehistorik</h2>
-                <button type="button" className="text-sm font-semibold text-[#235e4f] hover:underline" onClick={() => { resetView(); setCategory("ALL"); setExpanded(!expanded); }}>
+                <h2 className="text-lg font-bold text-ink">Händelsehistorik</h2>
+                <button type="button" className="text-sm font-semibold text-ink hover:underline" onClick={() => { resetView(); setCategory("ALL"); setExpanded(!expanded); }}>
                     {expanded ? "Visa senaste händelserna" : "Visa hela historiken"}
                 </button>
             </div>
-            {expanded && <label className="my-3 block text-sm text-[#526c62]">Kategori
-                <select className="ml-3 rounded-lg border border-[#d6e1d9] bg-white p-2" value={category} onChange={e => { resetView(); setCategory(e.target.value as EventCategory | "ALL"); }}>
+            {expanded && <label className="my-3 block text-sm text-muted/70">Kategori
+                <select className="ml-3 rounded-lg border border-line/15 bg-card p-2" value={category} onChange={e => { resetView(); setCategory(e.target.value as EventCategory | "ALL"); }}>
                     {categories.map(c => <option key={c.value} value={c.value}>{c.label}</option>)}
                 </select>
             </label>}
             {loading ? <p role="status" className="mt-3">Laddar händelser...</p> : error ?
                 <div role="alert" className="mt-3 text-red-700">Kunde inte hämta händelser. <button type="button" onClick={() => setRetry(n => n + 1)} className="underline">Försök igen</button></div> :
-                events.length === 0 ? <p className="mt-3 text-[#526c62]">Inga händelser ännu.</p> :
+                events.length === 0 ? <p className="mt-3 text-muted/70">Inga händelser ännu.</p> :
                 <ul className="mt-4 space-y-3" aria-live="polite">
                     {events.map((event, index) => {
                         const date = new Date(event.createdAt).toLocaleDateString("sv-SE", { dateStyle: "long" });
                         const previousDate = index > 0 ? new Date(events[index - 1].createdAt).toLocaleDateString("sv-SE", { dateStyle: "long" }) : null;
                         return <li key={event.id}>
-                            {date !== previousDate && <p className="mb-2 text-sm font-semibold text-[#526c62]">{date}</p>}
-                            <div className="flex items-start justify-between gap-3 rounded-lg bg-[#f8faf7] px-4 py-3">
-                                <div><p className="text-[#1d4237]">{message(event, user?.id)}</p><p className="text-xs text-[#526c62]">{categories.find(c => c.value === event.entityType)?.label}</p></div>
-                                <time dateTime={event.createdAt} className="shrink-0 text-sm text-[#526c62]">{new Date(event.createdAt).toLocaleTimeString("sv-SE", { hour: "2-digit", minute: "2-digit" })}</time>
+                            {date !== previousDate && <p className="mb-2 text-sm font-semibold text-muted/70">{date}</p>}
+                            <div className="flex items-start justify-between gap-3 rounded-lg bg-canvas px-4 py-3">
+                                <div><p className="text-ink">{message(event, user?.id)}</p><p className="text-xs text-muted/70">{categories.find(c => c.value === event.entityType)?.label}</p></div>
+                                <time dateTime={event.createdAt} className="shrink-0 text-sm text-muted/70">{new Date(event.createdAt).toLocaleTimeString("sv-SE", { hour: "2-digit", minute: "2-digit" })}</time>
                             </div>
                         </li>;
                     })}
                 </ul>}
             {expanded && <div className="mt-4 flex items-center justify-between gap-3 text-sm">
-                <button type="button" disabled={loading || page === 0} onClick={() => { setLoading(true); setPage(n => n - 1); }} className="rounded border px-3 py-2 disabled:opacity-40">Föregående</button>
+                <button type="button" disabled={loading || page === 0} onClick={() => { setLoading(true); setPage(n => n - 1); }} className="rounded border border-line/25 px-3 py-2 text-ink disabled:opacity-40">Föregående</button>
                 <span>Sida {page + 1}</span>
-                <button type="button" disabled={loading || !result?.hasNext} onClick={() => { setLoading(true); setPage(n => n + 1); }} className="rounded border px-3 py-2 disabled:opacity-40">Nästa</button>
+                <button type="button" disabled={loading || !result?.hasNext} onClick={() => { setLoading(true); setPage(n => n + 1); }} className="rounded border border-line/25 px-3 py-2 text-ink disabled:opacity-40">Nästa</button>
             </div>}
-            <button type="button" disabled={loading} onClick={() => setRetry(n => n + 1)} className="mt-3 text-sm text-[#235e4f] hover:underline disabled:opacity-40">Uppdatera historiken</button>
+            <button type="button" disabled={loading} onClick={() => setRetry(n => n + 1)} className="mt-3 text-sm text-ink hover:underline disabled:opacity-40">Uppdatera historiken</button>
         </section>
     );
 }

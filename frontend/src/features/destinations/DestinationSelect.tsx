@@ -73,7 +73,7 @@ export function DestinationSelect({
     return (
         <div className="grid w-full min-w-0 grid-cols-1 items-start gap-4 sm:grid-cols-2">
             <div className="flex min-w-0 flex-col gap-2">
-                <label htmlFor="country" className="text-sm font-medium text-[#526c62]">
+                <label htmlFor="country" className="text-sm font-medium text-muted/70">
                     Land
                 </label>
                 <DestinationDropdown
@@ -88,7 +88,7 @@ export function DestinationSelect({
             </div>
 
             <div className="flex min-w-0 flex-col gap-2">
-                <label htmlFor="city" className="text-sm font-medium text-[#526c62]">
+                <label htmlFor="city" className="text-sm font-medium text-muted/70">
                     Stad
                 </label>
                 <DestinationDropdown
@@ -102,7 +102,7 @@ export function DestinationSelect({
                     }}
                 />
                 {countryId === 0 ? (
-                    <p className="text-sm text-gray-500">Välj land först</p>
+                    <p className="text-sm text-muted/50">Välj land först</p>
                 ) : (
                     showErrors &&
                     cityError && (

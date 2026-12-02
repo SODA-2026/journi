@@ -56,22 +56,22 @@ export function ResetPasswordPage() {
     }
 
     return (
-        <section className="min-h-screen bg-[#f4f7f3] px-6 pb-12 pt-40">
+        <section className="min-h-screen bg-canvas px-6 pb-12 pt-40">
             <div className="mx-auto w-full max-w-sm">
-            <h1 className="mb-6 text-center text-2xl font-bold text-[#1d4237]">Välj ett nytt lösenord</h1>
+            <h1 className="mb-6 text-center text-2xl font-bold text-ink">Välj ett nytt lösenord</h1>
             {complete ? (
                 <>
-                    <p role="status" className="text-[#365f53]">Ditt lösenord har ändrats. Logga in med ditt nya lösenord.</p>
-                    <Link to="/login" className="mt-4 inline-block text-[#365f53] hover:underline">Logga in</Link>
+                    <p role="status" className="text-primary-strong">Ditt lösenord har ändrats. Logga in med ditt nya lösenord.</p>
+                    <Link to="/login" className="mt-4 inline-block text-primary-strong hover:underline">Logga in</Link>
                 </>
             ) : !token || invalidLink ? (
                 <>
                     <p role="alert" className="mt-3 text-red-700">Länken är ogiltig eller har gått ut.</p>
-                    <Link to="/forgot-password" className="mt-4 inline-block text-[#365f53] hover:underline">Begär en ny länk</Link>
+                    <Link to="/forgot-password" className="mt-4 inline-block text-primary-strong hover:underline">Begär en ny länk</Link>
                 </>
             ) : (
                 <form onSubmit={submit} className="flex flex-col gap-4">
-                    <label htmlFor="new-password" className="font-medium text-[#606561]">Nytt lösenord</label>
+                    <label htmlFor="new-password" className="font-medium text-muted/70">Nytt lösenord</label>
                     <PasswordInput visible={passwordsVisible} onToggleVisibility={() => setPasswordsVisible(value => !value)}
                         id="new-password"
                         autoComplete="new-password"
@@ -80,10 +80,10 @@ export function ResetPasswordPage() {
                         onChange={(event) => setPassword(event.target.value)}
                         required
                         aria-describedby="reset-password-requirements"
-                        className="h-12 rounded-[10px] bg-transparent px-4 text-base placeholder:text-[#949994] focus:outline-2 focus:outline-[#235e4f]"
+                        className="h-12 rounded-[10px] bg-transparent px-4 text-base placeholder:text-muted/40 focus:outline-2 focus:outline-primary"
                     />
-                    <p id="reset-password-requirements" className="text-sm text-[#606561]">Lösenordet måste innehålla minst 8 tecken.</p>
-                    <label htmlFor="confirm-password" className="font-medium text-[#606561]">Bekräfta lösenord</label>
+                    <p id="reset-password-requirements" className="text-sm text-muted/70">Lösenordet måste innehålla minst 8 tecken.</p>
+                    <label htmlFor="confirm-password" className="font-medium text-muted/70">Bekräfta lösenord</label>
                     <PasswordInput visible={passwordsVisible} onToggleVisibility={() => setPasswordsVisible(value => !value)}
                         id="confirm-password"
                         autoComplete="new-password"
@@ -91,12 +91,12 @@ export function ResetPasswordPage() {
                         value={confirmation}
                         onChange={(event) => setConfirmation(event.target.value)}
                         required
-                        className="h-12 rounded-[10px] bg-transparent px-4 text-base placeholder:text-[#949994] focus:outline-2 focus:outline-[#235e4f]"
+                        className="h-12 rounded-[10px] bg-transparent px-4 text-base placeholder:text-muted/40 focus:outline-2 focus:outline-primary"
                     />
                     <button
                         type="submit"
                         disabled={pending}
-                        className="mt-1 h-14 w-full rounded-[10px] bg-[#365f53] px-4 text-lg text-white hover:bg-[#235e4f] disabled:opacity-50"
+                        className="mt-1 h-14 w-full rounded-[10px] bg-primary-strong px-4 text-lg text-white hover:bg-primary disabled:opacity-50"
                     >
                         {pending ? "Sparar…" : "Spara nytt lösenord"}
                     </button>

@@ -65,18 +65,18 @@ export function InviteUserForm({ tripId, onSent }: InviteUserFormProps) {
                     value={email}
                     disabled={submitting}
                     onChange={handleEmailChange}
-                    className="min-w-0 flex-1 rounded-lg border border-[#9fb0aa] bg-white px-3 py-2 text-sm text-[#1d4237] focus:border-[#235e4f] focus:outline-none focus:ring-2 focus:ring-[#235e4f]/20"
+                    className="min-w-0 flex-1 rounded-lg border border-line/25 bg-card px-3 py-2 text-sm text-ink focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
                 />
                 <button
                     type="submit"
                     disabled={submitting}
-                    className="shrink-0 rounded-lg bg-[#235e4f] px-3 py-2 text-sm font-medium text-white hover:bg-[#1d4237] disabled:cursor-not-allowed disabled:opacity-60"
+                    className="shrink-0 rounded-lg bg-primary px-3 py-2 text-sm font-medium text-white hover:bg-primary-strong disabled:cursor-not-allowed disabled:opacity-60"
                 >
                     {submitting ? "Skickar…" : "Skicka inbjudan"}
                 </button>
             </form>
             {successMessage && (
-                <p role="status" className="text-sm text-[#1d4237]">
+                <p role="status" className="text-sm text-ink">
                     {successMessage}
                 </p>
             )}

@@ -26,7 +26,7 @@ const undatedKey = "undated";
 const rowClass = "py-3 first:pt-0 last:pb-0";
 
 const editInputClass =
-    "w-full rounded-lg border border-[#9fb0aa] bg-white px-3 py-2 text-sm text-[#1d4237] focus:border-[#235e4f] focus:outline-none focus:ring-2 focus:ring-[#235e4f]/20";
+    "w-full rounded-lg border border-line/25 bg-card px-3 py-2 text-sm text-ink focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20";
 
 function formatTime(time: string | null): string {
     // Backend returns "14:00:00"; we only show hours and minutes.
@@ -67,7 +67,7 @@ function groupByDate(
 
 function TimeBadge({ time }: { time: string | null }) {
     return (
-        <span className="mt-0.5 inline-flex min-w-[3.5rem] shrink-0 justify-center rounded-md bg-[#e7efea] px-2 py-1 text-xs font-semibold tabular-nums text-[#1d4237]">
+        <span className="mt-0.5 inline-flex min-w-[3.5rem] shrink-0 justify-center rounded-md bg-sky/30 px-2 py-1 text-xs font-semibold tabular-nums text-ink">
             {formatTime(time)}
         </span>
     );
@@ -110,20 +110,20 @@ function ActivityRow({
                 <TimeBadge time={activity.startTime} />
 
                 <div className="min-w-0">
-                    <p className="font-semibold text-[#1d4237]">
+                    <p className="font-semibold text-ink">
                         {activity.name}
                         {destinationLabel && (
-                            <span className="ml-2 text-sm font-normal text-[#526c62]">
+                            <span className="ml-2 text-sm font-normal text-muted/70">
                                 · {destinationLabel}
                             </span>
                         )}
                     </p>
                     {activity.description && (
-                        <p className="mt-1 text-sm text-[#526c62]">
+                        <p className="mt-1 text-sm text-muted/70">
                             {activity.description}
                         </p>
                     )}
-                    <p className="mt-1 text-xs text-[#9fb0aa]">
+                    <p className="mt-1 text-xs text-muted/50">
                         {activity.createdByName
                             ? `Skapad av ${activity.createdByName}`
                             : "Okänd skapare"}
@@ -135,7 +135,7 @@ function ActivityRow({
                         type="button"
                         onClick={onEdit}
                         disabled={deleting}
-                        className="rounded-md border border-[#d6e1d9] px-2.5 py-1 text-xs font-medium text-[#526c62] transition hover:border-[#235e4f] hover:text-[#1d4237] disabled:opacity-50"
+                        className="rounded-md border border-line/15 px-2.5 py-1 text-xs font-medium text-muted/70 transition hover:border-primary hover:text-ink disabled:opacity-50"
                     >
                         Redigera
                     </button>
@@ -279,7 +279,7 @@ function ActivityEditForm({
                     type="button"
                     onClick={handleSave}
                     disabled={saving}
-                    className="rounded-lg bg-[#235e4f] px-3 py-1.5 text-sm font-medium text-white hover:bg-[#1d4237] disabled:opacity-50"
+                    className="rounded-lg bg-primary px-3 py-1.5 text-sm font-medium text-white hover:bg-primary-strong disabled:opacity-50"
                 >
                     {saving ? "Sparar..." : "Spara"}
                 </button>
@@ -287,7 +287,7 @@ function ActivityEditForm({
                     type="button"
                     onClick={onCancel}
                     disabled={saving}
-                    className="rounded-lg border border-[#9fb0aa] px-3 py-1.5 text-sm font-medium text-[#1d4237] hover:border-[#235e4f] disabled:opacity-50"
+                    className="rounded-lg border border-line/25 px-3 py-1.5 text-sm font-medium text-ink hover:border-primary disabled:opacity-50"
                 >
                     Avbryt
                 </button>
@@ -308,7 +308,7 @@ export function ActivityList({
 
     if (activities.length === 0) {
         return (
-            <p className="rounded-xl border border-dashed border-[#9fb0aa] px-4 py-6 text-center text-sm text-[#526c62]">
+            <p className="rounded-xl border border-dashed border-line/25 px-4 py-6 text-center text-sm text-muted/70">
                 Inga aktiviteter tillagda ännu.
             </p>
         );
@@ -332,21 +332,21 @@ export function ActivityList({
             {[...byDate.entries()].map(([dateKey, items]) => (
                 <section
                     key={dateKey}
-                    className="rounded-xl border border-[#d6e1d9] bg-[#f8faf7] px-4 py-3 sm:px-5"
+                    className="rounded-xl border border-line/15 bg-canvas px-4 py-3 sm:px-5"
                 >
                     <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
-                        <h3 className="text-sm font-semibold uppercase tracking-wide text-[#526c62]">
+                        <h3 className="text-sm font-semibold uppercase tracking-wide text-muted/70">
                             {dateKey === undatedKey
                                 ? "Utan datum"
                                 : formatDate(dateKey)}
                         </h3>
-                        <span className="text-xs text-[#9fb0aa]">
+                        <span className="text-xs text-muted/50">
                             {items.length}{" "}
                             {items.length === 1 ? "aktivitet" : "aktiviteter"}
                         </span>
                     </div>
 
-                    <ul className="flex flex-col divide-y divide-[#d6e1d9]">
+                    <ul className="flex flex-col divide-y divide-line/15">
                         {items.map((activity) =>
                             editingId === activity.id ? (
                                 <li key={activity.id} className={rowClass}>

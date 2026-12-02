@@ -48,7 +48,7 @@ export function CityList({ countryNames }: CityListProps) {
     }, []);
 
     if (isLoading) {
-        return <p className="text-lg text-[#1d4237]/70">Laddar städer...</p>;
+        return <p className="text-lg text-muted/70">Laddar städer...</p>;
     }
 
     if (error) {
@@ -61,8 +61,8 @@ export function CityList({ countryNames }: CityListProps) {
 
     if (cities.length === 0) {
         return (
-            <div className="flex flex-col items-center gap-4 rounded-xl border border-dashed border-[#9fb0aa] px-6 py-10 text-center">
-                <p className="text-lg text-[#1d4237]">
+            <div className="flex flex-col items-center gap-4 rounded-xl border border-dashed border-line/30 px-6 py-10 text-center">
+                <p className="text-lg text-ink">
                     Det finns inga tillagda städer än
                 </p>
             </div>
@@ -78,7 +78,7 @@ export function CityList({ countryNames }: CityListProps) {
                     return (
                         <li
                             key={city.id}
-                            className="overflow-hidden rounded-xl border border-[#9fb0aa] bg-white"
+                            className="overflow-hidden rounded-xl border border-line/30 bg-card"
                         >
                             <img
                                 src={cityCover(city, countryName)}
@@ -92,11 +92,11 @@ export function CityList({ countryNames }: CityListProps) {
                                 }}
                             />
                             <div className="px-6 py-5">
-                                <h3 className="text-lg font-semibold text-[#1d4237]">
+                                <h3 className="text-lg font-semibold text-ink">
                                     {city.name}
                                 </h3>
                                 {countryName && (
-                                    <p className="text-sm text-[#1d4237]/70">
+                                    <p className="text-sm text-muted/70">
                                         {countryName}
                                     </p>
                                 )}
@@ -107,13 +107,13 @@ export function CityList({ countryNames }: CityListProps) {
                                             setSelectedCity(city);
                                             setShowModal(true);
                                         }}
-                                        className="inline-flex h-10 items-center justify-center rounded-lg border border-[#235e4f] bg-[#235e4f] px-4 text-white hover:bg-[#1d4237]"
+                                        className="inline-flex h-10 items-center justify-center rounded-lg border border-primary bg-primary px-4 text-white hover:bg-secondary"
                                     >
                                         Lägg till i resa
                                     </button>
                                     <Link
                                         to={`/cities/${city.id}`}
-                                        className="inline-flex h-10 items-center justify-center rounded-lg border border-[#235e4f] px-4 text-[#235e4f] hover:bg-[#235e4f]/10"
+                                        className="inline-flex h-10 items-center justify-center rounded-lg border border-primary px-4 text-primary hover:bg-primary/10"
                                     >
                                         Visa mer
                                         <span className="sr-only">

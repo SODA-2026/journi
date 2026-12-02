@@ -12,7 +12,7 @@ export function PageHeader({ title, description, actions }: PageHeaderProps) {
             <div>
                 <h1 className="text-3xl font-bold tracking-tight">{title}</h1>
                 {description && (
-                    <p className="mt-2 text-[#526c62]">{description}</p>
+                    <p className="mt-2 text-muted/70">{description}</p>
                 )}
             </div>
 

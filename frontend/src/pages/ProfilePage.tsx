@@ -36,19 +36,19 @@ export function ProfilePage() {
                 description="Se dina uppgifter och uppdatera ditt namn och din profilbild."
             />
             <ProfileCard key={user?.id} />
-            <details className="group mt-6 w-full overflow-hidden rounded-2xl bg-white shadow-sm">
-                <summary className="flex cursor-pointer list-none items-center gap-3 p-6 font-medium text-[#1d4237] hover:bg-[#f8faf7] sm:px-8 [&::-webkit-details-marker]:hidden">
+            <details className="group mt-6 w-full overflow-hidden rounded-2xl bg-card shadow-sm">
+                <summary className="flex cursor-pointer list-none items-center gap-3 p-6 font-medium text-ink hover:bg-card sm:px-8 [&::-webkit-details-marker]:hidden">
                     <Settings size={20} aria-hidden="true" />
                     <span className="flex-1">Kontoinställningar</span>
                     <ChevronDown size={18} aria-hidden="true" className="transition-transform group-open:rotate-180" />
                 </summary>
                 <div className="px-6 pb-6 sm:px-8">
                     <div className="flex items-start gap-3 py-5">
-                        <Mail size={20} aria-hidden="true" className="mt-1 shrink-0 text-[#526c62]" />
+                        <Mail size={20} aria-hidden="true" className="mt-1 shrink-0 text-muted/70" />
                         <div className="min-w-0">
-                            <p className="text-sm text-[#526c62]">E-post</p>
-                            <p className="break-all font-medium text-[#1d4237]">{user?.email}</p>
-                            <p className="mt-1 text-sm text-[#526c62]">Används för inloggning och inbjudningar. Kan inte ändras här.</p>
+                            <p className="text-sm text-muted/70">E-post</p>
+                            <p className="break-all font-medium text-ink">{user?.email}</p>
+                            <p className="mt-1 text-sm text-muted/70">Används för inloggning och inbjudningar. Kan inte ändras här.</p>
                         </div>
                     </div>
                     <button
@@ -56,18 +56,18 @@ export function ProfilePage() {
                         onClick={() => setShowPasswordForm(value => !value)}
                         aria-expanded={showPasswordForm}
                         aria-controls="change-password"
-                        className="mt-3 flex w-full items-center gap-3 rounded-lg p-3 text-left text-[#1d4237] hover:bg-[#e7efea]"
+                        className="mt-3 flex w-full items-center gap-3 rounded-lg p-3 text-left text-ink hover:bg-ink/10"
                     >
                         <KeyRound size={20} aria-hidden="true" />
                         <span className="flex-1">Ändra lösenord</span>
-                        <ChevronRight size={18} aria-hidden="true" className={`text-[#526c62] ${showPasswordForm ? "rotate-90" : ""}`} />
+                        <ChevronRight size={18} aria-hidden="true" className={`text-muted/70 ${showPasswordForm ? "rotate-90" : ""}`} />
                     </button>
                     {showPasswordForm && <div id="change-password"><ChangePasswordForm /></div>}
                     <button
                         type="button"
                         onClick={signOut}
                         disabled={isLoggingOut}
-                        className="mt-3 flex w-full items-center gap-3 rounded-lg p-3 text-left text-[#1d4237] hover:bg-[#e7efea] disabled:opacity-50"
+                        className="mt-3 flex w-full items-center gap-3 rounded-lg p-3 text-left text-ink hover:bg-ink/10 disabled:opacity-50"
                     >
                         <LogOut size={20} aria-hidden="true" />
                         {isLoggingOut ? "Loggar ut…" : "Logga ut"}

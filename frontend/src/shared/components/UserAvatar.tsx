@@ -26,7 +26,7 @@ export function UserAvatar({ imageUrl, name, className = "h-10 w-10" }: UserAvat
     }
 
     return (
-        <span className={`flex shrink-0 items-center justify-center rounded-full bg-[#e7efea] text-[#235e4f] ${className}`}>
+        <span className={`flex shrink-0 items-center justify-center rounded-full bg-ink/10 text-primary ${className}`}>
             <UserRound aria-hidden="true" className="h-1/2 w-1/2" />
         </span>
     );

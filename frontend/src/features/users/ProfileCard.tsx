@@ -98,14 +98,14 @@ export function ProfileCard({ overview = false }: { overview?: boolean }) {
                 disabled={isSaving}
                 aria-label="Byt profilbild"
                 title="Byt profilbild"
-                className="group relative rounded-full border-[6px] border-white bg-white shadow-sm transition hover:ring-4 hover:ring-[#c2d4c5] disabled:opacity-60"
+                className="group relative rounded-full border-[6px] border-white bg-card shadow-sm transition hover:ring-4 hover:ring-sky disabled:opacity-60"
             >
                 <UserAvatar
                     imageUrl={user.profileImage}
                     name={user.name}
                     className={overview ? "h-20 w-20" : "h-28 w-28 sm:h-32 sm:w-32"}
                 />
-                <span className="absolute bottom-0 right-0 flex h-9 w-9 items-center justify-center rounded-full border-2 border-white bg-[#235e4f] text-white">
+                <span className="absolute bottom-0 right-0 flex h-9 w-9 items-center justify-center rounded-full border-2 border-white bg-primary text-white">
                     {isSaving ? <LoaderCircle size={17} className="animate-spin" /> : <Camera size={17} />}
                 </span>
             </button>
@@ -124,24 +124,24 @@ export function ProfileCard({ overview = false }: { overview?: boolean }) {
 
     if (overview) {
         return (
-            <section className="w-full rounded-2xl bg-[#e5ede6] p-6 sm:p-8">
+            <section className="w-full rounded-2xl bg-ink/10 p-6 sm:p-8">
                 <div className="flex items-center gap-4 sm:gap-6">
                     {photoButton}
                     <div className="min-w-0 flex-1">
-                        <h2 className="break-words text-2xl font-bold text-[#1d4237] sm:text-3xl">Hej, {user.name}!</h2>
-                        <p className="mt-1 text-[#526c62] sm:text-lg">Ditt nästa äventyr väntar.</p>
+                        <h2 className="break-words text-2xl font-bold text-ink sm:text-3xl">Hej, {user.name}!</h2>
+                        <p className="mt-1 text-muted/70 sm:text-lg">Ditt nästa äventyr väntar.</p>
                     </div>
                     <Link
                         to="/profile"
                         aria-label="Redigera profil"
                         title="Redigera profil"
-                        className="rounded-xl p-3 text-[#526c62] hover:bg-white/60"
+                        className="rounded-xl p-3 text-muted/70 hover:bg-card/60"
                     >
                         <Pencil size={23} aria-hidden="true" />
                     </Link>
                 </div>
                 {message && (
-                    <p role="status" className="mt-4 text-[#235e4f]">{message}</p>
+                    <p role="status" className="mt-4 text-primary">{message}</p>
                 )}
                 {error && (
                     <p role="alert" className="mt-4 text-red-700">{error}</p>
@@ -151,8 +151,8 @@ export function ProfileCard({ overview = false }: { overview?: boolean }) {
     }
 
     return (
-        <article className="w-full overflow-hidden rounded-2xl border border-[#d6e1d9] bg-white shadow-sm">
-            <div className="h-28 bg-gradient-to-r from-[#235e4f] via-[#5e8b76] to-[#c2d4c5] sm:h-36" />
+        <article className="w-full overflow-hidden rounded-2xl border border-line/15 bg-card shadow-sm">
+            <div className="h-28 bg-gradient-to-r from-primary via-secondary/60 to-sky sm:h-36" />
             <div className="px-6 pb-8 sm:px-8">
                 <div className="-mt-16 mb-6 flex items-end justify-between gap-4">
                     {photoButton}
@@ -161,7 +161,7 @@ export function ProfileCard({ overview = false }: { overview?: boolean }) {
                             type="button"
                             onClick={handleRemovePhoto}
                             disabled={isSaving}
-                            className="mb-2 inline-flex items-center gap-2 text-sm text-[#526c62] hover:text-red-700 disabled:opacity-50"
+                            className="mb-2 inline-flex items-center gap-2 text-sm text-muted/70 hover:text-red-700 disabled:opacity-50"
                         >
                             <Trash2 size={15} aria-hidden="true" /> Ta bort bild
                         </button>
@@ -179,13 +179,13 @@ export function ProfileCard({ overview = false }: { overview?: boolean }) {
                             maxLength={100}
                             required
                             disabled={isSaving}
-                            className="min-w-0 flex-1 rounded-lg border border-[#9fb0aa] px-3 py-2 text-xl text-[#1d4237]"
+                            className="min-w-0 flex-1 rounded-lg border border-line/30 px-3 py-2 text-xl text-ink"
                         />
                         <button
                             type="submit"
                             disabled={isSaving}
                             aria-label="Spara namn"
-                            className="rounded-lg bg-[#235e4f] p-3 text-white disabled:opacity-50"
+                            className="rounded-lg bg-primary p-3 text-white disabled:opacity-50"
                         >
                             <Check size={18} aria-hidden="true" />
                         </button>
@@ -198,14 +198,14 @@ export function ProfileCard({ overview = false }: { overview?: boolean }) {
                                 setName(user.name);
                                 setError("");
                             }}
-                            className="rounded-lg p-3 text-[#526c62] hover:bg-[#e7efea]"
+                            className="rounded-lg p-3 text-muted/70 hover:bg-ink/10"
                         >
                             <X size={18} aria-hidden="true" />
                         </button>
                     </form>
                 ) : (
                     <div className="flex items-center gap-3">
-                        <h2 className="break-words text-3xl font-bold tracking-tight text-[#1d4237]">{user.name}</h2>
+                        <h2 className="break-words text-3xl font-bold tracking-tight text-ink">{user.name}</h2>
                         <button
                             type="button"
                             disabled={isSaving}
@@ -216,17 +216,17 @@ export function ProfileCard({ overview = false }: { overview?: boolean }) {
                                 setMessage("");
                                 setError("");
                             }}
-                            className="shrink-0 rounded-lg p-2 text-[#526c62] hover:bg-[#e7efea]"
+                            className="shrink-0 rounded-lg p-2 text-muted/70 hover:bg-ink/10"
                         >
                             <Pencil size={19} aria-hidden="true" />
                         </button>
                     </div>
                 )}
-                <p className="mt-2 text-sm text-[#526c62]">Tryck på bilden för att välja ett nytt foto. JPG eller PNG, högst 2 MB.</p>
+                <p className="mt-2 text-sm text-muted/70">Tryck på bilden för att välja ett nytt foto. JPG eller PNG, högst 2 MB.</p>
 
                 {message && (
 
-                    <p role="status" className="mt-5 text-[#235e4f]">{message}</p>
+                    <p role="status" className="mt-5 text-primary">{message}</p>
 
                 )}
                 {error && (

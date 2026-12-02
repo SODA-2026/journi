@@ -13,7 +13,7 @@ type TripMapStop = {
 const europeCenter: LatLngTuple = [53, 14];
 const europeBounds: [LatLngTuple, LatLngTuple] = [[35, -12], [71, 34]];
 const europeZoom = 4;
-const routeColor = "#235e4f";
+const routeColor = "#e27d3a";
 const attribution = [
     '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>',
     '<a href="https://www.geonames.org/">GeoNames</a>',
@@ -21,11 +21,11 @@ const attribution = [
 
 function stopIcon(number: number, name: string) {
     const badge = document.createElement("span");
-    badge.className = "inline-flex h-8 w-max items-center gap-1.5 rounded-full bg-white pr-2.5 text-[#103c2b] shadow-md";
+    badge.className = "inline-flex h-8 w-max items-center gap-1.5 rounded-full bg-card pr-2.5 text-ink shadow-md";
     badge.setAttribute("aria-hidden", "true");
 
     const numberLabel = document.createElement("span");
-    numberLabel.className = "flex size-8 shrink-0 items-center justify-center rounded-full border-2 border-white bg-[#235e4f] text-sm font-bold text-white";
+    numberLabel.className = "flex size-8 shrink-0 items-center justify-center rounded-full border-2 border-white bg-primary text-sm font-bold text-white";
     numberLabel.textContent = String(number);
 
     const cityLabel = document.createElement("span");
@@ -95,22 +95,22 @@ export function TripMap({ stops, title = "Din resrutt", description }: {
     return (
         <section
             aria-labelledby={headingId}
-            className="flex flex-1 flex-col min-w-0 rounded-3xl border border-[#e1e5de] bg-white/70 p-4 sm:p-5"
+            className="flex flex-1 flex-col min-w-0 rounded-3xl border border-line/15 bg-card/70 p-4 sm:p-5"
         >
             <header className="mb-4 flex items-center gap-3">
-                <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-[#e8f0dd] text-[#134c38]">
+                <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary/10 text-ink">
                     <MapIcon size={24} aria-hidden="true" />
                 </span>
                 <div>
-                    <h2 id={headingId} className="text-xl font-bold text-[#134c38]">{title}</h2>
-                    {description && <p className="mt-1 text-sm text-[#526c62]">{description}</p>}
+                    <h2 id={headingId} className="text-xl font-bold text-ink">{title}</h2>
+                    {description && <p className="mt-1 text-sm text-muted/70">{description}</p>}
                 </div>
             </header>
             <MapContainer
                 center={europeCenter}
                 zoom={europeZoom}
                 scrollWheelZoom={false}
-                className="isolate z-0 h-72 w-full rounded-2xl bg-[#e8f0dd] sm:h-96 lg:h-auto lg:min-h-[530px] lg:flex-1"
+                className="isolate z-0 h-72 w-full rounded-2xl bg-primary/10 sm:h-96 lg:h-auto lg:min-h-[530px] lg:flex-1"
             >
                 <TileLayer
                     url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -128,8 +128,8 @@ export function TripMap({ stops, title = "Din resrutt", description }: {
                 ))}
             </MapContainer>
             {stops.length > 0 && (
-                <div className="mt-4 overflow-x-auto rounded-2xl bg-[#e8f0dd] px-4 py-3">
-                    <ol aria-label="Resruttens stopp" className="flex w-max min-w-full items-center justify-center gap-3 text-sm font-semibold text-[#134c38] sm:gap-5">
+                <div className="mt-4 overflow-x-auto rounded-2xl bg-primary/10 px-4 py-3">
+                    <ol aria-label="Resruttens stopp" className="flex w-max min-w-full items-center justify-center gap-3 text-sm font-semibold text-ink sm:gap-5">
                         {stops.map((stop, index) => (
                             <li key={stop.id} className="flex items-center gap-2 whitespace-nowrap">
                                 {index > 0 && <ArrowRight size={17} className="mr-1" aria-hidden="true" />}
@@ -141,7 +141,7 @@ export function TripMap({ stops, title = "Din resrutt", description }: {
                 </div>
             )}
             {markers.length < stops.length && (
-                <p className="mt-3 text-sm text-[#526c62]" role="status">
+                <p className="mt-3 text-sm text-muted/70" role="status">
                     Koordinater saknas för några av dina destinationer.
                 </p>
             )}

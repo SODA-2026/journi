@@ -1,12 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { Outlet } from "react-router";
 import { Menu, X } from "lucide-react";
 import { Sidebar } from "./Sidebar";
 
 export function AppLayout() {
-    // Desktop sidebar
-    const [expanded, setExpanded] = useState(false);
-
     // Mobile menu
     const dialog = useRef<HTMLDialogElement>(null);
 
@@ -27,30 +24,21 @@ export function AppLayout() {
     }, []);
 
     return (
-        <div className="min-h-dvh bg-[#f4f7f3] text-[#1d4237]">
+        <div className="min-h-dvh bg-canvas text-ink">
             <a href="#page-content" className="skip-link">
                 Hoppa till innehåll
             </a>
 
-            {/* Desktop navigation */}
+            {/* Desktop navigation – always expanded */}
             <aside
                 aria-label="Sidomeny"
-                data-expanded={expanded}
-                onMouseEnter={() => setExpanded(true)}
-                onMouseLeave={() => setExpanded(false)}
-                onFocus={() => setExpanded(true)}
-                onBlur={event => {
-                    if (!event.currentTarget.contains(event.relatedTarget)) {
-                        setExpanded(false);
-                    }
-                }}
-                className="fixed inset-y-0 left-0 z-20 hidden w-[68px] bg-[#173c31] text-white transition-[width] duration-200 data-[expanded=true]:w-[248px] md:block"
+                className="fixed inset-y-0 left-0 z-20 hidden w-[248px] border-r border-line/10 bg-card text-ink md:block"
             >
-                <Sidebar collapsed={!expanded} />
+                <Sidebar collapsed={false} />
             </aside>
 
             {/* Mobile navigation */}
-            <header className="flex items-center gap-4 border-b border-[#d6e1d9] bg-white px-4 py-3 md:hidden">
+            <header className="flex items-center gap-4 border-b border-line/10 bg-card px-4 py-3 text-ink md:hidden">
                 <button
                     type="button"
                     aria-label="Öppna navigation"
@@ -71,14 +59,14 @@ export function AppLayout() {
                         closeMenu();
                     }
                 }}
-                className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none bg-transparent p-0 text-white open:flex backdrop:bg-black/40 md:open:hidden"
+                className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none bg-transparent p-0 text-ink open:flex backdrop:bg-black/40 md:open:hidden"
             >
-                <div className="flex h-full w-[min(85vw,300px)] flex-col bg-[#173c31]">
+                <div className="flex h-full w-[min(85vw,300px)] flex-col border-r border-line/10 bg-card">
                     <button
                         type="button"
                         onClick={closeMenu}
                         aria-label="Stäng navigation"
-                        className="m-3 self-end rounded-lg p-2 hover:bg-white/10"
+                        className="m-3 self-end rounded-lg p-2 hover:bg-card/10"
                     >
                         <X />
                     </button>
@@ -87,7 +75,7 @@ export function AppLayout() {
             </dialog>
 
             {/* Shared page content */}
-            <div className="md:pl-[68px]">
+            <div className="md:pl-[248px]">
                 <main
                     id="page-content"
                     tabIndex={-1}

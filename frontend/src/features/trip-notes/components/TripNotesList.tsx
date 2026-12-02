@@ -56,7 +56,7 @@ export function TripNotesList({
 
     if (notes.length === 0) {
         return (
-            <p className="rounded-lg border border-dashed border-[#9fb0aa] px-4 py-6 text-center text-sm text-[#526c62]">
+            <p className="rounded-lg border border-dashed border-line/25 px-4 py-6 text-center text-sm text-muted/70">
                 Det finns inga anteckningar ännu.
             </p>
         );
@@ -76,13 +76,13 @@ export function TripNotesList({
                 return (
                     <li
                         key={note.id}
-                        className="rounded-xl border border-[#d6e1d9] bg-white p-4"
+                        className="rounded-xl border border-line/15 bg-card p-4"
                     >
                         {isEditing ? (
                             <div className="flex flex-col gap-2">
                                 <label
                                     htmlFor={`trip-note-${note.id}`}
-                                    className="text-sm font-medium text-[#1d4237]"
+                                    className="text-sm font-medium text-ink"
                                 >
                                     Redigera anteckning
                                 </label>
@@ -92,7 +92,7 @@ export function TripNotesList({
                                     onChange={(event) => setDraft(event.target.value)}
                                     disabled={savingNoteId === note.id}
                                     rows={4}
-                                    className="w-full resize-y rounded-lg border border-[#9fb0aa] bg-white px-3 py-2 text-base text-[#1d4237] focus:border-[#235e4f] focus:outline-none focus:ring-2 focus:ring-[#235e4f]/20 disabled:opacity-60"
+                                    className="w-full resize-y rounded-lg border border-line/25 bg-card px-3 py-2 text-base text-ink focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 disabled:opacity-60"
                                 />
                                 {updateError?.id === note.id && (
                                     <p role="alert" className="text-sm text-red-700">
@@ -104,7 +104,7 @@ export function TripNotesList({
                                         type="button"
                                         onClick={() => saveNote(note.id)}
                                         disabled={savingNoteId === note.id || !draft.trim()}
-                                        className="rounded-lg bg-[#235e4f] px-4 py-2 text-sm font-medium text-white hover:bg-[#1d4237] disabled:cursor-not-allowed disabled:opacity-50"
+                                        className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary-strong disabled:cursor-not-allowed disabled:opacity-50"
                                     >
                                         {savingNoteId === note.id ? "Sparar..." : "Spara"}
                                     </button>
@@ -112,7 +112,7 @@ export function TripNotesList({
                                         type="button"
                                         onClick={cancelEditing}
                                         disabled={savingNoteId === note.id}
-                                        className="rounded-lg border border-[#9fb0aa] px-4 py-2 text-sm font-medium text-[#1d4237] hover:border-[#235e4f] disabled:cursor-not-allowed disabled:opacity-50"
+                                        className="rounded-lg border border-line/25 px-4 py-2 text-sm font-medium text-ink hover:border-primary disabled:cursor-not-allowed disabled:opacity-50"
                                     >
                                         Avbryt
                                     </button>
@@ -120,10 +120,10 @@ export function TripNotesList({
                             </div>
                         ) : (
                             <>
-                                <p className="whitespace-pre-wrap text-[#1d4237]">
+                                <p className="whitespace-pre-wrap text-ink">
                                     {note.content}
                                 </p>
-                                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm text-[#526c62]">
+                                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm text-muted/70">
                                     <span>
                                         {note.authorName
                                             ? `Av ${note.authorName}`
@@ -140,7 +140,7 @@ export function TripNotesList({
                                                     type="button"
                                                     onClick={() => startEditing(note)}
                                                     disabled={deletingNoteId === note.id}
-                                                    className="rounded-lg border border-[#9fb0aa] px-3 py-1 text-sm font-medium text-[#1d4237] transition hover:border-[#235e4f] disabled:cursor-not-allowed disabled:opacity-50"
+                                                    className="rounded-lg border border-line/25 px-3 py-1 text-sm font-medium text-ink transition hover:border-primary disabled:cursor-not-allowed disabled:opacity-50"
                                                 >
                                                     Redigera
                                                 </button>

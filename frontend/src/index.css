@@ -2,6 +2,40 @@
 @theme {
     --font-play: "Playfair Display", sans-serif;
     --font-corm: "Cormorant Garamond", sans-serif;
+
+    /* Journi palette */
+    --color-canvas: #f8efde;
+    --color-card: #fffbf2;
+    --color-primary: #e27d3a;
+    --color-primary-strong: #c9692d;
+    --color-secondary: #1f4e5f;
+    --color-sky: #8fb8c4;
+
+    /* Semantic colors used by the app chrome and cards */
+    --color-ink: #1f4e5f;
+    --color-muted: #54727b;
+    --color-line: #d6e1d9;
+}
+
+/* Dark mode: keep the palette, swap the surface and text roles. */
+.dark {
+    color-scheme: dark;
+    --color-canvas: #0f1a1d;
+    --color-card: #17262a;
+    --color-ink: #e9f1f2;
+    --color-muted: #9fb6bc;
+    --color-line: #2b4046;
+    --color-primary: #e8894a;
+    --color-primary-strong: #d9762f;
+    --color-secondary: #2c6478;
+}
+
+.dark :where(
+  input:not([type="checkbox"], [type="radio"], [type="file"], [type="hidden"], [type="range"], [type="color"], [type="button"], [type="submit"], [type="reset"], [type="image"]),
+  textarea,
+  select
+):not(:focus) {
+  border-color: rgb(233 241 242 / 25%);
 }
 
 /* A subtle border for editable fields; keep existing sizing and focus styles. */

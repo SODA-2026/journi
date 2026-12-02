@@ -39,7 +39,7 @@ export function CityInfo({
     }, [cityId]);
 
     if (isLoading) {
-        return <p className="text-lg text-[#1d4237]/70">Laddar städer...</p>;
+        return <p className="text-lg text-muted/70">Laddar städer...</p>;
     }
 
     if (error) {
@@ -65,7 +65,7 @@ export function CityInfo({
     const SectionHeading = embedded ? "h3" : "h2";
     return (
         <div className="flex flex-col gap-6">
-            <header className="overflow-hidden rounded-2xl border border-[#d6e1d9] bg-white shadow-sm">
+            <header className="overflow-hidden rounded-2xl border border-line/15 bg-card shadow-sm">
                 <div className="relative">
                     <img
                         src={cityGradient(city.name)}
@@ -73,7 +73,7 @@ export function CityInfo({
                         aria-hidden="true"
                         className="absolute inset-0 h-full w-full object-cover"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#173c31]/90 via-[#173c31]/55 to-[#173c31]/25" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-secondary/90 via-secondary/55 to-secondary/25" />
 
                     <div className="relative px-5 py-10 sm:px-8 sm:py-14">
                         <p className="mb-1 text-xs font-medium uppercase tracking-wide text-white/70">
@@ -91,18 +91,18 @@ export function CityInfo({
 
             <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
                 {city.shortDescription && (
-                    <section className="rounded-2xl border border-[#d6e1d9] bg-white p-5 shadow-sm sm:p-6">
-                        <SectionHeading className="mb-3 text-xl font-bold text-[#1d4237]">
+                    <section className="rounded-2xl border border-line/15 bg-card p-5 shadow-sm sm:p-6">
+                        <SectionHeading className="mb-3 text-xl font-bold text-ink">
                             Om {city.name}
                         </SectionHeading>
-                        <p className="text-[#526c62]">
+                        <p className="text-muted/70">
                             {city.shortDescription}
                         </p>
                     </section>
                 )}
 
-                <section className="rounded-2xl border border-[#d6e1d9] bg-white p-5 shadow-sm sm:p-6">
-                    <SectionHeading className="mb-3 text-xl font-bold text-[#1d4237]">
+                <section className="rounded-2xl border border-line/15 bg-card p-5 shadow-sm sm:p-6">
+                    <SectionHeading className="mb-3 text-xl font-bold text-ink">
                         Bästa restid
                     </SectionHeading>
                     {seasons.length > 0 ? (
@@ -110,22 +110,22 @@ export function CityInfo({
                             {seasons.map((season) => (
                                 <li
                                     key={season}
-                                    className="inline-flex items-center rounded-full bg-[#e7efea] px-3 py-1 text-sm font-medium text-[#1d4237]"
+                                    className="inline-flex items-center rounded-full bg-ink/10 px-3 py-1 text-sm font-medium text-ink"
                                 >
                                     {season}
                                 </li>
                             ))}
                         </ul>
                     ) : (
-                        <p className="text-sm text-[#526c62]">
+                        <p className="text-sm text-muted/70">
                             Ingen information än
                         </p>
                     )}
                 </section>
             </div>
 
-            <section className="rounded-2xl border border-[#d6e1d9] bg-white p-5 shadow-sm sm:p-6">
-                <SectionHeading className="mb-4 text-xl font-bold text-[#1d4237]">
+            <section className="rounded-2xl border border-line/15 bg-card p-5 shadow-sm sm:p-6">
+                <SectionHeading className="mb-4 text-xl font-bold text-ink">
                     Bilder
                 </SectionHeading>
                 {images.length > 0 ? (
@@ -139,13 +139,13 @@ export function CityInfo({
                                         loading="lazy"
                                         className="h-56 w-full rounded-lg object-cover"
                                     />
-                                    <figcaption className="text-xs text-[#526c62]">
+                                    <figcaption className="text-xs text-muted/70">
                                         Foto: {image.author},{" "}
                                         <a
                                             href={image.licenseUrl}
                                             target="_blank"
                                             rel="noreferrer"
-                                            className="font-medium text-[#235e4f] hover:text-[#1d4237] hover:underline"
+                                            className="font-medium text-primary hover:text-ink hover:underline"
                                         >
                                             {image.license}
                                         </a>

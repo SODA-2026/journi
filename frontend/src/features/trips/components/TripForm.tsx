@@ -180,11 +180,11 @@ export function TripForm() {
             routeCountries.size === 1 ? destinations[0].countryName : "",
         ].filter(Boolean).join(" · ");
 
-    const inputClass = "h-12 w-full min-w-0 rounded-xl border border-[#d6ddd5] bg-white px-4 text-base text-[#1d4237] placeholder:text-[#7b857f] focus:outline-2 focus:outline-[#235e4f]";
-    const iconButtonClass = "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[#235e4f] hover:bg-[#e7efea] focus-visible:outline-2 focus-visible:outline-[#235e4f] disabled:cursor-not-allowed disabled:opacity-30";
+    const inputClass = "h-12 w-full min-w-0 rounded-xl border border-line/15 bg-card px-4 text-base text-ink placeholder:text-muted/50 focus:outline-2 focus:outline-primary";
+    const iconButtonClass = "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-primary hover:bg-ink/10 focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-30";
 
     return (
-        <div className="w-full text-[#1d4237]">
+        <div className="w-full text-ink">
             <header className="relative mb-5 overflow-hidden rounded-3xl py-3 sm:mb-6 lg:py-6">
                 <div
                     aria-hidden="true"
@@ -193,28 +193,28 @@ export function TripForm() {
                 />
                 <div className="relative z-10 max-w-3xl">
                     <h1 className="text-3xl font-bold tracking-tight">Skapa en resa</h1>
-                    <p className="mt-3 text-[#526c62] sm:text-lg">
+                    <p className="mt-3 text-muted/70 sm:text-lg">
                         Vart går ditt nästa äventyr?
                     </p>
                 </div>
                 <div aria-hidden="true" className="pointer-events-none absolute right-0 top-0 hidden h-32 w-72 opacity-40 xl:block">
-                    <svg viewBox="0 0 280 120" className="h-full w-full fill-none stroke-[#77a383]" strokeWidth="1.5">
+                    <svg viewBox="0 0 280 120" className="h-full w-full fill-none stroke-secondary/60" strokeWidth="1.5">
                         <path d="M50 110 155 13 182 47 198 35 275 106 M91 77 155 13 148 47 169 62 180 81 M10 108 77 57 99 72 M118 110 188 63 228 105" />
                         <path d="M0 39 C25 5 45 38 68 27 S106 11 124 5" strokeDasharray="5 6" />
                     </svg>
-                    <Plane size={22} className="absolute left-24 top-0 -rotate-12 text-[#235e4f]" />
+                    <Plane size={22} className="absolute left-24 top-0 -rotate-12 text-primary" />
                 </div>
             </header>
 
             <div className="grid items-stretch gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-                <form ref={formRef} onSubmit={handleSubmit} noValidate className="min-w-0 rounded-3xl border border-[#e1e5de] bg-white/70 p-4 sm:p-5">
-                    <fieldset disabled={submitting} className="min-w-0 divide-y divide-[#e7eae4]">
+                <form ref={formRef} onSubmit={handleSubmit} noValidate className="min-w-0 rounded-3xl border border-line/15 bg-card/70 p-4 sm:p-5">
+                    <fieldset disabled={submitting} className="min-w-0 divide-y divide-line/10">
                         <section className="grid gap-4 pb-4 sm:pb-5">
                             <div className="flex items-start gap-4">
-                                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#e8f0dd] text-[#134c38]" aria-hidden="true"><Luggage size={27} /></span>
+                                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-ink" aria-hidden="true"><Luggage size={27} /></span>
                                 <div>
-                                    <label htmlFor="title" className="text-xl font-bold text-[#134c38]">Titel</label>
-                                    <p className="mt-1 text-sm text-[#526c62]">Ge din resa ett namn.</p>
+                                    <label htmlFor="title" className="text-xl font-bold text-ink">Titel</label>
+                                    <p className="mt-1 text-sm text-muted/70">Ge din resa ett namn.</p>
                                 </div>
                             </div>
                             <div className="min-w-0">
@@ -227,10 +227,10 @@ export function TripForm() {
 
                         <section aria-labelledby="destinations-heading" className="grid gap-4 py-4 sm:py-5">
                             <div className="flex items-start gap-4">
-                                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#e8f0dd] text-[#134c38]" aria-hidden="true"><MapPin size={28} /></span>
+                                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-ink" aria-hidden="true"><MapPin size={28} /></span>
                                 <div>
-                                    <h2 id="destinations-heading" className="text-xl font-bold text-[#134c38]">Destinationer</h2>
-                                    <p className="mt-1 max-w-xs text-sm text-[#526c62]">Välj land och stad och lägg till dina destinationer i rätt ordning.</p>
+                                    <h2 id="destinations-heading" className="text-xl font-bold text-ink">Destinationer</h2>
+                                    <p className="mt-1 max-w-xs text-sm text-muted/70">Välj land och stad och lägg till dina destinationer i rätt ordning.</p>
                                 </div>
                             </div>
                             <div className="min-w-0">
@@ -238,7 +238,7 @@ export function TripForm() {
                                     onCountryChange={handleCountryChange} onCityChange={handleCityChange} onSelectionChange={setSelectedDestination}
                                     onExploreCity={(city, countryName) => setExploredCity({ cityId: city.id, countryId: city.countryId, countryName })}>
                                     <button type="button" onClick={addDestination} disabled={!selectedDestination?.cityId}
-                                        className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[#709774] bg-[#edf3e5] px-4 py-2 font-semibold text-[#134c38] hover:bg-[#e0ecd4] focus-visible:outline-2 focus-visible:outline-[#235e4f] disabled:cursor-not-allowed disabled:opacity-40 sm:col-span-2">
+                                        className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-line/60 bg-primary/10 px-4 py-2 font-semibold text-ink hover:bg-primary/15 focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-40 sm:col-span-2">
                                         <PlusCircle size={21} aria-hidden="true" /> Lägg till destination
                                     </button>
                                 </DestinationSelect>
@@ -259,12 +259,12 @@ export function TripForm() {
                                                     return updated;
                                                 });
                                             }}
-                                            className="flex flex-wrap items-center gap-3 rounded-xl border border-[#dfe5dc] bg-[#f7f9f4] px-3 py-3 sm:flex-nowrap sm:px-4">
-                                            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#e5eed9] font-semibold text-[#134c38]">{index + 1}.</span>
+                                            className="flex flex-wrap items-center gap-3 rounded-xl border border-line/15 bg-canvas px-3 py-3 sm:flex-nowrap sm:px-4">
+                                            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 font-semibold text-ink">{index + 1}.</span>
                                             <span className="min-w-0 flex-1 break-words font-medium">
                                                 <button
                                                     type="button"
-                                                    className="rounded-sm text-left text-[#235e4f] underline underline-offset-2 hover:text-[#134c38] focus-visible:outline-2 focus-visible:outline-offset-2"
+                                                    className="rounded-sm text-left text-primary underline underline-offset-2 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2"
                                                     onClick={event => setExploredCity({ ...destination, returnFocus: event.currentTarget })}
                                                 >
                                                     {destination.cityName}
@@ -280,7 +280,7 @@ export function TripForm() {
                                                     event.dataTransfer.setData("text/plain", String(destination.cityId));
                                                     event.dataTransfer.effectAllowed = "move";
                                                 }} title="Dra för att ändra ordningen. Du kan också använda pilknapparna."
-                                                    className="hidden cursor-grab p-2 text-[#526c62] active:cursor-grabbing sm:inline-flex" aria-hidden="true"><GripVertical size={20} /></span>
+                                                    className="hidden cursor-grab p-2 text-muted/70 active:cursor-grabbing sm:inline-flex" aria-hidden="true"><GripVertical size={20} /></span>
                                                 <button type="button" className={`${iconButtonClass} hover:text-red-700`}
                                                     onClick={() => removeDestination(destination.cityId)} aria-label={`Ta bort ${destination.cityName}`}><X size={21} aria-hidden="true" /></button>
                                             </div>
@@ -292,21 +292,21 @@ export function TripForm() {
 
                         <section aria-labelledby="dates-heading" className="grid gap-4 py-4 sm:py-5">
                             <div className="flex items-start gap-4">
-                                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#e8f0dd] text-[#134c38]" aria-hidden="true"><CalendarDays size={27} /></span>
+                                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-ink" aria-hidden="true"><CalendarDays size={27} /></span>
                                 <div>
-                                    <h2 id="dates-heading" className="text-xl font-bold text-[#134c38]">Resedatum</h2>
-                                    <p className="mt-1 text-sm text-[#526c62]">När planerar du att resa?</p>
+                                    <h2 id="dates-heading" className="text-xl font-bold text-ink">Resedatum</h2>
+                                    <p className="mt-1 text-sm text-muted/70">När planerar du att resa?</p>
                                 </div>
                             </div>
                             <div className="grid min-w-0 gap-4 sm:grid-cols-2">
                                 <div className="flex min-w-0 flex-col gap-2">
-                                    <label htmlFor="startDate" className="text-sm font-medium text-[#526c62]">Startdatum</label>
+                                    <label htmlFor="startDate" className="text-sm font-medium text-muted/70">Startdatum</label>
                                     <input type="date" name="startDate" id="startDate" value={formData.startDate} onChange={handleChange}
                                         aria-invalid={Boolean(errors.startDate)} aria-describedby={errors.startDate ? "startDate-error" : undefined} className={inputClass} />
                                     {errors.startDate && <p id="startDate-error" className="text-sm text-red-700">{errors.startDate}</p>}
                                 </div>
                                 <div className="flex min-w-0 flex-col gap-2">
-                                    <label htmlFor="endDate" className="text-sm font-medium text-[#526c62]">Slutdatum</label>
+                                    <label htmlFor="endDate" className="text-sm font-medium text-muted/70">Slutdatum</label>
                                     <input type="date" name="endDate" id="endDate" value={formData.endDate} onChange={handleChange}
                                         aria-invalid={Boolean(errors.endDate)} aria-describedby={errors.endDate ? "endDate-error" : undefined} className={inputClass} />
                                     {errors.endDate && <p id="endDate-error" className="text-sm text-red-700">{errors.endDate}</p>}
@@ -315,16 +315,16 @@ export function TripForm() {
                         </section>
 
                         <div className="pt-4 sm:pt-5">
-                            <button className="inline-flex min-h-14 w-full items-center justify-center gap-3 rounded-xl bg-[#134c38] px-6 py-3 text-lg font-semibold text-white hover:bg-[#103c2b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#235e4f] disabled:cursor-not-allowed disabled:opacity-60" type="submit" disabled={submitting}>
+                            <button className="inline-flex min-h-14 w-full items-center justify-center gap-3 rounded-xl bg-secondary px-6 py-3 text-lg font-semibold text-white hover:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-60" type="submit" disabled={submitting}>
                                 {submitting ? "Skapar…" : "Skapa resa"} <ArrowRight size={23} aria-hidden="true" />
                             </button>
                         </div>
                     </fieldset>
                     {submitError && <p role="alert" className="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-red-700">{submitError}</p>}
                     {createdTrip && (
-                        <div role="status" className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#b8cbbf] bg-[#eef5f0] px-4 py-3 text-[#235e4f]">
+                        <div role="status" className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-sky bg-sky/20 px-4 py-3 text-primary">
                             <p>Resan &quot;{createdTrip.title}&quot; har skapats.</p>
-                            <Link to={`/trips/${createdTrip.id}`} className="inline-flex items-center gap-2 rounded font-medium underline underline-offset-4 hover:text-[#134c38] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#235e4f]">
+                            <Link to={`/trips/${createdTrip.id}`} className="inline-flex items-center gap-2 rounded font-medium underline underline-offset-4 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
                                 Öppna resan <ArrowRight size={17} aria-hidden="true" />
                             </Link>
                         </div>
@@ -332,7 +332,7 @@ export function TripForm() {
                 </form>
                 {exploredCity ? (
                     <section aria-label="Utforska resmål"
-                        className="flex min-w-0 flex-col items-start rounded-3xl border border-[#e1e5de] bg-white/70 p-4 sm:p-5 lg:[contain:size]">
+                        className="flex min-w-0 flex-col items-start rounded-3xl border border-line/15 bg-card/70 p-4 sm:p-5 lg:[contain:size]">
                         <button
                             ref={backToMap}
                             type="button"
@@ -345,12 +345,12 @@ export function TripForm() {
                                     formRef.current?.querySelector<HTMLButtonElement>("#city")?.focus();
                                 }
                             }}
-                            className="mb-4 inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl px-3 font-semibold text-[#235e4f] hover:bg-[#e8f0dd]"
+                            className="mb-4 inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl px-3 font-semibold text-primary hover:bg-primary/10"
                         >
                             <ArrowLeft size={18} aria-hidden="true" /> Tillbaka till kartan
                         </button>
                         <div key={exploredCity.cityId} tabIndex={0} role="region" aria-label="Stadsinformation"
-                            className="min-h-0 w-full rounded-sm focus-visible:outline-2 focus-visible:outline-[#235e4f] max-h-[min(28rem,50dvh)] overflow-x-hidden overflow-y-auto [scrollbar-gutter:stable] pr-2 lg:max-h-none lg:flex-1">
+                            className="min-h-0 w-full rounded-sm focus-visible:outline-2 focus-visible:outline-primary max-h-[min(28rem,50dvh)] overflow-x-hidden overflow-y-auto [scrollbar-gutter:stable] pr-2 lg:max-h-none lg:flex-1">
                             <CityInfo
                                 cityId={exploredCity.cityId}
                                 countryNames={{ [exploredCity.countryId]: exploredCity.countryName }}
@@ -360,7 +360,7 @@ export function TripForm() {
                     </section>
                 ) : (
                     <div className="min-w-0 flex flex-col">
-                        <Suspense fallback={<p className="p-5 text-[#526c62]">Laddar karta…</p>}>
+                        <Suspense fallback={<p className="p-5 text-muted/70">Laddar karta…</p>}>
                             <TripMap stops={routeStops} description={routeDescription} />
                         </Suspense>
                     </div>

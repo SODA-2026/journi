@@ -95,29 +95,29 @@ export function IncomingInvitations() {
     }
 
     return (
-        <section className="min-w-0 rounded-3xl border border-[#e1e5de] bg-white p-5 shadow-sm sm:p-6" aria-labelledby="invitations-heading">
+        <section className="min-w-0 rounded-3xl border border-line/15 bg-card p-5 shadow-sm sm:p-6" aria-labelledby="invitations-heading">
             <div className="mb-5 flex items-center gap-3">
-                <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#e8f0dd] text-[#134c38]"><MailOpen size={24} /></span>
-                <h2 id="invitations-heading" className="text-xl font-bold text-[#134c38]">Inbjudningar till dig</h2>
+                <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-ink"><MailOpen size={24} /></span>
+                <h2 id="invitations-heading" className="text-xl font-bold text-ink">Inbjudningar till dig</h2>
             </div>
             {isLoading && <p>Laddar inbjudningar…</p>}
             {error && <p role="alert" className="text-red-700">{error}</p>}
-            {successMessage && <p role="status" className="mb-4 rounded-xl border border-[#d6e1d9] bg-[#eef5f0] p-3 text-sm text-[#235e4f]">{successMessage}</p>}
+            {successMessage && <p role="status" className="mb-4 rounded-xl border border-line/15 bg-sky/20 p-3 text-sm text-primary">{successMessage}</p>}
             {!isLoading && !error && invitations.length === 0 && (
-                <div className="rounded-2xl border border-dashed border-[#d6ddd5] bg-[#f7f9f4] px-5 py-9 text-center">
-                    <Inbox size={33} aria-hidden="true" className="mx-auto mb-4 text-[#709774]" />
-                    <p className="font-medium text-[#134c38]">Du har inga väntande inbjudningar.</p>
-                    <p className="mt-2 text-sm text-[#526c62]">När någon bjuder in dig till en resa visas inbjudan här.</p>
+                <div className="rounded-2xl border border-dashed border-line/15 bg-canvas px-5 py-9 text-center">
+                    <Inbox size={33} aria-hidden="true" className="mx-auto mb-4 text-muted/60" />
+                    <p className="font-medium text-ink">Du har inga väntande inbjudningar.</p>
+                    <p className="mt-2 text-sm text-muted/70">När någon bjuder in dig till en resa visas inbjudan här.</p>
                 </div>
             )}
             <ul id="incoming-invitations-list" className="flex flex-col gap-3">
                 {invitations.slice(0, visibleCount).map((invitation) => (
                     <li
                         key={invitation.id}
-                        className="rounded-2xl border border-[#dfe5dc] bg-[#f7f9f4] p-4 sm:p-5"
+                        className="rounded-2xl border border-line/15 bg-canvas p-4 sm:p-5"
                     >
-                        <h3 className="break-words text-lg font-semibold text-[#134c38]">{invitation.tripTitle}</h3>
-                        <p className="mt-1 break-words text-sm text-[#526c62]">{invitation.inviterName} bjuder in dig till resan.</p>
+                        <h3 className="break-words text-lg font-semibold text-ink">{invitation.tripTitle}</h3>
+                        <p className="mt-1 break-words text-sm text-muted/70">{invitation.inviterName} bjuder in dig till resan.</p>
                         <dl className="mt-4 grid gap-3 text-sm">
                             <div>
                                 <dt className="font-semibold">Datum</dt>
@@ -141,12 +141,12 @@ export function IncomingInvitations() {
                                 </dd>
                             </div>
                         </dl>
-                        <div className="mt-4 flex flex-wrap gap-3 border-t border-[#dfe5dc] pt-4">
+                        <div className="mt-4 flex flex-wrap gap-3 border-t border-line/15 pt-4">
                             <button
                                 type="button"
                                 disabled={respondingInvitationId !== null}
                                 onClick={() => handleRespond(invitation, true)}
-                                className="min-h-11 rounded-xl bg-[#134c38] px-5 py-2 font-medium text-white hover:bg-[#103c2b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#235e4f] disabled:opacity-50"
+                                className="min-h-11 rounded-xl bg-secondary px-5 py-2 font-medium text-white hover:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-50"
                             >
                                 Acceptera
                             </button>
@@ -154,7 +154,7 @@ export function IncomingInvitations() {
                                 type="button"
                                 disabled={respondingInvitationId !== null}
                                 onClick={() => handleRespond(invitation, false)}
-                                className="min-h-11 rounded-xl border border-[#d6ddd5] px-5 py-2 font-medium text-[#526c62] hover:bg-[#e7efea] focus-visible:outline-2 focus-visible:outline-[#235e4f] disabled:opacity-50"
+                                className="min-h-11 rounded-xl border border-line/15 px-5 py-2 font-medium text-muted/70 hover:bg-ink/10 focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-50"
                             >
                                 Avböj
                             </button>
@@ -165,13 +165,13 @@ export function IncomingInvitations() {
             {invitations.length > visibleCount && (
                 <button type="button" aria-controls="incoming-invitations-list" aria-label="Visa fler inbjudningar till dig"
                     onClick={() => setVisibleCount(count => count + 5)}
-                    className="mt-4 inline-flex min-h-11 items-center justify-center rounded-xl border border-[#d6ddd5] px-5 py-2 font-medium text-[#235e4f] hover:bg-[#e7efea] focus-visible:outline-2 focus-visible:outline-[#235e4f]">
+                    className="mt-4 inline-flex min-h-11 items-center justify-center rounded-xl border border-line/15 px-5 py-2 font-medium text-primary hover:bg-ink/10 focus-visible:outline-2 focus-visible:outline-primary">
                     Visa fler
                 </button>
             )}
             {acceptedInvitations.map((invitation) => (
                 <p key={invitation.id} className="mt-3">
-                    <Link className="inline-flex items-center gap-2 rounded font-medium text-[#235e4f] underline underline-offset-4 hover:text-[#134c38] focus-visible:outline-2 focus-visible:outline-[#235e4f]" to={`/trips/${invitation.tripId}`}>
+                    <Link className="inline-flex items-center gap-2 rounded font-medium text-primary underline underline-offset-4 hover:text-ink focus-visible:outline-2 focus-visible:outline-primary" to={`/trips/${invitation.tripId}`}>
                         Öppna {invitation.tripTitle} <ArrowRight size={17} aria-hidden="true" />
                     </Link>
                 </p>

@@ -69,15 +69,15 @@ export function TripMembers({ tripId, currentUserId, canRemoveMembers, onRemoved
     }
 
     return (
-        <section className="mt-5 rounded-xl border border-[#d6e1d9] bg-white p-4" aria-label="Deltagare">
-            <h2 className="text-lg font-bold text-[#1d4237]">
+        <section className="mt-5 rounded-xl border border-line/15 bg-card p-4" aria-label="Deltagare">
+            <h2 className="text-lg font-bold text-ink">
                 Deltagare{roster && ` (${roster.participantCount})`}
             </h2>
             {error && (
                 <p role="alert" className="mt-3 text-red-700">{error}</p>
             )}
             {message && (
-                <p role="status" className="mt-3 text-[#235e4f]">{message}</p>
+                <p role="status" className="mt-3 text-ink">{message}</p>
             )}
             {isLoading && <p>Laddar deltagare...</p>}
             {roster?.members.length === 0 && (

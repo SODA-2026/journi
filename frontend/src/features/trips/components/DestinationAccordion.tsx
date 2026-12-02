@@ -92,7 +92,7 @@ export function DestinationAccordion({
     };
 
     return (
-        <div className="rounded-xl border border-[#d6e1d9] bg-white">
+        <div className="rounded-xl border border-line/15 bg-card">
             {/* ---- header (always visible) ---- */}
             <div className="flex items-stretch gap-2 px-3 py-2">
                 <button
@@ -101,23 +101,23 @@ export function DestinationAccordion({
                     aria-expanded={open}
                     aria-controls={panelId}
                     disabled={isRemoving}
-                    className="flex min-w-0 flex-1 items-center gap-3 rounded-lg px-1 py-1 text-left hover:bg-[#f8faf7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#235e4f]/40 disabled:cursor-not-allowed disabled:opacity-40"
+                    className="flex min-w-0 flex-1 items-center gap-3 rounded-lg px-1 py-1 text-left hover:bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:cursor-not-allowed disabled:opacity-40"
                 >
-                    <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#e7efea] text-sm font-semibold text-[#1d4237]">
+                    <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-sky/30 text-sm font-semibold text-ink">
                         {index + 1}
                     </span>
                     <span className="min-w-0">
                         <span className="block truncate">
-                            <span className="font-medium text-[#1d4237]">{destination.city}</span>
-                            <span className="text-[#526c62]">, {destination.country}</span>
+                            <span className="font-medium text-ink">{destination.city}</span>
+                            <span className="text-muted/70">, {destination.country}</span>
                         </span>
-                        <span className="block text-sm text-[#526c62]">
+                        <span className="block text-sm text-muted/70">
                             {headingFor(activities)}
                         </span>
                     </span>
 
                     <svg
-                        className={`ml-auto h-5 w-5 shrink-0 text-[#526c62] transition-transform duration-200 ${open ? "rotate-180" : ""}`}
+                        className={`ml-auto h-5 w-5 shrink-0 text-muted/70 transition-transform duration-200 ${open ? "rotate-180" : ""}`}
                         viewBox="0 0 24 24"
                         fill="none"
                         stroke="currentColor"
@@ -136,7 +136,7 @@ export function DestinationAccordion({
                         onClick={onMoveUp}
                         disabled={index === 0 || isRemoving}
                         aria-label={`Flytta ${destination.city} uppåt`}
-                        className="h-8 w-8 rounded-lg border border-[#9fb0aa] text-[#1d4237] transition hover:border-[#235e4f] hover:bg-[#e7efea] disabled:cursor-not-allowed disabled:opacity-40"
+                        className="h-8 w-8 rounded-lg border border-line/25 text-ink transition hover:border-primary hover:bg-sky/30 disabled:cursor-not-allowed disabled:opacity-40"
                     >
                         🠉
                     </button>
@@ -145,7 +145,7 @@ export function DestinationAccordion({
                         onClick={onMoveDown}
                         disabled={index === total - 1 || isRemoving}
                         aria-label={`Flytta ${destination.city} nedåt`}
-                        className="h-8 w-8 rounded-lg border border-[#9fb0aa] text-[#1d4237] transition hover:border-[#235e4f] hover:bg-[#e7efea] disabled:cursor-not-allowed disabled:opacity-40"
+                        className="h-8 w-8 rounded-lg border border-line/25 text-ink transition hover:border-primary hover:bg-sky/30 disabled:cursor-not-allowed disabled:opacity-40"
                     >
                         🠋
                     </button>
@@ -163,19 +163,19 @@ export function DestinationAccordion({
 
             {/* ---- panel (only when open) ---- */}
             {open && (
-                <div id={panelId} className="border-t border-[#d6e1d9] bg-white p-4 sm:p-5">
+                <div id={panelId} className="border-t border-line/15 bg-card p-4 sm:p-5">
                     {error && (
                         <p role="alert" className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
                             {error}
                         </p>
                     )}
 
-                    <h2 className="mb-3 text-lg font-bold text-[#1d4237]">Aktiviteter</h2>
+                    <h2 className="mb-3 text-lg font-bold text-ink">Aktiviteter</h2>
 
                     {loading && activities.length === 0 ? (
-                        <p className="text-sm text-[#1d4237]/70">Laddar aktiviteter...</p>
+                        <p className="text-sm text-muted/70">Laddar aktiviteter...</p>
                     ) : activities.length === 0 ? (
-                        <p className="rounded-lg border border-dashed border-[#9fb0aa] px-4 py-6 text-center text-sm text-[#526c62]">
+                        <p className="rounded-lg border border-dashed border-line/25 px-4 py-6 text-center text-sm text-muted/70">
                             Inga aktiviteter för {destination.city} än.
                         </p>
                     ) : (
@@ -204,7 +204,7 @@ export function DestinationAccordion({
                             <button
                                 type="button"
                                 onClick={() => setIsFormOpen(true)}
-                                className="rounded-lg border border-[#235e4f] px-4 py-2 text-sm font-medium text-[#235e4f] transition hover:bg-[#235e4f]/10"
+                                className="rounded-lg border border-primary px-4 py-2 text-sm font-medium text-ink transition hover:bg-primary/10"
                             >
                                 Lägg till aktivitet
                             </button>

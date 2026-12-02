@@ -18,10 +18,10 @@ export function LoginForm({ isModal = false, onClose, onSwitchToRegister }: Logi
     const navigate = useNavigate();
     const [error, setError] = useState("");
     const [pending, setPending] = useState(false);
-    const labelClass = isModal ? "font-medium text-[#1d4237]" : "font-medium text-[#606561]";
+    const labelClass = isModal ? "font-medium text-[#1d4237]" : "font-medium text-muted/70";
     const inputClass = isModal
         ? "border-amber-700/30 bg-white/60 text-[#1d4237] placeholder:text-[#1d4237]"
-        : "bg-transparent placeholder:text-[#949994]";
+        : "bg-transparent placeholder:text-muted/40";
 
     async function submit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -41,17 +41,17 @@ export function LoginForm({ isModal = false, onClose, onSwitchToRegister }: Logi
     }
 
     return (
-        <section className={isModal ? "px-6 py-6 font-corm text-[#1d4237] sm:px-10" : "min-h-screen bg-[#f4f7f3] px-6 pb-12 pt-40"}>
+        <section className={isModal ? "px-6 py-6 font-corm text-[#1d4237] sm:px-10" : "min-h-screen bg-canvas px-6 pb-12 pt-40"}>
             <form onSubmit={submit} className="mx-auto w-full max-w-sm">
-                <h1 className={`text-center font-play text-2xl font-bold text-[#1d4237] ${isModal ? "mt-2" : ""}`}>Logga in</h1>
-                <p className={`mb-6 mt-2 text-center ${isModal ? "text-[#1d4237]" : "text-[#606561]"}`}>Ditt nästa äventyr väntar.</p>
+                <h1 className={`text-center font-play text-2xl font-bold text-ink ${isModal ? "mt-2" : ""}`}>Logga in</h1>
+                <p className={`mb-6 mt-2 text-center ${isModal ? "text-[#1d4237]" : "text-muted/70"}`}>Ditt nästa äventyr väntar.</p>
                 <fieldset disabled={pending} className="flex min-w-0 flex-col gap-4">
                     <div className="flex flex-col gap-3">
                         <label htmlFor="login-email" className={labelClass}>E-post</label>
                         <input
                             id="login-email" name="email" type="email" autoComplete="username"
                             defaultValue={devEmail} required placeholder="namn@exempel.se"
-                            className={`h-12 w-full min-w-0 rounded-[10px] px-4 text-base focus:outline-2 focus:outline-[#235e4f] ${inputClass}`}
+                            className={`h-12 w-full min-w-0 rounded-[10px] px-4 text-base focus:outline-2 focus:outline-primary ${inputClass}`}
                         />
                     </div>
                     <div className="flex flex-col gap-3">
@@ -59,17 +59,17 @@ export function LoginForm({ isModal = false, onClose, onSwitchToRegister }: Logi
                         <PasswordInput
                             id="login-password" name="password" autoComplete="current-password"
                             defaultValue={devPassword} required placeholder="Ange ditt lösenord"
-                            className={`h-12 rounded-[10px] px-4 text-base focus:outline-2 focus:outline-[#235e4f] ${inputClass}`}
+                            className={`h-12 rounded-[10px] px-4 text-base focus:outline-2 focus:outline-primary ${inputClass}`}
                         />
                     </div>
-                    <Link to="/forgot-password" onClick={onClose} className={`self-end hover:underline ${isModal ? "text-[#1d4237]" : "text-[#365f53]"}`}>Glömt lösenord?</Link>
-                    <button type="submit" className="mt-1 h-14 w-full rounded-[10px] bg-[#365f53] px-4 text-lg text-white hover:bg-[#235e4f] disabled:opacity-50">
+                    <Link to="/forgot-password" onClick={onClose} className={`self-end hover:underline ${isModal ? "text-[#1d4237]" : "text-primary-strong"}`}>Glömt lösenord?</Link>
+                    <button type="submit" className={`mt-1 h-14 w-full rounded-[10px] px-4 text-lg text-white disabled:opacity-50 ${isModal ? "bg-[#365f53] hover:bg-[#235e4f]" : "bg-primary-strong hover:bg-primary"}`}>
                         {pending ? "Loggar in…" : "Logga in"}
                     </button>
                 </fieldset>
                 {error && <p role="alert" className="mt-3 text-red-700">{error}</p>}
                 <p className="mt-4 text-center">Inget konto? {onSwitchToRegister ? (
-                    <button type="button" onClick={onSwitchToRegister} className={`font-medium hover:underline ${isModal ? "text-[#1d4237]" : "text-[#365f53]"}`}>Skapa konto</button>
+                    <button type="button" onClick={onSwitchToRegister} className={`font-medium hover:underline ${isModal ? "text-[#1d4237]" : "text-primary-strong"}`}>Skapa konto</button>
                 ) : (
                     <Link to="/register" className="font-medium hover:underline">Skapa konto</Link>
                 )}</p>

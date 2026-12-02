@@ -39,7 +39,7 @@ export function AddToTripModal({
 
     return (
         <div className="fixed inset-0 flex items-center justify-center bg-black/50">
-            <div className="w-full max-w-md rounded-xl bg-white p-6">
+            <div className="w-full max-w-md rounded-xl bg-card p-6">
                 <h2 className="mb-4 text-xl font-bold">
                     Lägg till {itemType === "city" ? "stad" : "plats"} i resa
                 </h2>
@@ -50,7 +50,7 @@ export function AddToTripModal({
 
                         <Link
                             to="/trips/new"
-                            className="inline-block rounded bg-[#235e4f] px-4 py-2 text-white"
+                            className="inline-block rounded bg-primary px-4 py-2 text-white"
                         >
                             Skapa resa
                         </Link>
@@ -82,7 +82,7 @@ export function AddToTripModal({
                         <button
                             type="button"
                             disabled={!selectedTripId || isLoading}
-                            className="mt-4 w-full rounded-lg bg-[#235e4f] px-4 py-2 text-white disabled:opacity-50"
+                            className="mt-4 w-full rounded-lg bg-primary px-4 py-2 text-white disabled:opacity-50"
                             onClick={async () => {
                                 if (!selectedTripId) return;
 
@@ -109,7 +109,7 @@ export function AddToTripModal({
                         </button>
 
                         {success && (
-                            <p className="text-green-600">
+                            <p className="text-ink">
                                 Har lagts till i resan.
                             </p>
                         )}

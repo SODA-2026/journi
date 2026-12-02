@@ -65,7 +65,7 @@ export function TripNotes({ tripId, tripOwnerId, onChanged }: TripNotesProps) {
     }
 
     if (isLoading) {
-        return <p className="text-sm text-[#526c62]">Laddar anteckningar...</p>;
+        return <p className="text-sm text-muted/70">Laddar anteckningar...</p>;
     }
 
     if (error) {
@@ -82,7 +82,7 @@ export function TripNotes({ tripId, tripOwnerId, onChanged }: TripNotesProps) {
     return (
         <section>
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-                <p className="text-sm text-[#526c62]">
+                <p className="text-sm text-muted/70">
                     {notes.length === 0
                         ? "Spara idéer och påminnelser för resan."
                         : `${notes.length} ${notes.length === 1 ? "anteckning" : "anteckningar"}`}
@@ -90,7 +90,7 @@ export function TripNotes({ tripId, tripOwnerId, onChanged }: TripNotesProps) {
                 <button
                     type="button"
                     onClick={() => setIsFormVisible((visible) => !visible)}
-                    className="rounded-lg border border-[#235e4f] px-4 py-2 text-sm font-medium text-[#235e4f] transition hover:bg-[#235e4f]/10"
+                    className="rounded-lg border border-primary px-4 py-2 text-sm font-medium text-ink transition hover:bg-primary/10"
                 >
                     {isFormVisible ? "Avbryt" : "Lägg till anteckning"}
                 </button>

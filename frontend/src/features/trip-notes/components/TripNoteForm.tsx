@@ -37,11 +37,11 @@ export function TripNoteForm({ tripId, onCreated }: TripNoteFormProps) {
     return (
         <form
             onSubmit={handleSubmit}
-            className="mb-4 flex flex-col gap-2 rounded-xl border border-[#9fb0aa] bg-[#f8faf7] p-4"
+            className="mb-4 flex flex-col gap-2 rounded-xl border border-line/25 bg-canvas p-4"
         >
             <label
                 htmlFor="trip-note-content"
-                className="text-sm font-medium text-[#1d4237]"
+                className="text-sm font-medium text-ink"
             >
                 Ny anteckning
             </label>
@@ -53,13 +53,13 @@ export function TripNoteForm({ tripId, onCreated }: TripNoteFormProps) {
                 required
                 rows={4}
                 placeholder="Skriv en anteckning..."
-                className="w-full resize-y rounded-lg border border-[#9fb0aa] bg-white px-3 py-2 text-base text-[#1d4237] focus:border-[#235e4f] focus:outline-none focus:ring-2 focus:ring-[#235e4f]/20 disabled:opacity-60"
+                className="w-full resize-y rounded-lg border border-line/25 bg-card px-3 py-2 text-base text-ink focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 disabled:opacity-60"
             />
             <div>
                 <button
                     type="submit"
                     disabled={isSaving || !content.trim()}
-                    className="rounded-lg bg-[#235e4f] px-4 py-2 text-white hover:bg-[#1d4237] disabled:cursor-not-allowed disabled:opacity-50"
+                    className="rounded-lg bg-primary px-4 py-2 text-white hover:bg-primary-strong disabled:cursor-not-allowed disabled:opacity-50"
                 >
                     {isSaving ? "Sparar..." : "Spara anteckning"}
                 </button>

@@ -106,12 +106,12 @@ export function UpdateTripModal({
     if (!isOpen) return null;
 
     const inputClass =
-        "w-full rounded-lg border border-[#9fb0aa] bg-white px-4 py-2.5 text-[#1d4237] focus:border-[#235e4f] focus:outline-none focus:ring-2 focus:ring-[#235e4f]/20";
-    const labelClass = "text-sm font-medium text-[#1d4237]";
+        "w-full rounded-lg border border-line/25 bg-card px-4 py-2.5 text-ink focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20";
+    const labelClass = "text-sm font-medium text-ink";
 
     return (
         <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-[#173c31]/60 p-4"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-ink/60 p-4"
             onClick={onClose}
         >
             <div
@@ -119,16 +119,16 @@ export function UpdateTripModal({
                 aria-modal="true"
                 aria-labelledby="edit-trip-title"
                 onClick={(e) => e.stopPropagation()}
-                className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-[#d6e1d9] bg-white shadow-xl"
+                className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-line/15 bg-card shadow-xl"
             >
-                <div className="flex items-start justify-between gap-4 border-b border-[#d6e1d9] bg-[#f8faf7] px-5 py-5 sm:px-6">
+                <div className="flex items-start justify-between gap-4 border-b border-line/15 bg-canvas px-5 py-5 sm:px-6">
                     <div>
-                        <p className="mb-1 text-xs font-medium uppercase tracking-wide text-[#526c62]">
+                        <p className="mb-1 text-xs font-medium uppercase tracking-wide text-muted/70">
                             Resedetaljer
                         </p>
                         <h2
                             id="edit-trip-title"
-                            className="text-xl font-bold text-[#1d4237]"
+                            className="text-xl font-bold text-ink"
                         >
                             Redigera resa
                         </h2>
@@ -137,7 +137,7 @@ export function UpdateTripModal({
                         type="button"
                         onClick={onClose}
                         aria-label="Stäng"
-                        className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#d6e1d9] text-xl text-[#526c62] transition hover:border-[#9fb0aa] hover:text-[#1d4237]"
+                        className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-line/15 text-xl text-muted/70 transition hover:border-line/25 hover:text-ink"
                     >
                         ×
                     </button>
@@ -145,7 +145,7 @@ export function UpdateTripModal({
 
                 <div className="px-5 py-5 sm:px-6">
                     {isLoading ? (
-                        <p className="text-[#526c62]">Laddar resa...</p>
+                        <p className="text-muted/70">Laddar resa...</p>
                     ) : error ? (
                         <p
                             role="alert"
@@ -220,17 +220,17 @@ export function UpdateTripModal({
                                 </p>
                             )}
 
-                            <div className="flex flex-wrap items-center justify-end gap-3 border-t border-[#d6e1d9] pt-5">
+                            <div className="flex flex-wrap items-center justify-end gap-3 border-t border-line/15 pt-5">
                                 <button
                                     type="button"
                                     onClick={onClose}
-                                    className="rounded-lg border border-[#9fb0aa] px-4 py-2 text-sm font-medium text-[#1d4237] transition hover:border-[#235e4f] hover:bg-[#f8faf7]"
+                                    className="rounded-lg border border-line/25 px-4 py-2 text-sm font-medium text-ink transition hover:border-primary hover:bg-canvas"
                                 >
                                     Avbryt
                                 </button>
                                 <button
                                     type="submit"
-                                    className="rounded-lg bg-[#235e4f] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#1d4237]"
+                                    className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white transition hover:bg-primary-strong"
                                 >
                                     Spara ändringar
                                 </button>

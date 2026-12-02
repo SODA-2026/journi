@@ -23,7 +23,7 @@ export function PasswordInput({ id, className = "", disabled, visible, onToggleV
                 aria-controls={inputId}
                 disabled={disabled}
                 onClick={onToggleVisibility ?? (() => setLocalVisible(value => !value))}
-                className="absolute right-1 inline-flex h-10 w-10 items-center justify-center rounded text-[#526c62] hover:bg-[#e7efea] focus-visible:outline-2 focus-visible:outline-[#235e4f] disabled:opacity-50"
+                className="absolute right-1 inline-flex h-10 w-10 items-center justify-center rounded text-muted/70 hover:bg-ink/10 focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-50"
             >
                 {isVisible ? <Eye size={20} aria-hidden="true" /> : <EyeOff size={20} aria-hidden="true" />}
             </button>
