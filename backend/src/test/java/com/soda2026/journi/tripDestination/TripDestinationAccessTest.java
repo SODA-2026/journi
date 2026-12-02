@@ -30,8 +30,7 @@ class TripDestinationAccessTest {
     private final TripActivityRepository tripActivities = mock(TripActivityRepository.class);
     private final TripDestinationService service = new TripDestinationService(
             repository, entityManager, new TripDestinationMapper(), new TripAccessService(trips, members),
-            tripActivities
-    );
+            tripActivities, org.mockito.Mockito.mock(com.soda2026.journi.tripEvent.TripEventService.class));
     private final CreateTripDestinationRequest request = new CreateTripDestinationRequest(4L, 0);
     private final Long userId = 7L;
 

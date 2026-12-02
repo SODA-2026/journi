@@ -11,6 +11,8 @@
  import org.springframework.web.bind.annotation.*;
 
  import java.util.List;
+ import java.util.Map;
+ import org.springframework.web.server.ResponseStatusException;
  import com.soda2026.journi.security.UserPrincipal;
  import org.springframework.security.core.annotation.AuthenticationPrincipal;
 
@@ -19,8 +21,10 @@
  public class TripController {
 
      private final TripService tripService;
+     private final TripOwnershipService ownership;
 
-     public TripController(TripService tripService) {
+     public TripController(TripService tripService, TripOwnershipService ownership) {
+         this.ownership = ownership;
          this.tripService = tripService;
      }
 
@@ -40,6 +44,12 @@
          return ResponseEntity.noContent().build();
      }
 
+     @PostMapping("/{tripId}/claim-ownership")
+     @ResponseStatus(HttpStatus.NO_CONTENT)
+     public void claimOwnership(@PathVariable Long tripId, @AuthenticationPrincipal UserPrincipal user) {
+         ownership.claimOwnership(tripId, user.getId());
+     }
+
      @GetMapping("/mine/{tripId}")
      public ResponseEntity<TripInfoDTO> getTripInfo(@AuthenticationPrincipal UserPrincipal user, @PathVariable Long tripId){
          return ResponseEntity.ok(tripService.getTripInfo(tripId, user.getId()));
@@ -48,6 +58,12 @@
      @PutMapping("/mine/{tripId}")
      public ResponseEntity<UpdateTripResponseDTO> updateTrip(@Valid @RequestBody UpdateTripRequestDTO dto, @AuthenticationPrincipal UserPrincipal user, @PathVariable Long tripId){
          return ResponseEntity.ok(tripService.updateTrip(tripId, user.getId(), dto));
+     }
+
+     @ExceptionHandler(ResponseStatusException.class)
+     public ResponseEntity<Map<String, String>> requestFailed(ResponseStatusException exception) {
+         return ResponseEntity.status(exception.getStatusCode()).body(Map.of("message",
+                 exception.getReason() == null ? "Kunde inte uppdatera resan." : exception.getReason()));
      }
 
  }

@@ -49,34 +49,42 @@ export function InviteUserForm({ tripId, onSent }: InviteUserFormProps) {
     }
 
     return (
-        <section className="my-6 rounded-xl border border-[#9fb0aa] bg-white p-5">
-            <h3 className="mb-3 text-lg font-bold text-[#1d4237]">Bjud in till resan</h3>
-            <form onSubmit={handleSubmit} className="flex flex-wrap items-end gap-3">
-                <label className="flex flex-col gap-1.5 text-base text-[#1d4237]">
-                    E-postadress till en registrerad användare
-                    <input
-                        type="email"
-                        required
-                        value={email}
-                        disabled={submitting}
-                        onChange={handleEmailChange}
-                        className="w-full rounded-lg border border-[#9fb0aa] bg-white px-3 py-2 text-base text-[#1d4237] focus:border-[#235e4f] focus:outline-none focus:ring-2 focus:ring-[#235e4f]/20"
-                    />
+        <div className="flex flex-col gap-2">
+            <form
+                onSubmit={handleSubmit}
+                className="flex flex-col gap-2 sm:flex-row sm:items-start"
+            >
+                <label htmlFor={`invite-email-${tripId}`} className="sr-only">
+                    E-postadress
                 </label>
+                <input
+                    id={`invite-email-${tripId}`}
+                    type="email"
+                    required
+                    placeholder="E-postadress"
+                    value={email}
+                    disabled={submitting}
+                    onChange={handleEmailChange}
+                    className="min-w-0 flex-1 rounded-lg border border-[#9fb0aa] bg-white px-3 py-2 text-sm text-[#1d4237] focus:border-[#235e4f] focus:outline-none focus:ring-2 focus:ring-[#235e4f]/20"
+                />
                 <button
                     type="submit"
                     disabled={submitting}
-                    className="rounded-lg bg-[#235e4f] px-5 py-2.5 text-base text-white hover:bg-[#1d4237] disabled:cursor-not-allowed disabled:opacity-60"
+                    className="shrink-0 rounded-lg bg-[#235e4f] px-3 py-2 text-sm font-medium text-white hover:bg-[#1d4237] disabled:cursor-not-allowed disabled:opacity-60"
                 >
                     {submitting ? "Skickar…" : "Skicka inbjudan"}
                 </button>
             </form>
             {successMessage && (
-                <p role="status" className="mt-3 text-sm text-[#1d4237]">{successMessage}</p>
+                <p role="status" className="text-sm text-[#1d4237]">
+                    {successMessage}
+                </p>
             )}
             {submitError && (
-                <p role="alert" className="mt-3 text-sm text-red-700">{submitError}</p>
+                <p role="alert" className="text-sm text-red-700">
+                    {submitError}
+                </p>
             )}
-        </section>
+        </div>
     );
 }

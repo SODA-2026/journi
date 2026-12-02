@@ -7,18 +7,16 @@ import type {
 import { validate } from "../../activities/ActivityValidation";
 import { createActivity } from "../ActivitiesApi";
 import { ApiError } from "../../../api/ApiClient";
-
-interface DestinationOption {
-    id: number;
-    label: string;
-}
+import type { DestinationOption } from "../../trips/trips";
 
 interface ActivityFormProps {
     tripId: number;
     destinations: DestinationOption[];
     onCreated?: (activity: ActivityResponse) => void;
-    tripStartDate?: string; 
+    tripStartDate?: string;
     tripEndDate?: string;
+    defaultDestinationId?: number;
+    onCancel?: () => void;
 }
 
 const emptyForm: ActivityFormData = {
@@ -29,15 +27,21 @@ const emptyForm: ActivityFormData = {
     description: "",
 };
 
+const inputClass =
+    "w-full rounded-lg border border-[#9fb0aa] bg-white px-3 py-2 text-base text-[#1d4237] focus:border-[#235e4f] focus:outline-none focus:ring-2 focus:ring-[#235e4f]/20";
+
 export function ActivityForm({
     tripId,
     destinations,
     onCreated,
     tripStartDate,
-    tripEndDate
+    tripEndDate,
+    defaultDestinationId,
+    onCancel,
 }: ActivityFormProps) {
     const [formData, setFormData] = useState<ActivityFormData>({
         ...emptyForm,
+        tripDestinationId: defaultDestinationId ?? 0,
     });
     const [errors, setErrors] = useState<ActivityFormErrors>({});
     const [submitting, setSubmitting] = useState(false);
@@ -120,7 +124,8 @@ export function ActivityForm({
                         Lägg till aktivitet
                     </legend>
 
-                    <div className="flex flex-col gap-1.5">
+                    <div className="grid gap-4 sm:grid-cols-2">
+                    <div className="flex flex-col gap-1.5 sm:col-span-2">
                         <label
                             htmlFor="tripDestinationId"
                             className="text-base text-[#1d4237]"
@@ -132,9 +137,9 @@ export function ActivityForm({
                             id="tripDestinationId"
                             value={formData.tripDestinationId}
                             onChange={handleChange}
-                            className="w-full rounded-lg border border-[#9fb0aa] bg-white px-3 py-2 text-base text-[#1d4237] focus:border-[#235e4f] focus:outline-none focus:ring-2 focus:ring-[#235e4f]/20"
+                            className={inputClass}
                         >
-                            <option value={0}>Select your destination</option>
+                            <option value={0}>Välj destination</option>
                             {destinations.map((d) => (
                                 <option key={d.id} value={d.id}>
                                     {d.label}
@@ -152,9 +157,9 @@ export function ActivityForm({
                         )}
                     </div>
 
-                    <div className="flex flex-col gap-1.5">
+                    <div className="flex flex-col gap-1.5 sm:col-span-2">
                         <label htmlFor="name" className="text-base text-[#1d4237]">
-                            Name
+                            Namn
                         </label>
                         <input
                             type="text"
@@ -162,7 +167,7 @@ export function ActivityForm({
                             id="name"
                             value={formData.name}
                             onChange={handleChange}
-                            className="w-full rounded-lg border border-[#9fb0aa] bg-white px-3 py-2 text-base text-[#1d4237] focus:border-[#235e4f] focus:outline-none focus:ring-2 focus:ring-[#235e4f]/20"
+                            className={inputClass}
                         />
 
                         {errors.name && (
@@ -178,7 +183,7 @@ export function ActivityForm({
                             htmlFor="activityDate"
                             className="text-base text-[#1d4237]"
                         >
-                            Date
+                            Datum
                         </label>
                         <input
                             type="date"
@@ -188,7 +193,7 @@ export function ActivityForm({
                             max={tripEndDate}
                             value={formData.activityDate}
                             onChange={handleChange}
-                            className="w-full rounded-lg border border-[#9fb0aa] bg-white px-3 py-2 text-base text-[#1d4237] focus:border-[#235e4f] focus:outline-none focus:ring-2 focus:ring-[#235e4f]/20"
+                            className={inputClass}
                         />
                         {errors.activityDate && (
                             <p id="activityDate-error" className="text-sm text-red-700">
@@ -202,7 +207,7 @@ export function ActivityForm({
                             htmlFor="startTime"
                             className="text-base text-[#1d4237]"
                         >
-                            Time (optional)
+                            Tid (valfritt)
                         </label>
                         <input
                             type="time"
@@ -210,7 +215,7 @@ export function ActivityForm({
                             id="startTime"
                             value={formData.startTime}
                             onChange={handleChange}
-                            className="w-full rounded-lg border border-[#9fb0aa] bg-white px-3 py-2 text-base text-[#1d4237] focus:border-[#235e4f] focus:outline-none focus:ring-2 focus:ring-[#235e4f]/20"
+                            className={inputClass}
                         />
                         {errors.startTime && (
                             <p id="startTime-error" className="text-sm text-red-700">
@@ -219,12 +224,12 @@ export function ActivityForm({
                         )}
                     </div>
 
-                    <div className="flex flex-col gap-1.5">
+                    <div className="flex flex-col gap-1.5 sm:col-span-2">
                         <label
                             htmlFor="description"
                             className="text-base text-[#1d4237]"
                         >
-                            Description (optional)
+                            Beskrivning (valfritt)
                         </label>
                         <textarea
                             name="description"
@@ -232,7 +237,7 @@ export function ActivityForm({
                             rows={3}
                             value={formData.description}
                             onChange={handleChange}
-                            className="w-full resize-y rounded-lg border border-[#9fb0aa] bg-white px-3 py-2 text-base text-[#1d4237] focus:border-[#235e4f] focus:outline-none focus:ring-2 focus:ring-[#235e4f]/20"
+                            className={`${inputClass} resize-y`}
                         />
                         {errors.description && (
                             <p id="description-error" className="text-sm text-red-700">
@@ -240,14 +245,27 @@ export function ActivityForm({
                             </p>
                         )}
                     </div>
+                    </div>
 
-                    <button
-                        type="submit"
-                        disabled={submitting}
-                        className="w-full rounded-lg bg-[#235e4f] px-5 py-2.5 text-base text-white hover:bg-[#1d4237] disabled:cursor-not-allowed disabled:opacity-60 sm:w-fit"
-                    >
-                        {submitting ? "Adding..." : "Add activity"}
-                    </button>
+                    <div className="flex flex-wrap gap-2">
+                        <button
+                            type="submit"
+                            disabled={submitting}
+                            className="w-full rounded-lg bg-[#235e4f] px-5 py-2.5 text-base text-white hover:bg-[#1d4237] disabled:cursor-not-allowed disabled:opacity-60 sm:w-fit"
+                        >
+                            {submitting ? "Lägger till..." : "Lägg till aktivitet"}
+                        </button>
+                        {onCancel && (
+                            <button
+                                type="button"
+                                onClick={onCancel}
+                                disabled={submitting}
+                                className="w-full rounded-lg border border-[#9fb0aa] px-5 py-2.5 text-base text-[#1d4237] hover:border-[#235e4f] disabled:cursor-not-allowed disabled:opacity-60 sm:w-fit"
+                            >
+                                Avbryt
+                            </button>
+                        )}
+                    </div>
                 </fieldset>
 
                 {submitError && (

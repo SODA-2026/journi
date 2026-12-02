@@ -22,8 +22,7 @@ class TripDestinationServiceTest {
     private final EntityManager entityManager = mock(EntityManager.class);
     private final TripDestinationService service = new TripDestinationService(
             repository, entityManager, new TripDestinationMapper(),
-            mock(TripAccessService.class), tripActivityRepository
-    );
+            mock(TripAccessService.class), tripActivityRepository, org.mockito.Mockito.mock(com.soda2026.journi.tripEvent.TripEventService.class));
 
     @Test
     void deletesDestinationAndItsActivitiesAndCompactsOrder() {
