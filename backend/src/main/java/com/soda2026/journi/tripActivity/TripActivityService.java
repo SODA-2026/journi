@@ -53,25 +53,30 @@
      }
 
 
-     public List<TripActivityResponseDTO> findAll() {
-         return mapper.toDtos(repository.findAll());
-     }
 
      @Transactional(readOnly = true)
-     public TripActivityResponseDTO findById(Long id) {
-         return mapper.toDto(repository.findById(id)
-                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Activity not found")));
-         //      .orElseThrow(() -> new ResourceNotFoundExeption("Aktiviteten hittades inte.")));
+     public TripActivityResponseDTO findById(Long id, Long userId) {
+         TripActivityModel activity = repository.findById(id)
+                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Activity not found"));
 
+         tripAccessService.requireTripOwnerOrMember(tripIdOf(activity), userId);
+
+         return mapper.toDto(activity);
+
+     }
+
+     private Long tripIdOf(TripActivityModel activityModel) {
+
+         return activityModel.getTripDestination().getTrip().getId();
      }
 
 
      @Transactional
      public TripActivityResponseDTO createActivity(Long tripId, TripActivityRequestDTO request, Long userId){
+         tripAccessService.requireTripOwnerOrMember(tripId, userId);
          TripDestinationModel destination = tripDestinationRepository
                  .findByIdAndTrip_Id(request.tripDestinationId(), tripId)
                  .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Destination not found for this trip" ));
-//                 .orElseThrow(() -> new ResourceNotFoundExeption("Resmålet hittades inte för den här resan"));
 
          validateActivityDate(destination.getTrip(), request.activityDate());
 
@@ -125,10 +130,11 @@
          return mapper.toDto(saved);
      }
 
-     @Transactional
-     public  List<TripActivityResponseDTO> getActivityForDestination(Long tripId, Long tripDestinationId){
+     @Transactional(readOnly = true)
+     public  List<TripActivityResponseDTO> getActivityForDestination(Long tripId, Long tripDestinationId, Long userId){
+         tripAccessService.requireTripOwnerOrMember(tripId, userId);
+
          if(!tripDestinationRepository.existsByIdAndTrip_Id(tripDestinationId, tripId)){
-//             throw new ResourceNotFoundException("Resmålet hittades inte för den här resan");
              throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Destination not found for this trip");
          }
          return mapper.toDtos(
@@ -139,15 +145,29 @@
      public void delete(Long id, Long userId) {
          TripActivityModel activity = repository.findById(id)
                  .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Activity not found"));
-         tripAccessService.requireTripOwnerOrMember(
-                 activity.getTripDestination().getTrip().getId(), userId);
-         tripEventService.recordEvent(activity.getTripDestination().getTrip().getId(), id, activity.getName(), TripEventType.ACTIVITY_DELETED, userId);
+
+         Long tripId = tripIdOf(activity);
+         TripModel trip = tripAccessService.requireTripOwnerOrMember(tripId, userId);
+
+         // Tillfälligt regel tills KAN-91 är klart: skaparen eller resans ägare.
+         // När beslut är taget ändras bara villkoret nedan
+         // createdBy kan vara null på gamla rader, då kan bara ägaren ta bort.
+         boolean isCreator = activity.getCreatedBy() != null
+                 && userId.equals(activity.getCreatedBy().getId());
+         boolean isOwner = trip.getOwnerId().equals(userId);
+
+         if(!isCreator && !isOwner) {
+             throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+                     "You are not allowed to delete this activity");
+         }
+
          repository.deleteById(id);
      }
 
     @Transactional
      public void addPlaceToActivity(Long tripId, AddPlaceActivityDTO request, Long userId) {
-        PlaceModel place = placeRepository.findById(request.placeId())
+        tripAccessService.requireTripOwnerOrMember(tripId, userId);
+         PlaceModel place = placeRepository.findById(request.placeId())
                 .orElseThrow(() ->
                         new ResponseStatusException(
                                 HttpStatus.NOT_FOUND,
