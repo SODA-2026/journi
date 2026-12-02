@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useId } from "react";
 import { divIcon, type LatLngTuple } from "leaflet";
-import { ArrowRight, Map as MapIcon, MapPin } from "lucide-react";
 import { MapContainer, Marker, Polyline, TileLayer, useMap } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 
@@ -95,22 +94,15 @@ export function TripMap({ stops, title = "Din resrutt", description }: {
     return (
         <section
             aria-labelledby={headingId}
-            className="flex flex-1 flex-col min-w-0 rounded-3xl border border-[#e1e5de] bg-white/70 p-4 sm:p-5"
+            className="flex flex-1 flex-col min-w-0 rounded-2xl border border-[#e1e5de] bg-white/70 p-4 sm:p-5"
         >
-            <header className="mb-4 flex items-center gap-3">
-                <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-[#e8f0dd] text-[#134c38]">
-                    <MapIcon size={24} aria-hidden="true" />
-                </span>
-                <div>
-                    <h2 id={headingId} className="text-xl font-bold text-[#134c38]">{title}</h2>
-                    {description && <p className="mt-1 text-sm text-[#526c62]">{description}</p>}
-                </div>
-            </header>
+            <h2 id={headingId} className="sr-only">{title}</h2>
+            {description && <p className="mb-2 text-sm text-[#526c62]">{description}</p>}
             <MapContainer
                 center={europeCenter}
                 zoom={europeZoom}
                 scrollWheelZoom={false}
-                className="isolate z-0 h-72 w-full rounded-2xl bg-[#e8f0dd] sm:h-96 lg:h-auto lg:min-h-[530px] lg:flex-1"
+                className={`isolate z-0 w-full rounded-2xl bg-[#e8f0dd] lg:h-auto lg:flex-1 ${stops.length === 0 ? "h-64 sm:h-80 lg:min-h-[400px]" : "h-72 sm:h-96 lg:min-h-[530px]"}`}
             >
                 <TileLayer
                     url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -127,19 +119,6 @@ export function TripMap({ stops, title = "Din resrutt", description }: {
                     <Marker key={`${marker.id}:${marker.label}`} position={marker.position} icon={marker.icon} title={marker.label} />
                 ))}
             </MapContainer>
-            {stops.length > 0 && (
-                <div className="mt-4 overflow-x-auto rounded-2xl bg-[#e8f0dd] px-4 py-3">
-                    <ol aria-label="Resruttens stopp" className="flex w-max min-w-full items-center justify-center gap-3 text-sm font-semibold text-[#134c38] sm:gap-5">
-                        {stops.map((stop, index) => (
-                            <li key={stop.id} className="flex items-center gap-2 whitespace-nowrap">
-                                {index > 0 && <ArrowRight size={17} className="mr-1" aria-hidden="true" />}
-                                <MapPin size={17} aria-hidden="true" />
-                                {stop.name}
-                            </li>
-                        ))}
-                    </ol>
-                </div>
-            )}
             {markers.length < stops.length && (
                 <p className="mt-3 text-sm text-[#526c62]" role="status">
                     Koordinater saknas för några av dina destinationer.

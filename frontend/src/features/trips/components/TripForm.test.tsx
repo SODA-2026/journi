@@ -10,6 +10,14 @@ import { getCityById } from "../../explore/ExploreApi";
 vi.mock("../TripFetch", () => ({ createTrip: vi.fn() }));
 vi.mock("../../destinations/DestinationApi", () => ({ getCities: vi.fn(), getCountries: vi.fn() }));
 vi.mock("../../explore/ExploreApi", () => ({ getCityById: vi.fn() }));
+// jsdom exposes the dialog element but does not implement its top-layer methods.
+if (!HTMLDialogElement.prototype.showModal) {
+    Object.defineProperties(HTMLDialogElement.prototype, {
+        showModal: { value(this: HTMLDialogElement) { this.open = true; }, configurable: true },
+        close: { value(this: HTMLDialogElement) { this.open = false; }, configurable: true },
+    });
+}
+
 beforeEach(() => {
     vi.mocked(getCountries).mockResolvedValue([{ countryId: 1, name: "Italien" }]);
     vi.mocked(getCities).mockResolvedValue([{ id: 11, countryId: 1, name: "Rom" }, { id: 12, countryId: 1, name: "Florens" }]);
@@ -36,21 +44,23 @@ it("creates the trip with destinations in the chosen order and resets the form",
     expect(screen.getByRole("button", { name: "Lägg till destination" })).toBeDisabled();
     await addCity("Rom");
     await addCity("Florens");
-    fireEvent.click(screen.getByRole("button", { name: "Flytta Florens uppåt" }));
+    fireEvent.click(within(screen.getByRole("button", { name: "Florens" }).closest("li")!).getByRole("button", { name: "Flytta upp" }));
     const items = within(screen.getByRole("list", { name: "Resplan" })).getAllByRole("listitem");
     expect(items[0]).toHaveTextContent("Florens, Italien");
     expect(items[1]).toHaveTextContent("Rom, Italien");
-    fireEvent.change(screen.getByLabelText("Titel"), { target: { value: "  Italienresa  " } });
+    fireEvent.change(screen.getByLabelText("Resans namn"), { target: { value: "  Italienresa  " } });
     const start = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
     const end = new Date(Date.now() + 35 * 86400000).toISOString().slice(0, 10);
     fireEvent.change(screen.getByLabelText("Startdatum"), { target: { value: start } });
     fireEvent.change(screen.getByLabelText("Slutdatum"), { target: { value: end } });
     fireEvent.click(screen.getByRole("button", { name: "Skapa resa" }));
-    expect(await screen.findByText('Resan "Italienresa" har skapats.')).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Öppna resan" })).toHaveAttribute("href", "/trips/42");
+    const dialog = await screen.findByRole("dialog", { name: 'Resan "Italienresa" har skapats.' });
+    expect(within(dialog).getByRole("link", { name: "Öppna resan" })).toHaveAttribute("href", "/trips/42");
+    fireEvent.click(within(dialog).getByRole("button", { name: "Stäng" }));
+    expect(dialog).not.toBeInTheDocument();
     expect(createTrip).toHaveBeenCalledOnce();
     expect(vi.mocked(createTrip).mock.calls[0][0]).toMatchObject({ title: "Italienresa", startDate: start, endDate: end, destinations: [{ cityId: 12 }, { cityId: 11 }] });
-    expect(screen.getByLabelText("Titel")).toHaveValue("");
+    expect(screen.getByLabelText("Resans namn")).toHaveValue("");
     expect(screen.queryByRole("list", { name: "Resplan" })).not.toBeInTheDocument();
     expect(screen.getByLabelText("Stad")).toBeDisabled();
 });
@@ -59,20 +69,20 @@ it("moves a destination down and removes a destination", async () => {
     render(<MemoryRouter><TripForm /></MemoryRouter>);
     await addCity("Rom");
     await addCity("Florens");
-    fireEvent.click(screen.getByRole("button", { name: "Flytta Rom nedåt" }));
+    fireEvent.click(within(screen.getByRole("button", { name: "Rom" }).closest("li")!).getByRole("button", { name: "Flytta ner" }));
     const rows = within(screen.getByRole("list", { name: "Resplan" })).getAllByRole("listitem");
     expect(rows[0]).toHaveTextContent("Florens, Italien");
-    fireEvent.click(screen.getByRole("button", { name: "Ta bort Florens" }));
+    fireEvent.click(within(rows[0]).getByRole("button", { name: "Ta bort" }));
     expect(within(screen.getByRole("list", { name: "Resplan" })).getAllByRole("listitem")).toHaveLength(1);
-    expect(screen.getByRole("button", { name: "Flytta Rom uppåt" })).toBeDisabled();
-    expect(screen.getByRole("button", { name: "Flytta Rom nedåt" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Flytta upp" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Flytta ner" })).toBeDisabled();
     expect(createTrip).not.toHaveBeenCalled();
 });
 
 it("keeps field errors associated with the inputs and does not send an invalid trip", () => {
     render(<MemoryRouter><TripForm /></MemoryRouter>);
     fireEvent.click(screen.getByRole("button", { name: "Skapa resa" }));
-    for (const label of ["Titel", "Startdatum", "Slutdatum"]) {
+    for (const label of ["Resans namn", "Startdatum", "Slutdatum"]) {
         expect(screen.getByLabelText(label)).toHaveAttribute("aria-invalid", "true");
         expect(screen.getByLabelText(label)).toHaveAccessibleDescription();
     }
@@ -81,7 +91,7 @@ it("keeps field errors associated with the inputs and does not send an invalid t
 
 it("selects the explored city and preserves the trip draft when returning", async () => {
     render(<MemoryRouter><TripForm /></MemoryRouter>);
-    fireEvent.change(screen.getByLabelText("Titel"), { target: { value: "Min resa" } });
+    fireEvent.change(screen.getByLabelText("Resans namn"), { target: { value: "Min resa" } });
     await addCity("Rom");
     await screen.findByRole("heading", { name: "Din resrutt" });
     await selectItaly();
@@ -105,7 +115,7 @@ it("selects the explored city and preserves the trip draft when returning", asyn
     expect(within(preview).queryByText("Resmål")).not.toBeInTheDocument();
     expect(getCityById).toHaveBeenCalledWith(12);
     expect(screen.queryByRole("heading", { name: "Din resrutt" })).not.toBeInTheDocument();
-    expect(screen.getByLabelText("Titel")).toHaveValue("Min resa");
+    expect(screen.getByLabelText("Resans namn")).toHaveValue("Min resa");
     expect(screen.getByRole("list", { name: "Resplan" })).toHaveTextContent("Rom, Italien");
 
     fireEvent.click(within(preview).getByRole("button", { name: "Tillbaka till kartan" }));
