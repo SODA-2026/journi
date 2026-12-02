@@ -51,6 +51,27 @@ public class TripNoteService {
         return mapper.toDto(saved);
     }
 
+    @Transactional
+    public TripNoteResponseDto updateTripNote(Long tripId, Long noteId, TripNoteRequestDto dto, Long currentUserId) {
+        TripNoteModel note = getNoteInTrip(tripId, noteId);
+
+        boolean isAuthor = note.getAuthor() != null && note.getAuthor().getId().equals(currentUserId);
+        boolean isTripOwner = note.getTrip().getOwnerId().equals(currentUserId);
+        boolean hasCurrentAccess = isTripOwner
+                || tripMemberRepository.existsById_TripIdAndId_UserId(tripId, currentUserId);
+
+        if (!hasCurrentAccess) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Not a member of this trip");
+        }
+
+        if (!isAuthor) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Not allowed to edit this note");
+        }
+
+        note.setContent(dto.getContent());
+        return mapper.toDto(tripNoteRepository.save(note));
+    }
+
     @Transactional(readOnly = true)
     public List<TripNoteSummeryDto> getAllTripNotesByTripId(Long tripId, Long userId) {
         // 1. Guard: Does the trip exist and is this user allowed to see it?
@@ -81,12 +102,7 @@ public class TripNoteService {
 
     @Transactional
     public void delete(Long tripId, Long noteId, Long currentUserId) {
-        TripNoteModel note = tripNoteRepository.findById(noteId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Trip note not found"));
-
-        if (!note.getTrip().getId().equals(tripId)) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Trip note not found");
-        }
+        TripNoteModel note = getNoteInTrip(tripId, noteId);
 
         UserModel author = note.getAuthor();
         boolean isAuthor = author != null && author.getId().equals(currentUserId);
@@ -104,5 +120,16 @@ public class TripNoteService {
 
         tripEventService.recordEvent(tripId, noteId, "Anteckning", TripEventType.NOTE_DELETED, currentUserId);
         tripNoteRepository.delete(note); // or tripNoteRepository.deleteById(noteId);
+    }
+
+    private TripNoteModel getNoteInTrip(Long tripId, Long noteId) {
+        TripNoteModel note = tripNoteRepository.findById(noteId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Trip note not found"));
+
+        if (!note.getTrip().getId().equals(tripId)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Trip note not found");
+        }
+
+        return note;
     }
 }

@@ -67,6 +67,9 @@ class TripNoteControllerTest {
                 .contentType("application/json").content("{\"content\":\"Note\"}"))
                 .andExpect(status().isUnauthorized());
         mvc.perform(delete("/trips/10/notes/5").with(csrf())).andExpect(status().isUnauthorized());
+        mvc.perform(put("/trips/10/notes/5").with(csrf())
+                .contentType("application/json").content("{\"content\":\"Note\"}"))
+                .andExpect(status().isUnauthorized());
         verifyNoInteractions(notes, trips, users, members);
     }
 
@@ -76,6 +79,9 @@ class TripNoteControllerTest {
                 .contentType("application/json").content("{\"content\":\"Note\"}"))
                 .andExpect(status().isForbidden());
         mvc.perform(delete("/trips/10/notes/5").with(user(principal)))
+                .andExpect(status().isForbidden());
+        mvc.perform(put("/trips/10/notes/5").with(user(principal))
+                .contentType("application/json").content("{\"content\":\"Note\"}"))
                 .andExpect(status().isForbidden());
         verifyNoInteractions(notes, trips, users, members);
     }
@@ -294,6 +300,60 @@ class TripNoteControllerTest {
                 .andExpect(status().isNotFound());
 
         verify(notes, never()).delete(any());
+    }
+
+    @Test
+    void authorCanUpdateOwnNote() throws Exception {
+        TripModel trip = givenTrip(7L);
+        TripNoteModel note = new TripNoteModel(trip, userModel(42L), "Old");
+        when(notes.findById(5L)).thenReturn(Optional.of(note));
+        when(members.existsById_TripIdAndId_UserId(10L, 42L)).thenReturn(true);
+        when(notes.save(any())).thenAnswer(call -> call.getArgument(0));
+
+        mvc.perform(put("/trips/10/notes/5").with(user(principal)).with(csrf())
+                .contentType("application/json").content("{\"content\":\"New text\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.tripId").value(10))
+                .andExpect(jsonPath("$.authorId").value(42))
+                .andExpect(jsonPath("$.content").value("New text"));
+
+        verify(notes).save(argThat(saved -> saved.getContent().equals("New text")));
+    }
+
+    @Test
+    void rejectsBlankContentWhenUpdating() throws Exception {
+        mvc.perform(put("/trips/10/notes/5").with(user(principal)).with(csrf())
+                .contentType("application/json").content("{\"content\":\"   \"}"))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(notes, trips, users, members);
+    }
+
+    @Test
+    void rejectsUpdateByNonAuthorNonOwner() throws Exception {
+        TripModel trip = givenTrip(7L);
+        TripNoteModel note = new TripNoteModel(trip, userModel(8L), "Not yours");
+        when(notes.findById(5L)).thenReturn(Optional.of(note));
+        when(members.existsById_TripIdAndId_UserId(10L, 42L)).thenReturn(true);
+
+        mvc.perform(put("/trips/10/notes/5").with(user(principal)).with(csrf())
+                .contentType("application/json").content("{\"content\":\"Hijack\"}"))
+                .andExpect(status().isForbidden());
+
+        verify(notes, never()).save(any());
+    }
+
+    @Test
+    void rejectsUpdateByTripOwnerWhoIsNotAuthor() throws Exception {
+        TripModel trip = givenTrip(42L);
+        TripNoteModel note = new TripNoteModel(trip, userModel(8L), "Not yours");
+        when(notes.findById(5L)).thenReturn(Optional.of(note));
+
+        mvc.perform(put("/trips/10/notes/5").with(user(principal)).with(csrf())
+                .contentType("application/json").content("{\"content\":\"Owner edit\"}"))
+                .andExpect(status().isForbidden());
+
+        verify(notes, never()).save(any());
     }
 
     private TripModel givenTrip(Long ownerId) {

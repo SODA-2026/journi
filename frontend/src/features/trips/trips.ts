@@ -52,6 +52,13 @@ export interface TripDestination {
     cityId: number;
 }
 
+/** A trip destination reduced to what activity pickers need. */
+export interface DestinationOption {
+    id: number;
+    label: string;
+    cityId?: number;
+}
+
 export interface TripInfoType {
     ownerId: number | null;
     ownerName: string | null;
