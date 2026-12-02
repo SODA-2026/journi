@@ -12,6 +12,9 @@
     --color-paper: #faf1dd;
     --color-paper-soft: #f7ecd6;
 
+    /* Cream used for text and line art on leather, as on the home page nav */
+    --color-cream: #f4e3c0;
+
     /* Ink */
     --color-ink: #3b2d1a;
     --color-ink-soft: #77613f;
@@ -48,6 +51,12 @@ body {
     font-weight: 500;
     color: var(--color-ink);
     background-color: var(--color-parchment);
+}
+
+/* The home page nav draws its icons as thin line art; keep the icon set at the
+   same weight everywhere instead of lucide's default 2px stroke. */
+svg.lucide {
+    stroke-width: 1.5;
 }
 
 h1,
