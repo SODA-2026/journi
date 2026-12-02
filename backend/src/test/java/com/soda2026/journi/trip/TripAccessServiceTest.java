@@ -16,19 +16,21 @@ class TripAccessServiceTest {
     private final TripMemberRepository members = mock(TripMemberRepository.class);
     private final TripAccessService service = new TripAccessService(trips, members);
 
-    private void existingTrip() {
+    private TripModel existingTrip() {
         TripModel trip = new TripModel();
         trip.setId(10L);
         trip.setOwnerId(1L);
         when(trips.findById(10L)).thenReturn(Optional.of(trip));
+        return trip;
     }
 
     @Test
     void ownerHasAccessWithoutMembership() {
-        existingTrip();
+        TripModel trip = existingTrip();
         assertTrue(service.isOwner(10L, 1L));
         assertDoesNotThrow(() -> service.requireTripOwner(10L, 1L));
-        assertDoesNotThrow(() -> service.requireTripOwnerOrMember(10L, 1L));
+
+        assertSame(trip, service.requireTripOwnerOrMember(10L, 1L));
         verifyNoInteractions(members);
     }
 
@@ -47,6 +49,27 @@ class TripAccessServiceTest {
         existingTrip();
         assertFalse(service.isMember(10L, 3L));
         assertStatus(HttpStatus.FORBIDDEN, () -> service.requireTripOwnerOrMember(10L, 3L));
+    }
+
+
+    @Test
+    void outsiderGetsNotFoundSoTripIdsCannotBeEnumerated() {
+        existingTrip();
+        assertFalse(service.isMember(10L, 3L));
+        // KAN-110: 404 i stället för 403
+        assertStatus(HttpStatus.NOT_FOUND, () -> service.requireTripOwnerOrMember(10L, 3L));
+    }
+
+    @Test
+    void formerMemberLosesAccess() {
+        existingTrip();
+        TripMemberId id = new TripMemberId(10L, 2L);
+        when(members.existsById(id)).thenReturn(true);
+        assertDoesNotThrow(() -> service.requireTripOwnerOrMember(10L, 2L));
+
+        // deltagaren tas bort ur trip_member
+        when(members.existsById(id)).thenReturn(false);
+        assertStatus(HttpStatus.NOT_FOUND, () -> service.requireTripOwnerOrMember(10L, 2L));
     }
 
     @Test

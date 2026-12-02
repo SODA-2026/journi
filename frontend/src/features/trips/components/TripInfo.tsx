@@ -18,6 +18,7 @@ import { TripEvents } from "./TripEvents";
 import { cityGradient } from "../../explore/cityCovers";
 import { UserAvatar } from "../../../shared/components/UserAvatar";
 import { ClaimTripOwnershipButton } from "./ClaimTripOwnershipButton";
+import { UpdateTripModal } from "./UpdateTripModal";
 
 function dayCount(startDate: string, endDate: string): number {
     const start = new Date(`${startDate}T00:00:00`).getTime();
@@ -33,7 +34,9 @@ export function TripInfo({ tripId }: { tripId: number }) {
     const { user } = useAuth();
     const [error, setError] = useState("");
     const [destinationError, setDestinationError] = useState("");
-    const [deletingDestinationId, setDeletingDestinationId] = useState<number | null>(null);
+    const [deletingDestinationId, setDeletingDestinationId] = useState<
+        number | null
+    >(null);
     const [isLoading, setIsLoading] = useState(true);
     const [trip, setTrip] = useState<TripInfoType>();
     const [eventsVersion, setEventsVersion] = useState(0);
@@ -45,6 +48,7 @@ export function TripInfo({ tripId }: { tripId: number }) {
          setActivitiesVersion(current => current + 1);
          refreshHistory();
     }
+    const [isEditOpen, setIsEditOpen] = useState(false);
 
     useEffect(() => {
         getTripInfo(tripId)
@@ -62,8 +66,12 @@ export function TripInfo({ tripId }: { tripId: number }) {
 
     const destinationOptions = useMemo(
         () =>
-            trip?.destinations.map((d) => ({ id: d.id, label: d.city, cityId: d.cityId })) ?? [],
-        [trip],
+            trip?.destinations.map((d) => ({
+                id: d.id,
+                label: d.city,
+                cityId: d.cityId,
+            })) ?? [],
+        [trip]
     );
 
     if (isLoading) {
@@ -118,7 +126,7 @@ export function TripInfo({ tripId }: { tripId: number }) {
         try {
             await reorderTripDestinations(
                 trip.id,
-                updated.map((destination) => destination.id),
+                updated.map((destination) => destination.id)
             );
             setDestinationError("");
             refreshHistory();
@@ -130,20 +138,28 @@ export function TripInfo({ tripId }: { tripId: number }) {
     };
 
     const removeDestination = async (destinationId: number, city: string) => {
-        if (!window.confirm(`Ta bort ${city} och dess aktiviteter från resan?`)) return;
+        if (!window.confirm(`Ta bort ${city} och dess aktiviteter från resan?`))
+            return;
 
         setDeletingDestinationId(destinationId);
         try {
             await deleteTripDestination(trip.id, destinationId);
-            setTrip((current) => current && ({
-                ...current,
-                destinations: current.destinations.filter((destination) => destination.id !== destinationId),
-            }));
+            setTrip(
+                (current) =>
+                    current && {
+                        ...current,
+                        destinations: current.destinations.filter(
+                            (destination) => destination.id !== destinationId
+                        ),
+                    }
+            );
             setDestinationError("");
             refreshHistory();
         } catch (err) {
             console.error(err);
-            setDestinationError("Kunde inte ta bort destinationen. Försök igen.");
+            setDestinationError(
+                "Kunde inte ta bort destinationen. Försök igen."
+            );
         } finally {
             setDeletingDestinationId(null);
         }
@@ -177,12 +193,12 @@ export function TripInfo({ tripId }: { tripId: number }) {
                             {trip.title}
                         </h1>
                         <p className="mt-2 text-white/85">
-                            {formatDate(trip.startDate)} – {formatDate(trip.endDate)}
+                            {formatDate(trip.startDate)} –{" "}
+                            {formatDate(trip.endDate)}
                         </p>
                         <p className="mt-1 text-sm text-white/70">
                             Skapad {formatDate(trip.createdAt)}
                         </p>
-
                         <div className="mt-4 flex flex-wrap gap-2">
                             <span className={chipClass}>
                                 {trip.destinations.length} destinationer
@@ -191,7 +207,6 @@ export function TripInfo({ tripId }: { tripId: number }) {
                                 {dayCount(trip.startDate, trip.endDate)} dagar
                             </span>
                         </div>
-
                         <div className="mt-5 flex flex-wrap items-center gap-3">
                             <UserAvatar
                                 imageUrl={null}
@@ -205,12 +220,15 @@ export function TripInfo({ tripId }: { tripId: number }) {
                                 <p className="font-medium">{trip.ownerName ?? "Ingen ägare"}</p>
                             </div>
                             {isOwner && (
-                                <Link
-                                    to={`/trips/edit/${tripId}`}
-                                    className="ml-auto rounded-lg border border-white/60 bg-white/10 px-4 py-2 text-sm font-medium text-white backdrop-blur transition hover:bg-white/20"
+                                <button
+                                    type="button"
+                                    onClick={() => setIsEditOpen(true)}
+                                    className="ml-auto rounded-lg border border-white/60
+                        bg-white/10 px-4 py-2 text-sm font-medium text-white
+                        backdrop-blur transition hover:bg-white/20"
                                 >
-                                    Redigera resa
-                                </Link>
+                                    Redigera
+                                </button>
                             )}
                         </div>
                     </div>
@@ -247,13 +265,18 @@ export function TripInfo({ tripId }: { tripId: number }) {
                         className="rounded-2xl border border-[#d6e1d9] bg-white p-5 shadow-sm sm:p-6"
                     >
                         <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
-                            <h2 id="itinerary-heading" className="text-xl font-bold text-[#1d4237]">
+                            <h2
+                                id="itinerary-heading"
+                                className="text-xl font-bold text-[#1d4237]"
+                            >
                                 Resplan
                             </h2>
                             {trip.destinations.length > 0 && (
                                 <span className="text-sm text-[#526c62]">
                                     {trip.destinations.length}{" "}
-                                    {trip.destinations.length === 1 ? "destination" : "destinationer"}
+                                    {trip.destinations.length === 1
+                                        ? "destination"
+                                        : "destinationer"}
                                 </span>
                             )}
                         </div>
@@ -307,7 +330,10 @@ export function TripInfo({ tripId }: { tripId: number }) {
                         aria-labelledby="notes-heading"
                         className="rounded-2xl border border-[#d6e1d9] bg-white p-5 shadow-sm sm:p-6"
                     >
-                        <h2 id="notes-heading" className="mb-4 text-xl font-bold text-[#1d4237]">
+                        <h2
+                            id="notes-heading"
+                            className="mb-4 text-xl font-bold text-[#1d4237]"
+                        >
                             Anteckningar
                         </h2>
                         <TripNotes
@@ -346,6 +372,16 @@ export function TripInfo({ tripId }: { tripId: number }) {
                     />
                 </aside>
             </div>
+
+            <UpdateTripModal
+                isOpen={isEditOpen}
+                tripId={tripId}
+                onClose={() => setIsEditOpen(false)}
+                onSaved={(updated) => {
+                    setTrip((prev) => (prev ? { ...prev, ...updated } : prev));
+                    refreshHistory();
+                }}
+            />
         </div>
     );
 }

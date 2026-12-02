@@ -40,18 +40,28 @@ public class TripAccessService {
         }
     }
 
-    public void requireTripOwnerOrMember(Long tripId, Long userId) {
+    public TripModel requireTripOwnerOrMember(Long tripId, Long userId) {
         requireAuthenticated(userId);
         TripModel trip = getTrip(tripId);
-        boolean isOwner = Objects.equals(trip.getOwnerId(), userId);
-        if (isOwner) {
-            return;
+        boolean isOwner = trip.getOwnerId().equals(userId);
+//        if (isOwner) {
+//            return;
+//        }
+
+        if(trip.getOwnerId().equals(userId)){
+            return trip;
         }
 
-        boolean isMember = tripMemberRepository.existsById(new TripMemberId(tripId, userId));
-        if (!isMember) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Trip access denied");
+//        boolean isMember = tripMemberRepository.existsById(new TripMemberId(tripId, userId));
+//        if (!isMember) {
+//            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Trip access denied");
+//        }
+
+        if(!tripMemberRepository.existsById(new TripMemberId(tripId, userId))){
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Trip not found");
         }
+
+        return trip;
     }
 
     @Transactional
