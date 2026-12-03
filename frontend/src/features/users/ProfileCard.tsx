@@ -128,8 +128,7 @@ export function ProfileCard({ overview = false }: { overview?: boolean }) {
                 <div className="flex items-center gap-4 sm:gap-6">
                     {photoButton}
                     <div className="min-w-0 flex-1">
-                        <h2 className="break-words text-2xl font-bold text-[#1d4237] sm:text-3xl">Hej, {user.name}!</h2>
-                        <p className="mt-1 text-[#526c62] sm:text-lg">Ditt nästa äventyr väntar.</p>
+                        <h2 className="break-words text-2xl font-bold text-[#1d4237] sm:text-3xl">Ditt nästa äventyr väntar.</h2>
                     </div>
                     <Link
                         to="/profile"
