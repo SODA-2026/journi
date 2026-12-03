@@ -1,22 +1,29 @@
 import type { ReactNode } from "react";
+import { TravelHeaderArtwork } from "./components/TravelHeaderArtwork";
 
 interface PageHeaderProps {
     title: string;
     description?: string;
     actions?: ReactNode;
+    artwork?: ReactNode;
+    className?: string;
 }
 
-export function PageHeader({ title, description, actions }: PageHeaderProps) {
+export function PageHeader({ title, description, actions, artwork = <TravelHeaderArtwork />, className = "" }: PageHeaderProps) {
     return (
-        <header className="mb-8 flex flex-wrap items-start justify-between gap-4">
-            <div>
-                <h1 className="text-3xl font-bold tracking-tight">{title}</h1>
+        <header className={`relative mb-8 flex min-h-28 items-start justify-between gap-4 overflow-hidden rounded-3xl py-3 lg:py-6 ${className}`}>
+            {artwork && (
+                <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+                    {artwork}
+                </div>
+            )}
+            <div className="relative z-10 min-w-0">
+                <h1 className="text-3xl leading-tight font-bold tracking-tight">{title}</h1>
                 {description && (
-                    <p className="mt-2 text-[#526c62]">{description}</p>
+                    <p className="mt-3 text-base leading-relaxed text-[#526c62] sm:text-lg">{description}</p>
                 )}
             </div>
-
-            {actions}
+            {actions && <div className="relative z-10 shrink-0">{actions}</div>}
         </header>
     );
 }
