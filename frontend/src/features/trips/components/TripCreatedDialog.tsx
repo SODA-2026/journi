@@ -26,7 +26,7 @@ export function TripCreatedDialog({ trip, onClose }: { trip: TripResponse; onClo
             onClick={event => {
                 if (event.target === event.currentTarget) onClose();
             }}
-            className="fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg overflow-y-auto rounded-2xl bg-white p-0 text-[#1d4237] shadow-2xl backdrop:bg-black/60"
+            className="fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg overflow-y-auto rounded-2xl bg-transparent p-0 text-[#1d4237] backdrop:bg-black/60"
         >
             <div className="relative bg-cover p-6 text-center sm:p-8" style={{ backgroundImage: `url(${paperBackground})` }}>
                 <button
