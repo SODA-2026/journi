@@ -154,12 +154,19 @@
          // createdBy kan vara null på gamla rader, då kan bara ägaren ta bort.
          boolean isCreator = activity.getCreatedBy() != null
                  && userId.equals(activity.getCreatedBy().getId());
-         boolean isOwner = trip.getOwnerId().equals(userId);
+         boolean isOwner = java.util.Objects.equals(trip.getOwnerId(), userId);
 
          if(!isCreator && !isOwner) {
              throw new ResponseStatusException(HttpStatus.FORBIDDEN,
                      "You are not allowed to delete this activity");
          }
+         tripEventService.recordEvent(
+                 tripId,
+                 activity.getId(),
+                 activity.getName(),
+                 TripEventType.ACTIVITY_DELETED,
+                 userId
+         );
 
          repository.deleteById(id);
      }

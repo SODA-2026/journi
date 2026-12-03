@@ -56,7 +56,10 @@ public class TripNoteService {
         TripNoteModel note = getNoteInTrip(tripId, noteId);
 
         boolean isAuthor = note.getAuthor() != null && note.getAuthor().getId().equals(currentUserId);
-        boolean isTripOwner = note.getTrip().getOwnerId().equals(currentUserId);
+        boolean isTripOwner = java.util.Objects.equals(
+                note.getTrip().getOwnerId(),
+                currentUserId
+        );
         boolean hasCurrentAccess = isTripOwner
                 || tripMemberRepository.existsById_TripIdAndId_UserId(tripId, currentUserId);
 

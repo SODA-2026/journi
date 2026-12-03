@@ -58,12 +58,14 @@ it("toggles all three passwords together without submitting or changing their va
     const current = screen.getByLabelText("Nuvarande lösenord");
     const next = screen.getByLabelText("Nytt lösenord");
     expect(current).toHaveAttribute("type", "password");
-    fireEvent.click(screen.getByRole("checkbox", { name: "Visa lösenord" }));
+    const toggles = screen.getAllByRole("button", { name: "Visa lösenord" });
+    expect(toggles).toHaveLength(3);
+    fireEvent.click(toggles[0]);
     expect(current).toHaveAttribute("type", "text");
     expect(current).toHaveValue("old-password");
     expect(next).toHaveAttribute("type", "text");
     expect(screen.getByLabelText("Bekräfta nytt lösenord")).toHaveAttribute("type", "text");
-    fireEvent.click(screen.getByRole("checkbox", { name: "Visa lösenord" }));
+    fireEvent.click(screen.getAllByRole("button", { name: "Dölj lösenord" })[1]);
     expect(current).toHaveAttribute("type", "password");
     expect(changeMyPassword).not.toHaveBeenCalled();
 });

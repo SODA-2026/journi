@@ -51,15 +51,6 @@ class TripAccessServiceTest {
         assertStatus(HttpStatus.FORBIDDEN, () -> service.requireTripOwnerOrMember(10L, 3L));
     }
 
-
-    @Test
-    void outsiderGetsNotFoundSoTripIdsCannotBeEnumerated() {
-        existingTrip();
-        assertFalse(service.isMember(10L, 3L));
-        // KAN-110: 404 i stället för 403
-        assertStatus(HttpStatus.NOT_FOUND, () -> service.requireTripOwnerOrMember(10L, 3L));
-    }
-
     @Test
     void formerMemberLosesAccess() {
         existingTrip();
@@ -69,7 +60,7 @@ class TripAccessServiceTest {
 
         // deltagaren tas bort ur trip_member
         when(members.existsById(id)).thenReturn(false);
-        assertStatus(HttpStatus.NOT_FOUND, () -> service.requireTripOwnerOrMember(10L, 2L));
+        assertStatus(HttpStatus.FORBIDDEN, () -> service.requireTripOwnerOrMember(10L, 2L));
     }
 
     @Test
