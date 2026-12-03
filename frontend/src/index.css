@@ -53,6 +53,10 @@ body {
     font-weight: 500;
     color: var(--color-ink);
     background-color: var(--color-parchment);
+    background-image: url("./images/backgrounds/parchment-seamless.webp");
+    background-repeat: repeat;
+    background-size: 720px 720px;
+    background-attachment: fixed;
 }
 
 /* The home page nav draws its icons as thin line art; keep the icon set at the
