@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { ProfileCard } from "../features/users/ProfileCard";
+import { useAuth } from "../context/AuthContext";
 import { getIncomingInvitations } from "../features/invitations/InvitationApi";
 import { PageHeader } from "../shared/PageHeader";
 
 export function MyDashboard() {
+    const { user } = useAuth();
     const [pendingCount, setPendingCount] = useState<number | null>(null);
 
     useEffect(() => {
@@ -35,7 +37,7 @@ export function MyDashboard() {
     return (
         <>
             <PageHeader
-                title="Min översikt"
+                title={user ? `Hej, ${user.name}!` : "Hej!"}
             />
             <ProfileCard overview />
             <Link

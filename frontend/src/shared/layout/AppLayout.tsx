@@ -27,7 +27,7 @@ export function AppLayout() {
     }, []);
 
     return (
-        <div className="min-h-dvh bg-[#f4f7f3] text-[#1d4237]">
+        <div className="relative isolate min-h-dvh bg-[#f4f7f3] text-[#1d4237]">
             <a href="#page-content" className="skip-link">
                 Hoppa till innehåll
             </a>
@@ -91,7 +91,7 @@ export function AppLayout() {
                 <main
                     id="page-content"
                     tabIndex={-1}
-                    className="mx-auto max-w-6xl px-4 py-8 sm:px-8 lg:py-12"
+                    className="mx-auto max-w-6xl px-4 py-8 font-corm sm:px-8 lg:py-12"
                 >
                     <Outlet />
                 </main>

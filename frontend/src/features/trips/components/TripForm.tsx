@@ -5,9 +5,9 @@ import { validate } from "../TripValidation.ts";
 import type { TripFormData, TripFormErrors, TripResponse } from "../trips.ts";
 import { DestinationSelect } from "../../destinations/DestinationSelect.tsx";
 import { getCityCoordinates } from "../../destinations/cityCoordinates";
+import { PageHeader } from "../../../shared/PageHeader";
 import { TripDestinationList, type TripFormDestination } from "./TripDestinationList";
 import { CompassArrow } from "./RouteIcons";
-import { TravelHeaderArtwork } from "../../../shared/components/TravelHeaderArtwork";
 import { TripCityPreview } from "./TripCityPreview";
 import { TripCreatedDialog } from "./TripCreatedDialog";
 
@@ -183,15 +183,11 @@ export function TripForm() {
 
     return (
         <div className="w-full font-corm text-[#1d4237]">
-            <header className="relative mb-5 overflow-hidden rounded-2xl py-3 sm:mb-6 lg:py-6">
-                <TravelHeaderArtwork />
-                <div className="relative z-10 max-w-3xl font-play">
-                    <h1 className="text-3xl font-bold tracking-tight">Skapa en resa</h1>
-                    <p className="mt-3 text-[#526c62] sm:text-lg">
-                        Vart går ditt nästa äventyr?
-                    </p>
-                </div>
-            </header>
+            <PageHeader
+                title="Skapa en resa"
+                description="Vart går ditt nästa äventyr?"
+                className="font-play"
+            />
 
             <form ref={formRef} onSubmit={handleSubmit} noValidate className="grid items-stretch gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
                 <div className="min-w-0 lg:col-span-2">

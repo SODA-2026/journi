@@ -6,7 +6,7 @@ export function TravelHeaderArtwork() {
         <>
             <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-y-0 right-0 hidden w-3/4 bg-cover bg-center opacity-60 [mask-image:linear-gradient(to_right,transparent,black_65%)] lg:block"
+                className="pointer-events-none absolute inset-y-0 right-0 block w-3/4 bg-cover bg-center opacity-30 [mask-image:linear-gradient(to_right,transparent,black_65%)] lg:opacity-60"
                 style={{ backgroundImage: `url(${coastalScenery})` }}
             />
             <div aria-hidden="true" className="pointer-events-none absolute right-0 top-0 hidden h-32 w-72 max-w-full opacity-40 xl:block">
