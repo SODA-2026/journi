@@ -24,13 +24,16 @@ function escapeXml(value: string): string {
     return value.replace(/[<>&"']/g, (char) => entities[char]);
 }
 
+/** Warm, parchment-friendly hues for the generated stand-in cover art. */
+const EARTH_HUES = [28, 34, 40, 148];
+
 /** Decorative gradient (no label) used as a cover/hero background. */
 export function cityGradient(name: string): string {
-    const hue = hash(name) % 360;
+    const hue = EARTH_HUES[hash(name) % EARTH_HUES.length];
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">
 <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-<stop offset="0" stop-color="hsl(${hue}, 46%, 38%)"/>
-<stop offset="1" stop-color="hsl(${(hue + 35) % 360}, 52%, 20%)"/>
+<stop offset="0" stop-color="hsl(${hue}, 38%, 32%)"/>
+<stop offset="1" stop-color="hsl(${(hue + 14) % 360}, 34%, 16%)"/>
 </linearGradient></defs>
 <rect width="640" height="360" fill="url(#bg)"/>
 <circle cx="540" cy="60" r="90" fill="#ffffff" opacity="0.06"/>
@@ -41,21 +44,21 @@ export function cityGradient(name: string): string {
 }
 
 export function cityCover(city: City, countryName?: string): string {
-    const hue = hash(city.name) % 360;
+    const hue = EARTH_HUES[hash(city.name) % EARTH_HUES.length];
     const countryLine = countryName
         ? `<text x="320" y="326" text-anchor="middle" font-family="system-ui, sans-serif" font-size="20" fill="#ffffff" opacity="0.8">${escapeXml(countryName)}</text>`
         : "";
 
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">
 <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-<stop offset="0" stop-color="hsl(${hue}, 46%, 38%)"/>
-<stop offset="1" stop-color="hsl(${(hue + 35) % 360}, 52%, 20%)"/>
+<stop offset="0" stop-color="hsl(${hue}, 38%, 32%)"/>
+<stop offset="1" stop-color="hsl(${(hue + 14) % 360}, 34%, 16%)"/>
 </linearGradient></defs>
 <rect width="640" height="360" fill="url(#bg)"/>
 <circle cx="540" cy="60" r="90" fill="#ffffff" opacity="0.06"/>
 <circle cx="80" cy="330" r="120" fill="#ffffff" opacity="0.05"/>
 <path d="M320 96a44 44 0 0 0-44 44c0 32 44 74 44 74s44-42 44-74a44 44 0 0 0-44-44z" fill="#ffffff" opacity="0.92"/>
-<circle cx="320" cy="140" r="16" fill="hsl(${hue}, 46%, 32%)"/>
+<circle cx="320" cy="140" r="16" fill="hsl(${hue}, 38%, 28%)"/>
 <text x="320" y="288" text-anchor="middle" font-family="system-ui, sans-serif" font-size="36" font-weight="700" fill="#ffffff">${escapeXml(city.name)}</text>
 ${countryLine}
 </svg>`;

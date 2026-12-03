@@ -1,7 +1,79 @@
 @import "tailwindcss";
+
 @theme {
-    --font-play: "Playfair Display", sans-serif;
-    --font-corm: "Cormorant Garamond", sans-serif;
+    --font-sans: "Cormorant Garamond", Georgia, serif;
+    --font-corm: "Cormorant Garamond", Georgia, serif;
+    --font-play: "Playfair Display", Georgia, serif;
+    --font-display: "Playfair Display", Georgia, serif;
+    /* Handwriting, for the notebook pages */
+    --font-hand: "Tangerine", "Cormorant Garamond", cursive;
+
+    /* Parchment surfaces */
+    --color-parchment: #efe0bf;
+    --color-parchment-deep: #e3cfa6;
+    --color-paper: #faf1dd;
+    --color-paper-soft: #f7ecd6;
+
+    /* Cream used for text and line art on leather, as on the home page nav */
+    --color-cream: #f4e3c0;
+
+    /* Ink */
+    --color-ink: #3b2d1a;
+    --color-ink-soft: #77613f;
+
+    /* Antique gold */
+    --color-gold: #a9771f;
+    --color-gold-bright: #d2a548;
+
+    /* Rules and borders */
+    --color-line: #c9b28a;
+    --color-line-soft: #d8c49e;
+
+    /* Leather */
+    --color-leather: #5a3b26;
+    --color-leather-light: #6b4830;
+    --color-leather-deep: #3a2618;
+
+    /* Secondary green kept from the compass artwork */
+    --color-forest: #24443a;
+
+    /* Cormorant has a small x-height; nudge the small sizes up. */
+    --text-sm: 0.9375rem;
+    --text-sm--line-height: 1.45;
+    --text-base: 1.0625rem;
+    --text-base--line-height: 1.5;
+}
+
+html {
+    background-color: var(--color-parchment);
+}
+
+body {
+    font-family: var(--font-sans);
+    font-weight: 500;
+    color: var(--color-ink);
+    background-color: var(--color-parchment);
+}
+
+/* The home page nav draws its icons as thin line art; keep the icon set at the
+   same weight everywhere instead of lucide's default 2px stroke. */
+svg.lucide {
+    stroke-width: 1.5;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    font-family: var(--font-display);
+}
+
+/* This plain rule outranks utility classes, so handwriting headings need it. */
+h2.font-hand,
+h3.font-hand {
+    font-family: var(--font-hand);
 }
 
 /* A subtle border for editable fields; keep existing sizing and focus styles. */
@@ -19,5 +91,195 @@
   textarea,
   select
 ):not(:focus) {
-  border-color: rgb(159 176 170 / 40%);
+  border-color: rgb(201 178 138 / 70%);
+}
+
+/* ---------- Reusable parchment theme pieces ---------- */
+
+@layer components {
+    /* Panels read as a lighter slip of the same paper laid on the sheet: the
+       tone is translucent so the sheet's grain still shows through, the
+       outline is a warm hairline rather than a crisp UI border, and the top
+       edge catches a little light where it lifts off the page. */
+    .paper-panel {
+        background-color: rgb(250 241 221 / 82%);
+        border: 1px solid rgb(169 119 31 / 22%);
+        box-shadow:
+            inset 0 1px 0 rgb(255 252 244 / 60%),
+            0 1px 1px rgb(59 45 26 / 5%),
+            0 10px 26px -18px rgb(59 45 26 / 50%);
+    }
+
+    .paper-panel-strong {
+        background-color: rgb(250 241 221 / 93%);
+        border: 1px solid rgb(169 119 31 / 26%);
+        box-shadow:
+            inset 0 1px 0 rgb(255 252 244 / 70%),
+            0 1px 1px rgb(59 45 26 / 6%),
+            0 18px 45px -28px rgb(59 45 26 / 55%);
+    }
+
+    .field {
+        width: 100%;
+        border-radius: 0.6rem;
+        border: 1px solid var(--color-line);
+        background-color: var(--color-paper);
+        color: var(--color-ink);
+        padding: 0.55rem 0.9rem;
+        font-size: var(--text-base);
+        line-height: 1.45;
+    }
+
+    .field::placeholder {
+        color: rgb(119 97 63 / 65%);
+    }
+
+    .field:focus {
+        border-color: var(--color-gold);
+        outline: 2px solid rgb(169 119 31 / 25%);
+        outline-offset: 1px;
+    }
+
+    .btn-primary {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        border-radius: 0.6rem;
+        border: 1px solid var(--color-leather-light);
+        background-color: var(--color-leather);
+        color: var(--color-paper);
+        font-weight: 600;
+        padding: 0.6rem 1.15rem;
+        transition: background-color 150ms ease, border-color 150ms ease;
+    }
+
+    .btn-primary:hover {
+        background-color: var(--color-leather-light);
+    }
+
+    .btn-outline {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        border-radius: 0.6rem;
+        border: 1px solid var(--color-line);
+        background-color: transparent;
+        color: var(--color-ink);
+        font-weight: 600;
+        padding: 0.55rem 1.1rem;
+        transition: background-color 150ms ease, border-color 150ms ease;
+    }
+
+    .btn-outline:hover {
+        background-color: var(--color-parchment-deep);
+        border-color: var(--color-gold);
+    }
+
+    /* The page reads as a torn sheet of parchment lying on a dark desk: the
+       sheet is inset, its outline cut by torn-edge.svg, and it casts a shadow
+       onto the desk around it. */
+    /* The dark surface the sheet lies on: warm leather, lit from the top. */
+    .desk {
+        background-color: #241610;
+        background-image: radial-gradient(
+            120% 100% at 50% -10%,
+            #4a3020 0%,
+            #2b1b11 55%,
+            #1b100a 100%
+        );
+    }
+
+    .parchment-shadow {
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        filter:
+            drop-shadow(0 0.05rem 0.1rem rgb(20 11 6 / 55%))
+            drop-shadow(0 0.45rem 0.9rem rgb(20 11 6 / 50%));
+    }
+
+    .parchment-sheet {
+        position: absolute;
+        inset: 0;
+        /* Aged paper surface, lifted a little so ink keeps its contrast. */
+        background-image:
+            linear-gradient(rgb(239 224 191 / 46%), rgb(239 224 191 / 46%)),
+            url("./images/backgrounds/parchment-aged.webp");
+        background-position: center;
+        background-size: cover;
+        background-repeat: no-repeat;
+        /* TEMP: torn-edge mask disabled to preview the sheet without it. */
+        /* -webkit-mask-image: url("./images/backgrounds/torn-edge.svg"); */
+        /* mask-image: url("./images/backgrounds/torn-edge.svg"); */
+        /* -webkit-mask-size: 100% 100%; */
+        /* mask-size: 100% 100%; */
+        /* -webkit-mask-repeat: no-repeat; */
+        /* mask-repeat: no-repeat; */
+        /* TEMP: no browned vignette while the sheet runs edge to edge. */
+    }
+
+    /* Frayed, browned rim drawn over the tear, plus its contact shadow. */
+    .parchment-rim {
+        /* TEMP: hidden while the torn-edge mask is disabled. */
+        display: none;
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background-image: url("./images/backgrounds/torn-rim.svg");
+        background-size: 100% 100%;
+        background-repeat: no-repeat;
+        filter: blur(0.4px);
+    }
+
+    /* A page of ruled notebook paper: hairlines running the full width of the
+       sheet and a margin rule the date stamps sit against. */
+    .notebook {
+        --notebook-margin: 3.5rem;
+        position: relative;
+    }
+
+    /* The ruling stays inside the content column. */
+    .notebook-lines {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background-image: repeating-linear-gradient(
+            to bottom,
+            transparent 0 calc(1.75rem - 1px),
+            rgb(107 82 45 / 15%) calc(1.75rem - 1px) 1.75rem
+        );
+    }
+
+    .notebook::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: var(--notebook-margin);
+        width: 1px;
+        background: rgb(176 87 63 / 35%);
+        pointer-events: none;
+    }
+
+    @media (min-width: 40rem) {
+        .notebook {
+            --notebook-margin: 6rem;
+        }
+    }
+
+    .gold-rule {
+        height: 2px;
+        width: 3.5rem;
+        background: linear-gradient(90deg, var(--color-gold), transparent);
+    }
+
+    .compass-watermark {
+        position: absolute;
+        pointer-events: none;
+        user-select: none;
+        opacity: 0.16;
+    }
 }

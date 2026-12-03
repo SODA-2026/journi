@@ -22,7 +22,12 @@ export function CityPage() {
 
     return (
         <>
-            <Link to="/explore" className="mb-4 inline-block underline">Tillbaka</Link>
+            <Link
+                to="/explore"
+                className="mb-4 inline-flex items-center gap-2 font-semibold text-[#5a3b26] underline underline-offset-4 hover:text-[#7a5614]"
+            >
+                Tillbaka
+            </Link>
             <CityInfo key={cityId} cityId={cityId} countryNames={countryNames} />
         </>
     );

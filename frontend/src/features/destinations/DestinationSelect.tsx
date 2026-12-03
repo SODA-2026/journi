@@ -73,7 +73,7 @@ export function DestinationSelect({
     return (
         <div className="grid w-full min-w-0 grid-cols-1 items-start gap-4 sm:grid-cols-2">
             <div className="flex min-w-0 flex-col gap-2">
-                <label htmlFor="country" className="text-sm font-medium text-[#526c62]">
+                <label htmlFor="country" className="text-sm font-medium text-[#77613f]">
                     Land
                 </label>
                 <DestinationDropdown
@@ -83,12 +83,12 @@ export function DestinationSelect({
                     loading={loadingCountries} loadingText="Laddar länder…" emptyText="Inga länder att visa."
                 />
                 {showErrors && countryError && (
-                    <p className="text-sm text-red-700">{countryError}</p>
+                    <p className="text-sm text-[#8a2f1f]">{countryError}</p>
                 )}
             </div>
 
             <div className="flex min-w-0 flex-col gap-2">
-                <label htmlFor="city" className="text-sm font-medium text-[#526c62]">
+                <label htmlFor="city" className="text-sm font-medium text-[#77613f]">
                     Stad
                 </label>
                 <DestinationDropdown
@@ -102,11 +102,11 @@ export function DestinationSelect({
                     }}
                 />
                 {countryId === 0 ? (
-                    <p className="text-sm text-gray-500">Välj land först</p>
+                    <p className="text-sm text-[#77613f]">Välj land först</p>
                 ) : (
                     showErrors &&
                     cityError && (
-                        <p className="text-sm text-red-700">{cityError}</p>
+                        <p className="text-sm text-[#8a2f1f]">{cityError}</p>
                     )
                 )}
             </div>

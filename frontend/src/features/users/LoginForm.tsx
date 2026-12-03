@@ -2,6 +2,7 @@ import { PasswordInput } from "../../shared/components/PasswordInput";
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router";
 import { useAuth } from "../../context/AuthContext";
+import { AuthShell, authFieldClass, authPasswordClass } from "../../shared/layout/AuthShell";
 
 interface LoginFormProps {
     isModal?: boolean;
@@ -18,10 +19,6 @@ export function LoginForm({ isModal = false, onClose, onSwitchToRegister }: Logi
     const navigate = useNavigate();
     const [error, setError] = useState("");
     const [pending, setPending] = useState(false);
-    const labelClass = isModal ? "font-medium text-[#1d4237]" : "font-medium text-[#606561]";
-    const inputClass = isModal
-        ? "border-amber-700/30 bg-white/60 text-[#1d4237] placeholder:text-[#1d4237]"
-        : "bg-transparent placeholder:text-[#949994]";
 
     async function submit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -40,40 +37,47 @@ export function LoginForm({ isModal = false, onClose, onSwitchToRegister }: Logi
         }
     }
 
-    return (
-        <section className={isModal ? "px-6 py-6 font-corm text-[#1d4237] sm:px-10" : "min-h-screen bg-[#f4f7f3] px-6 pb-12 pt-40"}>
-            <form onSubmit={submit} className="mx-auto w-full max-w-sm">
-                <h1 className={`text-center font-play text-2xl font-bold text-[#1d4237] ${isModal ? "mt-2" : ""}`}>Logga in</h1>
-                <p className={`mb-6 mt-2 text-center ${isModal ? "text-[#1d4237]" : "text-[#606561]"}`}>Ditt nästa äventyr väntar.</p>
-                <fieldset disabled={pending} className="flex min-w-0 flex-col gap-4">
-                    <div className="flex flex-col gap-3">
-                        <label htmlFor="login-email" className={labelClass}>E-post</label>
-                        <input
-                            id="login-email" name="email" type="email" autoComplete="username"
-                            defaultValue={devEmail} required placeholder="namn@exempel.se"
-                            className={`h-12 w-full min-w-0 rounded-[10px] px-4 text-base focus:outline-2 focus:outline-[#235e4f] ${inputClass}`}
-                        />
-                    </div>
-                    <div className="flex flex-col gap-3">
-                        <label htmlFor="login-password" className={labelClass}>Lösenord</label>
-                        <PasswordInput
-                            id="login-password" name="password" autoComplete="current-password"
-                            defaultValue={devPassword} required placeholder="Ange ditt lösenord"
-                            className={`h-12 rounded-[10px] px-4 text-base focus:outline-2 focus:outline-[#235e4f] ${inputClass}`}
-                        />
-                    </div>
-                    <Link to="/forgot-password" onClick={onClose} className={`self-end hover:underline ${isModal ? "text-[#1d4237]" : "text-[#365f53]"}`}>Glömt lösenord?</Link>
-                    <button type="submit" className="mt-1 h-14 w-full rounded-[10px] bg-[#365f53] px-4 text-lg text-white hover:bg-[#235e4f] disabled:opacity-50">
-                        {pending ? "Loggar in…" : "Logga in"}
-                    </button>
-                </fieldset>
-                {error && <p role="alert" className="mt-3 text-red-700">{error}</p>}
-                <p className="mt-4 text-center">Inget konto? {onSwitchToRegister ? (
-                    <button type="button" onClick={onSwitchToRegister} className={`font-medium hover:underline ${isModal ? "text-[#1d4237]" : "text-[#365f53]"}`}>Skapa konto</button>
+    const form = (
+        <form onSubmit={submit} className="w-full">
+            <div className="text-center">
+                <h1 className="text-3xl font-bold text-[#3b2d1a]">Logga in</h1>
+                <span className="gold-rule mx-auto mt-3 block" aria-hidden="true" />
+                <p className="mb-6 mt-3 text-[#77613f]">Ditt nästa äventyr väntar.</p>
+            </div>
+            <fieldset disabled={pending} className="flex min-w-0 flex-col gap-4">
+                <div className="flex flex-col gap-2">
+                    <label htmlFor="login-email" className="font-semibold text-[#77613f]">E-post</label>
+                    <input
+                        id="login-email" name="email" type="email" autoComplete="username"
+                        defaultValue={devEmail} required placeholder="namn@exempel.se"
+                        className={authFieldClass}
+                    />
+                </div>
+                <div className="flex flex-col gap-2">
+                    <label htmlFor="login-password" className="font-semibold text-[#77613f]">Lösenord</label>
+                    <PasswordInput
+                        id="login-password" name="password" autoComplete="current-password"
+                        defaultValue={devPassword} required placeholder="Ange ditt lösenord"
+                        className={authPasswordClass}
+                    />
+                </div>
+                <Link to="/forgot-password" onClick={onClose} className="self-end text-[#5a3b26] hover:text-[#7a5614] hover:underline">Glömt lösenord?</Link>
+                <button type="submit" className="btn-primary mt-1 h-14 w-full text-lg disabled:opacity-50">
+                    {pending ? "Loggar in…" : "Logga in"}
+                </button>
+            </fieldset>
+            {error && <p role="alert" className="mt-3 text-[#8a2f1f]">{error}</p>}
+            <p className="mt-5 border-t border-dashed border-[#c9b28a] pt-4 text-center">
+                Inget konto? {onSwitchToRegister ? (
+                    <button type="button" onClick={onSwitchToRegister} className="font-semibold text-[#5a3b26] hover:text-[#7a5614] hover:underline">Skapa konto</button>
                 ) : (
-                    <Link to="/register" className="font-medium hover:underline">Skapa konto</Link>
-                )}</p>
-            </form>
-        </section>
+                    <Link to="/register" className="font-semibold text-[#5a3b26] hover:text-[#7a5614] hover:underline">Skapa konto</Link>
+                )}
+            </p>
+        </form>
     );
+
+    return isModal
+        ? <section className="px-6 py-6 font-corm text-[#3b2d1a] sm:px-10">{form}</section>
+        : <AuthShell>{form}</AuthShell>;
 }

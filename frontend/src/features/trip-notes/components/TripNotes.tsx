@@ -65,14 +65,14 @@ export function TripNotes({ tripId, tripOwnerId, onChanged }: TripNotesProps) {
     }
 
     if (isLoading) {
-        return <p className="text-sm text-[#526c62]">Laddar anteckningar...</p>;
+        return <p className="text-sm text-[#77613f]">Laddar anteckningar...</p>;
     }
 
     if (error) {
         return (
             <p
                 role="alert"
-                className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+                className="rounded-lg border border-[#d9a892] bg-[#f7e3da] px-4 py-3 text-sm text-[#8a2f1f]"
             >
                 {error}
             </p>
@@ -82,7 +82,7 @@ export function TripNotes({ tripId, tripOwnerId, onChanged }: TripNotesProps) {
     return (
         <section>
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-                <p className="text-sm text-[#526c62]">
+                <p className="text-sm text-[#77613f]">
                     {notes.length === 0
                         ? "Spara idéer och påminnelser för resan."
                         : `${notes.length} ${notes.length === 1 ? "anteckning" : "anteckningar"}`}
@@ -90,7 +90,7 @@ export function TripNotes({ tripId, tripOwnerId, onChanged }: TripNotesProps) {
                 <button
                     type="button"
                     onClick={() => setIsFormVisible((visible) => !visible)}
-                    className="rounded-lg border border-[#235e4f] px-4 py-2 text-sm font-medium text-[#235e4f] transition hover:bg-[#235e4f]/10"
+                    className="rounded-lg border border-[#6b4526] px-4 py-2 text-sm font-medium text-[#6b4526] transition hover:bg-[#6b4526]/10"
                 >
                     {isFormVisible ? "Avbryt" : "Lägg till anteckning"}
                 </button>
@@ -116,7 +116,7 @@ export function TripNotes({ tripId, tripOwnerId, onChanged }: TripNotesProps) {
                 tripOwnerId={tripOwnerId}
             />
             {deleteError && (
-                <p role="alert" className="mt-3 text-sm text-red-700">
+                <p role="alert" className="mt-3 text-sm text-[#8a2f1f]">
                     {deleteError}
                 </p>
             )}

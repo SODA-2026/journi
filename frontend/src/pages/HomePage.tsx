@@ -20,9 +20,9 @@ export function HomePage() {
                 style={{backgroundImage: `url(${sceneryBackground})`}}
                 >
                 <div className="flex flex-col items-center font-play">
-                    <h1 className="mt-30 text-6xl font-bold text-amber-100 drop-shadow-[0_1.2px_1.2px_rgba(0,0,0,0.8)]">Planera ditt nästa äventyr</h1>
+                    <h1 className="mt-30 text-6xl font-bold text-[#f7ecd6] drop-shadow-[0_1.2px_1.2px_rgba(0,0,0,0.8)]">Planera ditt nästa äventyr</h1>
                     <h2
-                        className="mt-5 text-xl text-amber-100 drop-shadow-[0_1.2px_1.2px_rgba(0,0,0,0.8)]">
+                        className="mt-5 text-xl text-[#f7ecd6] drop-shadow-[0_1.2px_1.2px_rgba(0,0,0,0.8)]">
                             Upptäck skandinavien, skapa din resa och planera dina nästa steg.
                     </h2>
 
@@ -48,7 +48,7 @@ export function HomePage() {
                             <Link to="/explore" onClick={event => {
                                 event.preventDefault();
                                 openExplore();
-                            }} className="flex gap-1 text-emerald-900 font-bold text-xl">
+                            }} className="flex gap-1 font-bold text-xl text-[#7a4f2a] hover:text-[#7a5614]">
                                 Utforska fler destinationer
                                 <HugeiconsIcon icon={ArrowRight04FreeIcons} className="relative top-[3px]"/>
                             </Link>
@@ -56,31 +56,31 @@ export function HomePage() {
 
 
                         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
-                            <div className="relative overflow-hidden rounded-xl group cursor-pointer">
+                            <div className="relative overflow-hidden rounded-xl ring-1 ring-[#c9b28a]/70 transition group cursor-pointer hover:ring-[#d2a548]">
                                 <img src={stockholm} className="h-48 w-full object-cover transition-transform duration-300 group-hover:scale-105" />
                                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
                                 <p className="absolute bottom-3 left-3 text-white font-semibold text-lg">Stockholm</p>  
                             </div>
 
-                            <div className="relative overflow-hidden rounded-xl group cursor-pointer">
+                            <div className="relative overflow-hidden rounded-xl ring-1 ring-[#c9b28a]/70 transition group cursor-pointer hover:ring-[#d2a548]">
                                 <img src={oslo} className="h-48 w-full object-cover transition-transform duration-300 group-hover:scale-105" />
                                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
                                 <p className="absolute bottom-3 left-3 text-white font-semibold text-lg">Oslo</p>
                             </div>
 
-                            <div className="relative overflow-hidden rounded-xl group cursor-pointer">
+                            <div className="relative overflow-hidden rounded-xl ring-1 ring-[#c9b28a]/70 transition group cursor-pointer hover:ring-[#d2a548]">
                                 <img src={kopenhamn} className="h-48 w-full object-cover transition-transform duration-300 group-hover:scale-105" />
                                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
                                 <p className="absolute bottom-3 left-3 text-white font-semibold text-lg">Köpenhamn</p>
                             </div>
 
-                            <div className="relative overflow-hidden rounded-xl group cursor-pointer">
+                            <div className="relative overflow-hidden rounded-xl ring-1 ring-[#c9b28a]/70 transition group cursor-pointer hover:ring-[#d2a548]">
                                 <img src={lund} className="h-48 w-full object-cover transition-transform duration-300 group-hover:scale-105" />
                                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
                                 <p className="absolute bottom-3 left-3 text-white font-semibold text-lg">Lund</p>
                             </div>
 
-                            <div className="relative overflow-hidden rounded-xl group cursor-pointer">
+                            <div className="relative overflow-hidden rounded-xl ring-1 ring-[#c9b28a]/70 transition group cursor-pointer hover:ring-[#d2a548]">
                                 <img src={helsingor} className="h-48 w-full object-cover transition-transform duration-300 group-hover:scale-105" />
                             
                                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />

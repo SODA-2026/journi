@@ -56,7 +56,7 @@ export function TripNotesList({
 
     if (notes.length === 0) {
         return (
-            <p className="rounded-lg border border-dashed border-[#9fb0aa] px-4 py-6 text-center text-sm text-[#526c62]">
+            <p className="rounded-lg border border-dashed border-[#c9b28a] px-4 py-6 text-center text-sm text-[#77613f]">
                 Det finns inga anteckningar ännu.
             </p>
         );
@@ -76,13 +76,13 @@ export function TripNotesList({
                 return (
                     <li
                         key={note.id}
-                        className="rounded-xl border border-[#d6e1d9] bg-white p-4"
+                        className="rounded-xl paper-panel p-4"
                     >
                         {isEditing ? (
                             <div className="flex flex-col gap-2">
                                 <label
                                     htmlFor={`trip-note-${note.id}`}
-                                    className="text-sm font-medium text-[#1d4237]"
+                                    className="text-sm font-medium text-[#3b2d1a]"
                                 >
                                     Redigera anteckning
                                 </label>
@@ -92,10 +92,10 @@ export function TripNotesList({
                                     onChange={(event) => setDraft(event.target.value)}
                                     disabled={savingNoteId === note.id}
                                     rows={4}
-                                    className="w-full resize-y rounded-lg border border-[#9fb0aa] bg-white px-3 py-2 text-base text-[#1d4237] focus:border-[#235e4f] focus:outline-none focus:ring-2 focus:ring-[#235e4f]/20 disabled:opacity-60"
+                                    className="w-full resize-y rounded-lg border border-[#c9b28a] bg-[#faf1dd] px-3 py-2 text-base text-[#3b2d1a] focus:border-[#a9771f] focus:outline-none focus:ring-2 focus:ring-[#a9771f]/25 disabled:opacity-60"
                                 />
                                 {updateError?.id === note.id && (
-                                    <p role="alert" className="text-sm text-red-700">
+                                    <p role="alert" className="text-sm text-[#8a2f1f]">
                                         {updateError.message}
                                     </p>
                                 )}
@@ -104,7 +104,7 @@ export function TripNotesList({
                                         type="button"
                                         onClick={() => saveNote(note.id)}
                                         disabled={savingNoteId === note.id || !draft.trim()}
-                                        className="rounded-lg bg-[#235e4f] px-4 py-2 text-sm font-medium text-white hover:bg-[#1d4237] disabled:cursor-not-allowed disabled:opacity-50"
+                                        className="rounded-lg bg-[#6b4526] px-4 py-2 text-sm font-medium text-white hover:bg-[#3b2d1a] disabled:cursor-not-allowed disabled:opacity-50"
                                     >
                                         {savingNoteId === note.id ? "Sparar..." : "Spara"}
                                     </button>
@@ -112,7 +112,7 @@ export function TripNotesList({
                                         type="button"
                                         onClick={cancelEditing}
                                         disabled={savingNoteId === note.id}
-                                        className="rounded-lg border border-[#9fb0aa] px-4 py-2 text-sm font-medium text-[#1d4237] hover:border-[#235e4f] disabled:cursor-not-allowed disabled:opacity-50"
+                                        className="rounded-lg border border-[#c9b28a] px-4 py-2 text-sm font-medium text-[#3b2d1a] hover:border-[#a9771f] disabled:cursor-not-allowed disabled:opacity-50"
                                     >
                                         Avbryt
                                     </button>
@@ -120,10 +120,10 @@ export function TripNotesList({
                             </div>
                         ) : (
                             <>
-                                <p className="whitespace-pre-wrap text-[#1d4237]">
+                                <p className="whitespace-pre-wrap text-[#3b2d1a]">
                                     {note.content}
                                 </p>
-                                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm text-[#526c62]">
+                                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm text-[#77613f]">
                                     <span>
                                         {note.authorName
                                             ? `Av ${note.authorName}`
@@ -140,7 +140,7 @@ export function TripNotesList({
                                                     type="button"
                                                     onClick={() => startEditing(note)}
                                                     disabled={deletingNoteId === note.id}
-                                                    className="rounded-lg border border-[#9fb0aa] px-3 py-1 text-sm font-medium text-[#1d4237] transition hover:border-[#235e4f] disabled:cursor-not-allowed disabled:opacity-50"
+                                                    className="rounded-lg border border-[#c9b28a] px-3 py-1 text-sm font-medium text-[#3b2d1a] transition hover:border-[#a9771f] disabled:cursor-not-allowed disabled:opacity-50"
                                                 >
                                                     Redigera
                                                 </button>
@@ -149,7 +149,7 @@ export function TripNotesList({
                                                 type="button"
                                                 onClick={() => onDelete(note.id)}
                                                 disabled={deletingNoteId === note.id}
-                                                className="rounded-lg border border-red-300 px-3 py-1 text-sm font-medium text-red-700 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+                                                className="rounded-lg border border-red-300 px-3 py-1 text-sm font-medium text-[#8a2f1f] transition hover:bg-[#f7e3da] disabled:cursor-not-allowed disabled:opacity-50"
                                             >
                                                 {deletingNoteId === note.id
                                                     ? "Tar bort..."

@@ -38,35 +38,38 @@ export function AddToTripModal({
     if (!isOpen) return null;
 
     return (
-        <div className="fixed inset-0 flex items-center justify-center bg-black/50">
-            <div className="w-full max-w-md rounded-xl bg-white p-6">
-                <h2 className="mb-4 text-xl font-bold">
+        <div className="fixed inset-0 flex items-center justify-center bg-[#2e1d13]/60 p-4">
+            <div
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="add-to-trip-title"
+                className="paper-panel-strong w-full max-w-md rounded-2xl p-6"
+            >
+                <h2 id="add-to-trip-title" className="text-2xl font-bold text-[#3b2d1a]">
                     Lägg till {itemType === "city" ? "stad" : "plats"} i resa
                 </h2>
+                <span className="gold-rule mb-5 mt-3 block" aria-hidden="true" />
 
                 {trips.length === 0 ? (
                     <div className="space-y-4">
                         <p>Du har inga resor ännu.</p>
 
-                        <Link
-                            to="/trips/new"
-                            className="inline-block rounded bg-[#235e4f] px-4 py-2 text-white"
-                        >
+                        <Link to="/trips/new" className="btn-primary">
                             Skapa resa
                         </Link>
                     </div>
                 ) : (
                     <div>
-                        <label className="mb-2 block font-medium">
+                        <label className="mb-2 block font-semibold text-[#77613f]">
                             Välj resa:
                         </label>
 
-                        <select 
+                        <select
                         value={selectedTripId ?? ""}
-                        onChange={(e) => 
+                        onChange={(e) =>
                             setSelectedTripId(Number(e.target.value))
-                        } 
-                        className="w-full rounded border p-2">
+                        }
+                        className="field">
                             <option value="">
                                 Välj en resa
                             </option>
@@ -82,7 +85,7 @@ export function AddToTripModal({
                         <button
                             type="button"
                             disabled={!selectedTripId || isLoading}
-                            className="mt-4 w-full rounded-lg bg-[#235e4f] px-4 py-2 text-white disabled:opacity-50"
+                            className="btn-primary mt-4 w-full disabled:opacity-50"
                             onClick={async () => {
                                 if (!selectedTripId) return;
 
@@ -109,7 +112,7 @@ export function AddToTripModal({
                         </button>
 
                         {success && (
-                            <p className="text-green-600">
+                            <p className="mt-3 text-sm font-semibold text-[#2f6b4f]">
                                 Har lagts till i resan.
                             </p>
                         )}
@@ -118,7 +121,7 @@ export function AddToTripModal({
 
                 <button
                     onClick={onClose}
-                    className="mb-4 rounded border px-3 py-2"
+                    className="btn-outline mt-4 w-full"
                 >
                     Stäng
                 </button>

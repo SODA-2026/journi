@@ -39,21 +39,21 @@ export function CityInfo({
     }, [cityId]);
 
     if (isLoading) {
-        return <p className="text-lg text-[#1d4237]/70">Laddar städer...</p>;
+        return <p className="text-lg text-[#3b2d1a]/70">Laddar städer...</p>;
     }
 
     if (error) {
         return (
-            <div className="rounded-xl border border-red-200 bg-red-50 px-6 py-5">
-                <p className="text-red-700">{error}</p>
+            <div className="rounded-xl border border-[#d9a892] bg-[#f7e3da] px-6 py-5">
+                <p className="text-[#8a2f1f]">{error}</p>
             </div>
         );
     }
 
     if (!city) {
         return (
-            <div className="rounded-xl border border-red-200 bg-red-50 px-6 py-5">
-                <p className="text-red-700">staden hittades inte</p>
+            <div className="rounded-xl border border-[#d9a892] bg-[#f7e3da] px-6 py-5">
+                <p className="text-[#8a2f1f]">staden hittades inte</p>
             </div>
         );
     }
@@ -64,8 +64,14 @@ export function CityInfo({
     const Heading = embedded ? "h2" : "h1";
     const SectionHeading = embedded ? "h3" : "h2";
     return (
-        <div className="flex flex-col gap-6">
-            <header className="overflow-hidden rounded-2xl border border-[#d6e1d9] bg-white shadow-sm">
+        <div
+            className={
+                embedded
+                    ? "space-y-4"
+                    : "flex flex-col gap-6"
+            }
+        >
+            <header className="overflow-hidden rounded-2xl border-b-2 border-b-[#d2a548]/50 paper-panel shadow-sm">
                 <div className="relative">
                     <img
                         src={cityGradient(city.name)}
@@ -73,7 +79,7 @@ export function CityInfo({
                         aria-hidden="true"
                         className="absolute inset-0 h-full w-full object-cover"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#173c31]/90 via-[#173c31]/55 to-[#173c31]/25" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#3a2618]/90 via-[#3a2618]/55 to-[#3a2618]/25" />
 
                     <div className="relative px-5 py-10 sm:px-8 sm:py-14">
                         <p className="mb-1 text-xs font-medium uppercase tracking-wide text-white/70">
