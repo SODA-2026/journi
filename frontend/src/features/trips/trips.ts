@@ -43,6 +43,7 @@ export interface TripSummary {
     title: string;
     createdAt: string;
     startDate: string;
+    endDate: string | null;
 }
 
 export interface TripDestination {

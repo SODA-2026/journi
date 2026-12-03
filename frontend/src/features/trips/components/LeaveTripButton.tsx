@@ -6,9 +6,11 @@ import { leaveTrip } from "../TripFetch";
 type LeaveTripButtonProps = {
     tripId: number;
     ownerless?: boolean;
+    onLeft?: () => void;
+    compact?: boolean;
 };
 
-export function LeaveTripButton({ tripId, ownerless = false }: LeaveTripButtonProps) {
+export function LeaveTripButton({ tripId, ownerless = false, onLeft, compact = false }: LeaveTripButtonProps) {
     const navigate = useNavigate();
     const [isLeaving, setIsLeaving] = useState(false);
     const [error, setError] = useState("");
@@ -30,7 +32,11 @@ export function LeaveTripButton({ tripId, ownerless = false }: LeaveTripButtonPr
 
         try {
             await leaveTrip(tripId);
-            navigate("/trips", { replace: true });
+            if (onLeft) {
+                onLeft();
+            } else {
+                navigate("/trips", { replace: true });
+            }
         } catch (err) {
             setError(
                 err instanceof ApiError && err.status === 400
@@ -44,12 +50,14 @@ export function LeaveTripButton({ tripId, ownerless = false }: LeaveTripButtonPr
     }
 
     return (
-        <div className="mt-5">
+        <div className={compact ? "shrink-0" : "mt-5"}>
             <button
                 type="button"
                 disabled={isLeaving}
                 onClick={handleLeave}
-                className="rounded-lg border border-red-200 px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+                className={compact
+                    ? "inline-flex h-10 items-center justify-center rounded-lg border border-[#ce625c] px-4 text-base text-[#f04444] hover:bg-[#fff5f4] disabled:cursor-not-allowed disabled:opacity-50"
+                    : "rounded-lg border border-red-200 px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"}
             >
                 {isLeaving ? "Lämnar resan..." : "Lämna resan"}
             </button>
