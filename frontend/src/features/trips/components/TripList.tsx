@@ -87,7 +87,7 @@ export function TripList() {
                                 </p>
                                 <Link
                                     to={`/trips/${trip.tripId}`}
-                                    className="mt-1 block font-hand text-[2.3rem] font-bold leading-tight text-[#2f2113] underline-offset-4 transition-colors group-hover:text-[#5a3b26] group-hover:underline group-hover:decoration-[#a9771f]/50 group-hover:decoration-1 sm:text-[2.75rem] after:absolute after:inset-0"
+                                    className="mt-1 block font-corm text-[2rem]  leading-tight text-[#2f2113] underline-offset-4 transition-colors group-hover:text-[#5a3b26] group-hover:underline group-hover:decoration-[#a9771f]/50 group-hover:decoration-1 sm:text-[2.15rem] after:absolute after:inset-0"
                                 >
                                     {trip.title}
                                 </Link>
@@ -145,7 +145,7 @@ export function TripList() {
                     {ownedTrips.length > 0 && renderTrips(ownedTrips, true)}
                     {invitedTrips.length > 0 && (
                         <section aria-labelledby="invited-trips-heading" className="mt-12">
-                            <h3 id="invited-trips-heading" className="mb-3 ml-[var(--notebook-margin)] font-hand text-[2.4rem] font-bold leading-none text-[#3b2d1a] sm:text-[2.75rem]">
+                            <h3 id="invited-trips-heading" className="mb-3 ml-[var(--notebook-margin)] font-hand text-[3.5rem] font-bold leading-none text-[#3b2d1a] sm:text-[4.25rem]">
                                 Resor du deltar i
                             </h3>
                             {renderTrips(invitedTrips, false)}
