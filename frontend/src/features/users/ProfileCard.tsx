@@ -1,8 +1,10 @@
 import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
-import { Camera, Check, LoaderCircle, Pencil, Trash2, X } from "lucide-react";
+import { Camera, Check, LoaderCircle, Pencil, X } from "lucide-react";
 import { Link } from "react-router";
 import { ApiError } from "../../api/ApiClient";
 import { useAuth } from "../../context/AuthContext";
+import compassArtwork from "../../images/icons/kompassikon.png";
+import { TravelHeaderArtwork } from "../../shared/components/TravelHeaderArtwork";
 import { UserAvatar } from "../../shared/components/UserAvatar";
 
 export function ProfileCard({ overview = false }: { overview?: boolean }) {
@@ -66,7 +68,6 @@ export function ProfileCard({ overview = false }: { overview?: boolean }) {
         if (!beginRequest()) return;
         try {
             await uploadPhoto(photo);
-            setMessage("Din profilbild har uppdaterats.");
         } catch (err) {
             setError(
                 err instanceof ApiError && [400, 413].includes(err.status)
@@ -96,18 +97,20 @@ export function ProfileCard({ overview = false }: { overview?: boolean }) {
                 type="button"
                 onClick={() => photoInputRef.current?.click()}
                 disabled={isSaving}
-                aria-label="Byt profilbild"
+                aria-label={overview ? "Byt profilbild" : "Välj ny profilbild"}
                 title="Byt profilbild"
-                className="group relative rounded-full border-[6px] border-white bg-white shadow-sm transition hover:ring-4 hover:ring-[#c2d4c5] disabled:opacity-60"
+                className={`group relative shrink-0 rounded-full border-white bg-white shadow-sm transition hover:ring-4 hover:ring-[#c2d4c5] disabled:opacity-60 ${overview ? "border-[6px]" : ""}`}
             >
                 <UserAvatar
                     imageUrl={user.profileImage}
                     name={user.name}
-                    className={overview ? "h-20 w-20" : "h-28 w-28 sm:h-32 sm:w-32"}
+                    className={overview ? "h-20 w-20" : "size-20 sm:size-32"}
                 />
-                <span className="absolute bottom-0 right-0 flex h-9 w-9 items-center justify-center rounded-full border-2 border-white bg-[#235e4f] text-white">
-                    {isSaving ? <LoaderCircle size={17} className="animate-spin" /> : <Camera size={17} />}
-                </span>
+                {overview && (
+                    <span className="absolute bottom-0 right-0 flex size-9 items-center justify-center rounded-full border-2 border-white bg-[#235e4f] text-white">
+                        {isSaving ? <LoaderCircle size={17} className="animate-spin" /> : <Camera size={17} />}
+                    </span>
+                )}
             </button>
             <input
                 ref={photoInputRef}
@@ -150,88 +153,103 @@ export function ProfileCard({ overview = false }: { overview?: boolean }) {
     }
 
     return (
-        <article className="w-full overflow-hidden rounded-2xl border border-[#d6e1d9] bg-white shadow-sm">
-            <div className="h-28 bg-gradient-to-r from-[#235e4f] via-[#5e8b76] to-[#c2d4c5] sm:h-36" />
-            <div className="px-6 pb-8 sm:px-8">
-                <div className="-mt-16 mb-6 flex items-end justify-between gap-4">
-                    {photoButton}
-                    {user.profileImage && (
-                        <button
-                            type="button"
-                            onClick={handleRemovePhoto}
-                            disabled={isSaving}
-                            className="mb-2 inline-flex items-center gap-2 text-sm text-[#526c62] hover:text-red-700 disabled:opacity-50"
-                        >
-                            <Trash2 size={15} aria-hidden="true" /> Ta bort bild
-                        </button>
-                    )}
+        <>
+            <header className="relative mb-5 overflow-hidden rounded-2xl py-3 sm:mb-6 lg:py-6">
+                <TravelHeaderArtwork />
+                <div className="relative z-10 max-w-3xl font-play">
+                    <h1 className="text-3xl font-bold tracking-tight text-[#1d4237]">Min profil</h1>
+                    <p className="mt-3 text-base leading-relaxed text-[#526c62]">
+                        Se dina uppgifter och uppdatera ditt namn och din profilbild.
+                    </p>
                 </div>
-
-                {isEditingName ? (
-                    <form onSubmit={handleSaveName} className="mb-2 flex flex-wrap items-center gap-2">
-                        <label htmlFor="profile-name" className="sr-only">Namn</label>
-                        <input
-                            id="profile-name"
-                            value={name}
-                            onChange={(event) => setName(event.target.value)}
-                            autoComplete="name"
-                            maxLength={100}
-                            required
-                            disabled={isSaving}
-                            className="min-w-0 flex-1 rounded-lg border border-[#9fb0aa] px-3 py-2 text-xl text-[#1d4237]"
-                        />
-                        <button
-                            type="submit"
-                            disabled={isSaving}
-                            aria-label="Spara namn"
-                            className="rounded-lg bg-[#235e4f] p-3 text-white disabled:opacity-50"
-                        >
-                            <Check size={18} aria-hidden="true" />
-                        </button>
-                        <button
-                            type="button"
-                            disabled={isSaving}
-                            aria-label="Avbryt"
-                            onClick={() => {
-                                setIsEditingName(false);
-                                setName(user.name);
-                                setError("");
-                            }}
-                            className="rounded-lg p-3 text-[#526c62] hover:bg-[#e7efea]"
-                        >
-                            <X size={18} aria-hidden="true" />
-                        </button>
-                    </form>
-                ) : (
-                    <div className="flex items-center gap-3">
-                        <h2 className="break-words text-3xl font-bold tracking-tight text-[#1d4237]">{user.name}</h2>
-                        <button
-                            type="button"
-                            disabled={isSaving}
-                            aria-label="Redigera namn"
-                            onClick={() => {
-                                setName(user.name);
-                                setIsEditingName(true);
-                                setMessage("");
-                                setError("");
-                            }}
-                            className="shrink-0 rounded-lg p-2 text-[#526c62] hover:bg-[#e7efea]"
-                        >
-                            <Pencil size={19} aria-hidden="true" />
-                        </button>
+            </header>
+            <article className="w-full rounded-2xl bg-white p-4 sm:p-5">
+                <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4 md:grid-cols-[auto_minmax(0,1fr)_auto] md:gap-5">
+                    <div>{photoButton}</div>
+                    <div className="min-w-0">
+                        {isEditingName ? (
+                            <form onSubmit={handleSaveName} className="mb-2 flex flex-wrap items-center gap-2">
+                                <label htmlFor="profile-name" className="sr-only">Namn</label>
+                                <input
+                                    id="profile-name"
+                                    value={name}
+                                    onChange={(event) => setName(event.target.value)}
+                                    autoComplete="name"
+                                    maxLength={100}
+                                    required
+                                    disabled={isSaving}
+                                    className="min-w-0 flex-1 rounded-lg border border-[#9fb0aa] px-3 py-2 text-xl text-[#1d4237]"
+                                />
+                                <button
+                                    type="submit"
+                                    disabled={isSaving}
+                                    aria-label="Spara namn"
+                                    className="rounded-lg bg-[#235e4f] p-3 text-white disabled:opacity-50"
+                                >
+                                    <Check size={18} aria-hidden="true" />
+                                </button>
+                                <button
+                                    type="button"
+                                    disabled={isSaving}
+                                    aria-label="Avbryt"
+                                    onClick={() => {
+                                        setIsEditingName(false);
+                                        setName(user.name);
+                                        setError("");
+                                    }}
+                                    className="rounded-lg p-3 text-[#526c62] hover:bg-[#e7efea]"
+                                >
+                                    <X size={18} aria-hidden="true" />
+                                </button>
+                            </form>
+                        ) : (
+                            <div className="flex items-center gap-2">
+                                <h2 className="min-w-0 wrap-anywhere text-xl font-semibold tracking-tight text-[#1d4237]">{user.name}</h2>
+                                <button
+                                    type="button"
+                                    disabled={isSaving}
+                                    aria-label="Redigera namn"
+                                    onClick={() => {
+                                        setName(user.name);
+                                        setIsEditingName(true);
+                                        setMessage("");
+                                        setError("");
+                                    }}
+                                    className="shrink-0 rounded-lg p-2 text-[#526c62] hover:bg-[#e7efea]"
+                                >
+                                    <Pencil size={19} aria-hidden="true" />
+                                </button>
+                            </div>
+                        )}
+                        <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
+                            <button
+                                type="button"
+                                onClick={() => photoInputRef.current?.click()}
+                                disabled={isSaving}
+                                aria-describedby="profile-photo-requirements"
+                                className="py-1 text-[#235e4f] hover:underline disabled:opacity-50"
+                            >
+                                Byt profilbild
+                            </button>
+                            {user.profileImage && (
+                                <button
+                                    type="button"
+                                    onClick={handleRemovePhoto}
+                                    disabled={isSaving}
+                                    aria-label="Ta bort bild"
+                                    className="py-1 text-[#926b53] hover:text-red-700 hover:underline disabled:opacity-50"
+                                >
+                                    Ta bort
+                                </button>
+                            )}
+                        </div>
+                        <p id="profile-photo-requirements" className="mt-1 text-sm font-normal text-[#606561]">JPG / PNG · max 2 MB</p>
                     </div>
-                )}
-                <p className="mt-2 text-sm text-[#526c62]">Tryck på bilden för att välja ett nytt foto. JPG eller PNG, högst 2 MB.</p>
-
-                {message && (
-
-                    <p role="status" className="mt-5 text-[#235e4f]">{message}</p>
-
-                )}
-                {error && (
-                    <p role="alert" className="mt-5 text-red-700">{error}</p>
-                )}
-            </div>
-        </article>
+                    <img src={compassArtwork} alt="" className="hidden size-28 object-contain opacity-50 md:block" />
+                </div>
+                {message && <p role="status" className="mt-3 text-[#235e4f]">{message}</p>}
+                {error && <p role="alert" className="mt-3 text-red-700">{error}</p>}
+            </article>
+        </>
     );
 }

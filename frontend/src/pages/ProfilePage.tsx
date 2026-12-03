@@ -1,19 +1,24 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { ChevronDown, ChevronRight, KeyRound, LogOut, Mail, Settings } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { DeleteAccount } from "../features/users/DeleteAccount";
 import { ProfileCard } from "../features/users/ProfileCard";
 import { ChangePasswordForm } from "../features/users/ChangePasswordForm";
-import { PageHeader } from "../shared/PageHeader";
 
 export function ProfilePage() {
     const { user, logout } = useAuth();
     const navigate = useNavigate();
     const [isLoggingOut, setIsLoggingOut] = useState(false);
     const [showDeletion, setShowDeletion] = useState(false);
+    const settingsRef = useRef<HTMLDetailsElement>(null);
     const [logoutError, setLogoutError] = useState("");
     const [showPasswordForm, setShowPasswordForm] = useState(false);
+
+    function openDeletion() {
+        if (settingsRef.current) settingsRef.current.open = false;
+        setShowDeletion(true);
+    }
 
     async function signOut() {
         if (isLoggingOut) return;
@@ -30,14 +35,21 @@ export function ProfilePage() {
     }
 
     return (
-        <>
-            <PageHeader
-                title="Min profil"
-                description="Se dina uppgifter och uppdatera ditt namn och din profilbild."
-            />
+        <div className="font-corm">
             <ProfileCard key={user?.id} />
-            <details className="group mt-6 w-full overflow-hidden rounded-2xl bg-white shadow-sm">
-                <summary className="flex cursor-pointer list-none items-center gap-3 p-6 font-medium text-[#1d4237] hover:bg-[#f8faf7] sm:px-8 [&::-webkit-details-marker]:hidden">
+            <details
+                ref={settingsRef}
+                onToggle={event => {
+                    if (!event.currentTarget.open) setShowPasswordForm(false);
+                }}
+                className="group mt-6 w-full overflow-hidden rounded-2xl bg-white shadow-sm"
+            >
+                <summary
+                    onClick={() => {
+                        if (settingsRef.current?.open) setShowDeletion(false);
+                    }}
+                    className="flex cursor-pointer list-none items-center gap-3 p-6 font-medium text-[#1d4237] hover:bg-[#f8faf7] sm:px-8 [&::-webkit-details-marker]:hidden"
+                >
                     <Settings size={20} aria-hidden="true" />
                     <span className="flex-1">Kontoinställningar</span>
                     <ChevronDown size={18} aria-hidden="true" className="transition-transform group-open:rotate-180" />
@@ -53,7 +65,10 @@ export function ProfilePage() {
                     </div>
                     <button
                         type="button"
-                        onClick={() => setShowPasswordForm(value => !value)}
+                        onClick={() => {
+                            setShowPasswordForm(value => showDeletion || !value);
+                            setShowDeletion(false);
+                        }}
                         aria-expanded={showPasswordForm}
                         aria-controls="change-password"
                         className="mt-3 flex w-full items-center gap-3 rounded-lg p-3 text-left text-[#1d4237] hover:bg-[#e7efea]"
@@ -74,7 +89,7 @@ export function ProfilePage() {
                     </button>
                     <button
                         type="button"
-                        onClick={() => setShowDeletion(true)}
+                        onClick={openDeletion}
                         className="mt-4 rounded-lg px-3 py-2 font-medium text-red-700 hover:bg-red-50"
                     >
                         Ta bort mitt konto
@@ -85,6 +100,6 @@ export function ProfilePage() {
                 </div>
             </details>
             {showDeletion && <DeleteAccount onCancel={() => setShowDeletion(false)} />}
-        </>
+        </div>
     );
 }
