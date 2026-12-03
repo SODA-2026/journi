@@ -20,7 +20,7 @@ export function HomePage() {
                 style={{backgroundImage: `url(${sceneryBackground})`}}
                 >
                 <div className="flex flex-col items-center font-play">
-                    <h1 className="mt-30 text-6xl font-bold text-[#f7ecd6] drop-shadow-[0_1.2px_1.2px_rgba(0,0,0,0.8)]">Planera ditt nästa äventyr</h1>
+                    <h1 className="hero-title mt-30 text-[#f7ecd6] drop-shadow-[0_1.2px_1.2px_rgba(0,0,0,0.8)]">Planera ditt nästa äventyr</h1>
                     <h2
                         className="mt-5 text-xl text-[#f7ecd6] drop-shadow-[0_1.2px_1.2px_rgba(0,0,0,0.8)]">
                             Upptäck skandinavien, skapa din resa och planera dina nästa steg.

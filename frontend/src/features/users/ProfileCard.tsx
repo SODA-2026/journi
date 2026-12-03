@@ -1,6 +1,5 @@
 import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
-import { Camera, Check, LoaderCircle, Pencil, X } from "lucide-react";
-import { Link } from "react-router";
+import { Check, LoaderCircle, Pencil, X } from "lucide-react";
 import { ApiError } from "../../api/ApiClient";
 import { useAuth } from "../../context/AuthContext";
 import compassArtwork from "../../images/icons/kompassikon.png";
@@ -104,13 +103,8 @@ export function ProfileCard({ overview = false }: { overview?: boolean }) {
                 <UserAvatar
                     imageUrl={user.profileImage}
                     name={user.name}
-                    className={overview ? "h-20 w-20" : "size-20 sm:size-32"}
+                    className={overview ? "size-24 sm:size-32" : "size-20 sm:size-32"}
                 />
-                {overview && (
-                    <span className="absolute bottom-0 right-0 flex size-9 items-center justify-center rounded-full border-2 border-paper-soft bg-[#5a3b26] text-[#f4e3c0]">
-                        {isSaving ? <LoaderCircle size={17} className="animate-spin" /> : <Camera size={17} />}
-                    </span>
-                )}
             </button>
             <input
                 ref={photoInputRef}
@@ -131,17 +125,9 @@ export function ProfileCard({ overview = false }: { overview?: boolean }) {
                 <div className="flex items-center gap-4 sm:gap-6">
                     {photoButton}
                     <div className="min-w-0 flex-1">
-                        <h2 className="break-words text-2xl font-bold text-[#3b2d1a] sm:text-3xl">Hej, {user.name}!</h2>
                         <p className="mt-1 text-[#77613f] sm:text-lg">Ditt nästa äventyr väntar.</p>
                     </div>
-                    <Link
-                        to="/profile"
-                        aria-label="Redigera profil"
-                        title="Redigera profil"
-                        className="rounded-xl p-3 text-[#77613f] hover:bg-[#f0e2c4]/60"
-                    >
-                        <Pencil size={23} aria-hidden="true" />
-                    </Link>
+                    <img src={compassArtwork} alt="" className="hidden size-24 object-contain opacity-60 md:block" />
                 </div>
                 {message && (
                     <p role="status" className="mt-4 text-[#6b4526]">{message}</p>
@@ -157,9 +143,9 @@ export function ProfileCard({ overview = false }: { overview?: boolean }) {
         <>
             <header className="relative mb-5 overflow-hidden rounded-2xl py-3 sm:mb-6 lg:py-6">
                 <TravelHeaderArtwork />
-                <div className="relative z-10 max-w-3xl font-play">
-                    <h1 className="text-3xl font-bold tracking-tight text-[#3b2d1a]">Min profil</h1>
-                    <p className="mt-3 text-base leading-relaxed text-[#77613f]">
+                <div className="relative z-10 max-w-3xl">
+                    <h1 className="text-[#3b2d1a]">Min profil</h1>
+                    <p className="page-description mt-3 text-[#77613f]">
                         Se dina uppgifter och uppdatera ditt namn och din profilbild.
                     </p>
                 </div>

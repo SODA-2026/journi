@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useId } from "react";
 import { divIcon, type LatLngTuple } from "leaflet";
-import { ArrowRight, MapIcon, MapPin } from "lucide-react";
+import { MapPin } from "lucide-react";
 import { MapContainer, Marker, Polyline, TileLayer, useMap } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 
@@ -97,15 +97,8 @@ export function TripMap({ stops, title = "Din resrutt", description }: {
             aria-labelledby={headingId}
             className="flex min-h-0 min-w-0 flex-1 flex-col rounded-3xl border border-[#d8c49e] bg-[#faf1dd]/80 p-4 sm:p-5"
         >
-            <header className="mb-4 flex items-center gap-3">
-                <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-[#f0e2c4] text-[#4a3020]">
-                    <MapIcon size={24} aria-hidden="true" />
-                </span>
-                <div>
-                    <h2 id={headingId} className="text-xl font-bold text-[#4a3020]">{title}</h2>
-                    {description && <p className="mt-1 text-sm text-[#77613f]">{description}</p>}
-                </div>
-            </header>
+            <h2 id={headingId} className="sr-only">{title}</h2>
+            {description && <p className="mb-2 text-sm text-[#77613f]">{description}</p>}
             <MapContainer
                 center={europeCenter}
                 zoom={europeZoom}
@@ -127,19 +120,6 @@ export function TripMap({ stops, title = "Din resrutt", description }: {
                     <Marker key={`${marker.id}:${marker.label}`} position={marker.position} icon={marker.icon} title={marker.label} />
                 ))}
             </MapContainer>
-            {stops.length > 0 && (
-                <div className="mt-4 overflow-x-auto rounded-2xl bg-[#f0e2c4] px-4 py-3">
-                    <ol aria-label="Resruttens stopp" className="flex w-max min-w-full items-center justify-center gap-3 text-sm font-semibold text-[#4a3020] sm:gap-5">
-                        {stops.map((stop, index) => (
-                            <li key={stop.id} className="flex items-center gap-2 whitespace-nowrap">
-                                {index > 0 && <ArrowRight size={17} className="mr-1" aria-hidden="true" />}
-                                <MapPin size={17} aria-hidden="true" />
-                                {stop.name}
-                            </li>
-                        ))}
-                    </ol>
-                </div>
-            )}
             {markers.length < stops.length && (
                 <p className="mt-3 text-sm text-[#77613f]" role="status">
                     Koordinater saknas för några av dina destinationer.

@@ -179,14 +179,13 @@ export function TripForm() {
         ? "min-h-[318px] sm:min-h-[390px] lg:min-h-[470px]"
         : "min-h-[350px] sm:min-h-[454px] lg:min-h-[600px]";
 
-    const inputClass = "h-12 w-full min-w-0 rounded-xl border border-[#c9b28a] bg-[#faf1dd] px-4 text-base text-[#3b2d1a] placeholder:text-[#8a7554] focus:outline-2 focus:outline-[#a9771f]";
+    const inputClass = "h-10 w-full min-w-0 rounded-lg border border-[#c9b28a] bg-[#faf1dd] px-4 text-base text-[#3b2d1a] placeholder:text-[#8a7554] focus:outline-2 focus:outline-[#a9771f]";
 
     return (
         <div className="w-full font-corm text-[#3b2d1a]">
             <PageHeader
                 title="Skapa en resa"
                 description="Vart går ditt nästa äventyr?"
-                className="font-play"
             />
 
             <form ref={formRef} onSubmit={handleSubmit} noValidate className="grid items-stretch gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
@@ -242,7 +241,7 @@ export function TripForm() {
                                     onCountryChange={handleCountryChange} onCityChange={handleCityChange} onSelectionChange={setSelectedDestination}
                                     onExploreCity={(city, countryName) => setExploredCity({ cityId: city.id, countryId: city.countryId, countryName })}>
                                     <button type="button" onClick={addDestination} disabled={!selectedDestination?.cityId}
-                                        className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[#a98a5a] bg-[#f5ecd6] px-4 py-2 font-semibold text-[#4a3020] transition hover:bg-[#e6d4ae] focus-visible:outline-2 focus-visible:outline-[#a9771f] disabled:cursor-not-allowed disabled:opacity-40 sm:col-span-2">
+                                        className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-[#a98a5a] bg-[#f5ecd6] px-4 py-2 font-semibold text-[#4a3020] transition hover:bg-[#e6d4ae] focus-visible:outline-2 focus-visible:outline-[#a9771f] disabled:cursor-not-allowed disabled:opacity-40 sm:col-span-2">
                                         <PlusCircle size={21} aria-hidden="true" /> Lägg till destination
                                     </button>
                                 </DestinationSelect>
@@ -257,7 +256,7 @@ export function TripForm() {
                     </fieldset>
                     {submitError && <p role="alert" className="mb-4 rounded-lg border border-[#d9a892] bg-[#f7e3da] px-4 py-3 text-[#8a2f1f]">{submitError}</p>}
                     <div className="mt-auto border-t border-[#d8c49e] pt-4 sm:pt-5">
-                        <button className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#4a3020] px-4 text-base font-semibold text-white hover:bg-[#3a2618] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a9771f] disabled:cursor-not-allowed disabled:opacity-40" type="submit" disabled={submitting}>
+                        <button className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-lg bg-[#4a3020] px-4 text-base font-semibold text-paper hover:bg-[#3a2618] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a9771f] disabled:cursor-not-allowed disabled:opacity-40" type="submit" disabled={submitting}>
                             {submitting ? "Skapar…" : "Skapa resa"} <CompassArrow direction="right" tone="light" />
                         </button>
                     </div>
