@@ -55,13 +55,12 @@ it("creates the trip with destinations in the chosen order and resets the form",
     expect(screen.getByLabelText("Stad")).toBeDisabled();
 });
 
-it("supports drag reordering and removing a destination", async () => {
+it("moves a destination down and removes a destination", async () => {
     render(<MemoryRouter><TripForm /></MemoryRouter>);
     await addCity("Rom");
     await addCity("Florens");
-    let rows = within(screen.getByRole("list", { name: "Resplan" })).getAllByRole("listitem");
-    fireEvent.drop(rows[0], { dataTransfer: { getData: () => "12" } });
-    rows = within(screen.getByRole("list", { name: "Resplan" })).getAllByRole("listitem");
+    fireEvent.click(screen.getByRole("button", { name: "Flytta Rom nedåt" }));
+    const rows = within(screen.getByRole("list", { name: "Resplan" })).getAllByRole("listitem");
     expect(rows[0]).toHaveTextContent("Florens, Italien");
     fireEvent.click(screen.getByRole("button", { name: "Ta bort Florens" }));
     expect(within(screen.getByRole("list", { name: "Resplan" })).getAllByRole("listitem")).toHaveLength(1);
@@ -103,6 +102,7 @@ it("selects the explored city and preserves the trip draft when returning", asyn
     const preview = screen.getByRole("region", { name: "Utforska resmål" });
     expect(await within(preview).findByRole("heading", { name: "Florens" })).toBeInTheDocument();
     expect(within(preview).getByText("En stad i Toscana.")).toBeInTheDocument();
+    expect(within(preview).queryByText("Resmål")).not.toBeInTheDocument();
     expect(getCityById).toHaveBeenCalledWith(12);
     expect(screen.queryByRole("heading", { name: "Din resrutt" })).not.toBeInTheDocument();
     expect(screen.getByLabelText("Titel")).toHaveValue("Min resa");

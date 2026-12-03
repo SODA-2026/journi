@@ -1,6 +1,7 @@
 import { useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router";
 import { ApiError } from "../../api/ApiClient";
+import { PasswordInput } from "../../shared/components/PasswordInput";
 import { changeMyPassword } from "./UserFetch";
 
 const passwordInputClassName =
@@ -47,15 +48,16 @@ export function ChangePasswordForm() {
         }
     }
 
-    const passwordInputType = passwordsVisible ? "text" : "password";
+    const togglePasswordVisibility = () => setPasswordsVisible(visible => !visible);
 
     return (
         <form onSubmit={submit} className="mx-auto my-4 w-full max-w-sm p-4" aria-label="Ändra lösenord">
             <fieldset disabled={pending} className="flex min-w-0 flex-col gap-4">
                 <div className="flex flex-col gap-3">
                     <label htmlFor="current-password" className="font-medium text-[#606561]">Nuvarande lösenord</label>
-                    <input
-                        type={passwordInputType}
+                    <PasswordInput
+                        visible={passwordsVisible}
+                        onToggleVisibility={togglePasswordVisibility}
                         id="current-password"
                         autoComplete="current-password"
                         required
@@ -66,8 +68,9 @@ export function ChangePasswordForm() {
                 </div>
                 <div className="flex flex-col gap-3">
                     <label htmlFor="new-password" className="font-medium text-[#606561]">Nytt lösenord</label>
-                    <input
-                        type={passwordInputType}
+                    <PasswordInput
+                        visible={passwordsVisible}
+                        onToggleVisibility={togglePasswordVisibility}
                         id="new-password"
                         autoComplete="new-password"
                         minLength={8}
@@ -81,8 +84,9 @@ export function ChangePasswordForm() {
                 </div>
                 <div className="flex flex-col gap-3">
                     <label htmlFor="confirm-password" className="font-medium text-[#606561]">Bekräfta nytt lösenord</label>
-                    <input
-                        type={passwordInputType}
+                    <PasswordInput
+                        visible={passwordsVisible}
+                        onToggleVisibility={togglePasswordVisibility}
                         id="confirm-password"
                         autoComplete="new-password"
                         minLength={8}
@@ -92,11 +96,6 @@ export function ChangePasswordForm() {
                         className={passwordInputClassName}
                     />
                 </div>
-                <label className="flex items-center gap-2 text-sm text-[#606561]">
-                    <input type="checkbox" checked={passwordsVisible}
-                        onChange={event => setPasswordsVisible(event.target.checked)} />
-                    Visa lösenord
-                </label>
                 <Link to="/forgot-password" className="self-end text-[#365f53] hover:underline">Glömt lösenord?</Link>
                 <button type="submit" className="mt-1 h-14 w-full rounded-[10px] bg-[#365f53] px-4 text-lg text-white hover:bg-[#235e4f] disabled:opacity-50">
                     {pending ? "Sparar…" : "Spara lösenord"}

@@ -17,6 +17,7 @@ import { LeaveTripButton } from "./LeaveTripButton";
 import { TripEvents } from "./TripEvents";
 import { cityGradient } from "../../explore/cityCovers";
 import { UserAvatar } from "../../../shared/components/UserAvatar";
+import { ClaimTripOwnershipButton } from "./ClaimTripOwnershipButton";
 import { UpdateTripModal } from "./UpdateTripModal";
 
 function dayCount(startDate: string, endDate: string): number {
@@ -39,6 +40,14 @@ export function TripInfo({ tripId }: { tripId: number }) {
     const [isLoading, setIsLoading] = useState(true);
     const [trip, setTrip] = useState<TripInfoType>();
     const [eventsVersion, setEventsVersion] = useState(0);
+    const [activitiesVersion, setActivitiesVersion] = useState(0);
+    function refreshHistory() {
+        setEventsVersion(current => current + 1);
+    }
+     function refreshActivitiesAndHistory() {
+         setActivitiesVersion(current => current + 1);
+         refreshHistory();
+    }
     const [isEditOpen, setIsEditOpen] = useState(false);
 
     useEffect(() => {
@@ -120,6 +129,7 @@ export function TripInfo({ tripId }: { tripId: number }) {
                 updated.map((destination) => destination.id)
             );
             setDestinationError("");
+            refreshHistory();
         } catch (err) {
             console.error(err);
             setTrip({ ...trip, destinations: trip.destinations });
@@ -144,6 +154,7 @@ export function TripInfo({ tripId }: { tripId: number }) {
                     }
             );
             setDestinationError("");
+            refreshHistory();
         } catch (err) {
             console.error(err);
             setDestinationError(
@@ -154,7 +165,8 @@ export function TripInfo({ tripId }: { tripId: number }) {
         }
     };
 
-    const isOwner = user?.id === trip.ownerId;
+    const isOwner = user != null && user.id === trip.ownerId;
+    const isOwnerless = trip.ownerId === null;
     const cover = cityGradient(trip.destinations[0]?.city ?? trip.title);
 
     return (
@@ -198,16 +210,16 @@ export function TripInfo({ tripId }: { tripId: number }) {
                         <div className="mt-5 flex flex-wrap items-center gap-3">
                             <UserAvatar
                                 imageUrl={null}
-                                name={trip.ownerName}
+                                name={trip.ownerName ?? "Ingen ägare"}
                                 className="h-9 w-9 ring-2 ring-white/70"
                             />
                             <div className="text-white">
                                 <p className="text-xs font-medium uppercase tracking-wide text-white/70">
                                     Resans ägare
                                 </p>
-                                <p className="font-medium">{trip.ownerName}</p>
+                                <p className="font-medium">{trip.ownerName ?? "Ingen ägare"}</p>
                             </div>
-                            {user?.id === trip.ownerId && (
+                            {isOwner && (
                                 <button
                                     type="button"
                                     onClick={() => setIsEditOpen(true)}
@@ -222,6 +234,29 @@ export function TripInfo({ tripId }: { tripId: number }) {
                     </div>
                 </div>
             </header>
+
+            {isOwnerless && user && (
+                <div className="mt-4 rounded-lg bg-[#e7efea] p-4 text-[#235e4f]">
+                    <p>
+                        Resan saknar ägare. Du kan fortsätta
+                        planeringen eller ta över ägarskapet.
+                    </p>
+
+                    <ClaimTripOwnershipButton
+                        tripId={trip.id}
+                        onClaimed={() => {
+                            getTripInfo(tripId)
+                                .then(setTrip)
+                                .then(() =>
+                                    setEventsVersion(version => version + 1)
+                                )
+                                .catch(() =>
+                                    setError("Ägarskapet har ändrats. Ladda om sidan.")
+                                );
+                        }}
+                    />
+                </div>
+            )}
 
             <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
                 <div className="flex min-w-0 flex-col gap-6">
@@ -279,21 +314,12 @@ export function TripInfo({ tripId }: { tripId: number }) {
                                         tripEndDate={trip.endDate}
                                         index={index}
                                         total={trip.destinations.length}
-                                        isRemoving={
-                                            deletingDestinationId !== null
-                                        }
-                                        onMoveUp={() =>
-                                            moveDestination(index, -1)
-                                        }
-                                        onMoveDown={() =>
-                                            moveDestination(index, 1)
-                                        }
-                                        onRemove={(destinationId, city) =>
-                                            removeDestination(
-                                                destinationId,
-                                                city
-                                            )
-                                        }
+                                        isRemoving={deletingDestinationId !== null}
+                                        onMoveUp={() => moveDestination(index, -1)}
+                                        onMoveDown={() => moveDestination(index, 1)}
+                                        onRemove={(destinationId, city) => removeDestination(destinationId, city)}
+                                        onChanged={refreshActivitiesAndHistory}
+                                        refreshVersion={activitiesVersion}
                                     />
                                 ))}
                             </div>
@@ -310,37 +336,33 @@ export function TripInfo({ tripId }: { tripId: number }) {
                         >
                             Anteckningar
                         </h2>
-                        <TripNotes tripId={tripId} tripOwnerId={trip.ownerId} />
+                        <TripNotes
+                            tripId={tripId}
+                            tripOwnerId={trip.ownerId}
+                            onChanged={refreshHistory}
+                        />
                     </section>
                 </div>
 
                 <aside className="flex flex-col gap-6 lg:sticky lg:top-6">
-                    {isOwner ? (
-                        <>
-                            <TripMembers
-                                key={trip.id}
-                                tripId={trip.id}
-                                currentUserId={user.id}
-                                canRemoveMembers
-                                onRemoved={() =>
-                                    setEventsVersion((current) => current + 1)
-                                }
-                            />
-                            <SentInvitations tripId={trip.id} />
-                        </>
-                    ) : (
-                        <section
-                            aria-label="Deltagare"
-                            className="rounded-xl border border-[#d6e1d9] bg-white p-5"
-                        >
-                            <h2 className="text-lg font-bold text-[#1d4237]">
-                                Deltagare
-                            </h2>
-                            <p className="mt-1 text-sm text-[#526c62]">
-                                Du deltar i den här resan.
-                            </p>
-                            <LeaveTripButton tripId={trip.id} />
-                        </section>
+
+                    <TripMembers
+                        key={`${trip.id}:${trip.ownerId}`}
+                        tripId={trip.id}
+                        currentUserId={user?.id}
+                        canRemoveMembers={isOwner}
+                        onRemoved={() => setEventsVersion(current => current + 1)}
+                    />
+
+                    {isOwner && (
+                        <SentInvitations tripId={trip.id} />
+                    )}
+
+                    {user && !isOwner && (
+                        <LeaveTripButton
+                            tripId={trip.id}
+                            ownerless={trip.ownerId === null}
+                        />
                     )}
 
                     <TripEvents
@@ -355,9 +377,10 @@ export function TripInfo({ tripId }: { tripId: number }) {
                 isOpen={isEditOpen}
                 tripId={tripId}
                 onClose={() => setIsEditOpen(false)}
-                onSaved={(updated) =>
-                    setTrip((prev) => (prev ? { ...prev, ...updated } : prev))
-                }
+                onSaved={(updated) => {
+                    setTrip((prev) => (prev ? { ...prev, ...updated } : prev));
+                    refreshHistory();
+                }}
             />
         </div>
     );

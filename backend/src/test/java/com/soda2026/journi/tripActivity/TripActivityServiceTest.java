@@ -12,6 +12,7 @@ import com.soda2026.journi.tripActivity.dto.UpdateActivityRequestDTO;
 import com.soda2026.journi.tripDestination.TripDestinationModel;
 import com.soda2026.journi.tripDestination.TripDestinationRepository;
 import com.soda2026.journi.tripDestination.TripDestinationService;
+import com.soda2026.journi.tripEvent.TripEventType;
 import com.soda2026.journi.user.UserModel;
 import com.soda2026.journi.user.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -269,7 +270,8 @@ class TripActivityServiceTest {
 
     @Test
     void memberCanDeleteOwnActivity() {
-        when(repository.findById(100L)).thenReturn(Optional.of(activityCreatedBy(2L)));
+        TripActivityModel activity = activityCreatedBy(2L);
+        when(repository.findById(100L)).thenReturn(Optional.of(activity));
 
         service.delete(100L, 2L);
 
@@ -278,7 +280,8 @@ class TripActivityServiceTest {
 
     @Test
     void memberCannotDeleteOthersActivity() {
-        when(repository.findById(100L)).thenReturn(Optional.of(activityCreatedBy(2L)));
+        TripActivityModel activity = activityCreatedBy(2L);
+        when(repository.findById(100L)).thenReturn(Optional.of(activity));
 
         ResponseStatusException error = assertThrows(ResponseStatusException.class,
                 () -> service.delete(100L, 3L));
@@ -298,7 +301,8 @@ class TripActivityServiceTest {
 
     @Test
     void ownerCanDeleteOthersActivity() {
-        when(repository.findById(100L)).thenReturn(Optional.of(activityCreatedBy(2L)));
+        TripActivityModel activity = activityCreatedBy(2L);
+        when(repository.findById(100L)).thenReturn(Optional.of(activity));
 
         service.delete(100L, 1L); // 1L = ägare
 
@@ -380,5 +384,35 @@ class TripActivityServiceTest {
         // inga destinationer eller aktiviteter skapas
         verifyNoInteractions(tripDestinationService);
         verify(tripDestinationRepository, never()).existsByIdAndTrip_Id(anyLong(), anyLong());
+    }
+
+    @Test
+    void creatorCanDeleteActivityInOwnerlessTrip() {
+        when(trip.getOwnerId()).thenReturn(null);
+
+        TripActivityModel activity = activityCreatedBy(2L);
+        when(repository.findById(100L))
+                .thenReturn(Optional.of(activity));
+
+        service.delete(100L, 2L);
+
+        verify(repository).deleteById(100L);
+    }
+
+    @Test
+    void deletingActivityRecordsHistoryEvent() {
+        TripActivityModel activity = activityCreatedBy(2L);
+        when(repository.findById(100L))
+                .thenReturn(Optional.of(activity));
+
+        service.delete(100L, 2L);
+
+        verify(tripEventService).recordEvent(
+                5L,
+                100L,
+                activity.getName(),
+                TripEventType.ACTIVITY_DELETED,
+                2L
+        );
     }
 }

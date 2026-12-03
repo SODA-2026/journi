@@ -1,13 +1,13 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router";
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, CalendarDays, GripVertical, Luggage, MapPin, PlusCircle, X } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, CalendarDays, Luggage, MapPin, PlusCircle, X } from "lucide-react";
 import { createTrip } from "../TripFetch.ts";
 import { validate } from "../TripValidation.ts";
 import type { TripFormData, TripFormErrors, TripResponse } from "../trips.ts";
 import { DestinationSelect } from "../../destinations/DestinationSelect.tsx";
 import { getCityCoordinates } from "../../destinations/cityCoordinates";
-import { CityInfo } from "../../explore/components/CityInfo";
 import { PageHeader } from "../../../shared/PageHeader";
+import { TripCityPreview } from "./TripCityPreview";
 
 const TripMap = lazy(() => import("../../../shared/components/TripMap")
     .then(({ TripMap }) => ({ default: TripMap })));
@@ -181,7 +181,7 @@ export function TripForm() {
         ].filter(Boolean).join(" · ");
 
     const inputClass = "h-12 w-full min-w-0 rounded-xl border border-[#d6ddd5] bg-white px-4 text-base text-[#1d4237] placeholder:text-[#7b857f] focus:outline-2 focus:outline-[#235e4f]";
-    const iconButtonClass = "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[#235e4f] hover:bg-[#e7efea] focus-visible:outline-2 focus-visible:outline-[#235e4f] disabled:cursor-not-allowed disabled:opacity-30";
+    const iconButtonClass = "inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#9fb0aa] text-[#1d4237] transition hover:border-[#235e4f] hover:bg-[#e7efea] focus-visible:outline-2 focus-visible:outline-[#235e4f] disabled:cursor-not-allowed disabled:opacity-40";
 
     return (
         <div className="w-full text-[#1d4237]">
@@ -222,29 +222,15 @@ export function TripForm() {
                                     onCountryChange={handleCountryChange} onCityChange={handleCityChange} onSelectionChange={setSelectedDestination}
                                     onExploreCity={(city, countryName) => setExploredCity({ cityId: city.id, countryId: city.countryId, countryName })}>
                                     <button type="button" onClick={addDestination} disabled={!selectedDestination?.cityId}
-                                        className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[#709774] bg-[#edf3e5] px-4 py-2 font-semibold text-[#134c38] hover:bg-[#e0ecd4] focus-visible:outline-2 focus-visible:outline-[#235e4f] disabled:cursor-not-allowed disabled:opacity-40 sm:col-span-2">
+                                        className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-[#235e4f] px-4 py-2 text-sm font-medium text-[#235e4f] transition hover:bg-[#235e4f]/10 focus-visible:outline-2 focus-visible:outline-[#235e4f] disabled:cursor-not-allowed disabled:opacity-40 sm:col-span-2">
                                         <PlusCircle size={21} aria-hidden="true" /> Lägg till destination
                                     </button>
                                 </DestinationSelect>
                                 {destinations.length > 0 && <ol aria-label="Resplan" className="mt-4 flex flex-col gap-3">
                                     {destinations.map((destination, index) => (
-                                        <li key={destination.cityId} onDragOver={event => { if (!submitting) event.preventDefault(); }}
-                                            onDrop={event => {
-                                                event.preventDefault();
-                                                if (submitting) return;
-                                                const cityId = Number(event.dataTransfer.getData("text/plain"));
-                                                setDestinations(current => {
-                                                    const from = current.findIndex(item => item.cityId === cityId);
-                                                    const to = current.findIndex(item => item.cityId === destination.cityId);
-                                                    if (from < 0 || to < 0 || from === to) return current;
-                                                    const updated = [...current];
-                                                    const [moved] = updated.splice(from, 1);
-                                                    updated.splice(to, 0, moved);
-                                                    return updated;
-                                                });
-                                            }}
-                                            className="flex flex-wrap items-center gap-3 rounded-xl border border-[#dfe5dc] bg-[#f7f9f4] px-3 py-3 sm:flex-nowrap sm:px-4">
-                                            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#e5eed9] font-semibold text-[#134c38]">{index + 1}.</span>
+                                        <li key={destination.cityId}
+                                            className="flex min-h-12 flex-wrap items-center gap-2 rounded-xl border border-[#d6e1d9] bg-white px-3 py-1.5 sm:flex-nowrap">
+                                            <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#e7efea] text-sm font-semibold text-[#1d4237]">{index + 1}.</span>
                                             <span className="min-w-0 flex-1 break-words font-medium">
                                                 <button
                                                     type="button"
@@ -254,18 +240,12 @@ export function TripForm() {
                                                     {destination.cityName}
                                                 </button>, {destination.countryName}
                                             </span>
-                                            <div className="ml-auto flex items-center">
+                                            <div className="ml-auto flex shrink-0 items-center gap-1">
                                                 <button type="button" className={iconButtonClass} disabled={index === 0}
                                                     onClick={() => moveDestination(index, -1)} aria-label={`Flytta ${destination.cityName} uppåt`}><ArrowUp size={18} aria-hidden="true" /></button>
                                                 <button type="button" className={iconButtonClass} disabled={index === destinations.length - 1}
                                                     onClick={() => moveDestination(index, 1)} aria-label={`Flytta ${destination.cityName} nedåt`}><ArrowDown size={18} aria-hidden="true" /></button>
-                                                <span draggable={!submitting} onDragStart={event => {
-                                                    if (submitting) { event.preventDefault(); return; }
-                                                    event.dataTransfer.setData("text/plain", String(destination.cityId));
-                                                    event.dataTransfer.effectAllowed = "move";
-                                                }} title="Dra för att ändra ordningen. Du kan också använda pilknapparna."
-                                                    className="hidden cursor-grab p-2 text-[#526c62] active:cursor-grabbing sm:inline-flex" aria-hidden="true"><GripVertical size={20} /></span>
-                                                <button type="button" className={`${iconButtonClass} hover:text-red-700`}
+                                                <button type="button" className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-red-300 text-red-700 transition hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-red-700"
                                                     onClick={() => removeDestination(destination.cityId)} aria-label={`Ta bort ${destination.cityName}`}><X size={21} aria-hidden="true" /></button>
                                             </div>
                                         </li>
@@ -335,10 +315,9 @@ export function TripForm() {
                         </button>
                         <div key={exploredCity.cityId} tabIndex={0} role="region" aria-label="Stadsinformation"
                             className="min-h-0 w-full rounded-sm focus-visible:outline-2 focus-visible:outline-[#235e4f] max-h-[min(28rem,50dvh)] overflow-x-hidden overflow-y-auto [scrollbar-gutter:stable] pr-2 lg:max-h-none lg:flex-1">
-                            <CityInfo
+                            <TripCityPreview
                                 cityId={exploredCity.cityId}
-                                countryNames={{ [exploredCity.countryId]: exploredCity.countryName }}
-                                embedded
+                                countryName={exploredCity.countryName}
                             />
                         </div>
                     </section>

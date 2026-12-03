@@ -30,6 +30,8 @@ interface DestinationAccordionProps {
     onMoveUp: () => void;
     onMoveDown: () => void;
     onRemove: (destinationId: number, city: string) => void;
+    onChanged?: () => void;
+    refreshVersion: number;
 }
 
 function headingFor(activities: ActivityResponse[]): string {
@@ -50,6 +52,8 @@ export function DestinationAccordion({
     onMoveUp,
     onMoveDown,
     onRemove,
+    onChanged,
+    refreshVersion,
 }: DestinationAccordionProps) {
     const [open, setOpen] = useState(false);
     const [activities, setActivities] = useState<ActivityResponse[]>([]);
@@ -65,7 +69,9 @@ export function DestinationAccordion({
         try {
             const acts = await getActivities(tripId, destination.id);
             setActivities(acts);
+            loadedRef.current = true;
         } catch (err) {
+            loadedRef.current = false;
             console.error("Failed to load activities for", destination.city, err);
             setError("Kunde inte hämta aktiviteter");
         } finally {
@@ -75,20 +81,18 @@ export function DestinationAccordion({
 
     // Lazy-load the first time this card opens.
     useEffect(() => {
-        if (!open) return;
-        if (loadedRef.current) return;
-        loadedRef.current = true;
-        refreshActivities().catch(console.error);
-    }, [open, refreshActivities]);
+        if (!open && !loadedRef.current) return;
+        void refreshActivities();
+    }, [open, refreshVersion, refreshActivities]);
 
     const handleUpdate = async (id: number, data: UpdateActivityRequest) => {
         await updateActivity(id, data);
-        await refreshActivities();
+        onChanged?.();
     };
 
     const handleDelete = async (id: number) => {
         await deleteActivity(id);
-        await refreshActivities();
+        onChanged?.();
     };
 
     return (
@@ -197,7 +201,9 @@ export function DestinationAccordion({
                                 tripStartDate={tripStartDate}
                                 tripEndDate={tripEndDate}
                                 defaultDestinationId={destination.id}
-                                onCreated={() => refreshActivities()}
+                                onCreated={async () => {
+                                    onChanged?.();
+                                }}
                                 onCancel={() => setIsFormOpen(false)}
                             />
                         ) : (
@@ -215,7 +221,9 @@ export function DestinationAccordion({
                         cityId={destination.cityId}
                         cityName={destination.city}
                         tripId={tripId}
-                        onActivityAdded={() => refreshActivities()}
+                        onActivityAdded={async () => {
+                            onChanged?.();
+                        }}
                     />
                 </div>
             )}
