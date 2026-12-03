@@ -18,8 +18,18 @@ public class CityController {
         this.cityService = cityService;
     }
 
+    @GetMapping
+    public ResponseEntity<List<CityResponseDTO>> getAll() {
+        return ResponseEntity.ok(cityService.getAll());
+    }
+
     @GetMapping("/{countryId}")
-    public ResponseEntity<List<CityResponseDTO>> getAll(@PathVariable Long countryId) {
+    public ResponseEntity<List<CityResponseDTO>> getAllByCountry(@PathVariable Long countryId) {
         return ResponseEntity.ok(cityService.getAllByCountry(countryId));
+    }
+
+    @GetMapping("/city/{cityId}")
+    public ResponseEntity<CityResponseDTO> getCity(@PathVariable Long cityId){
+        return ResponseEntity.ok(cityService.getCity(cityId));
     }
 }

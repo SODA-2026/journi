@@ -7,7 +7,9 @@ import { BrowserRouter } from "react-router";
 createRoot(document.getElementById("root")!).render(
     <StrictMode>
         <BrowserRouter>
-            <App />
+            <div className="">
+                <App />
+            </div>
         </BrowserRouter>
     </StrictMode>
 );

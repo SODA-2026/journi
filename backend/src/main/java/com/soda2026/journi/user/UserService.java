@@ -1,37 +1,73 @@
- package com.soda2026.journi.user;
+package com.soda2026.journi.user;
 
- import org.springframework.stereotype.Service;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
- import java.util.List;
+import java.util.List;
 
- @Service
- public class UserService {
+@Service
+public class UserService {
 
-     private final com.soda2026.journi.user.UserRepository userRepository;
-     private final com.soda2026.journi.user.UserMapper userMapper;
+    private final com.soda2026.journi.user.UserRepository userRepository;
+    private final com.soda2026.journi.user.UserMapper userMapper;
+    private final PasswordEncoder passwordEncoder;
 
-     public UserService(com.soda2026.journi.user.UserRepository userRepository, com.soda2026.journi.user.UserMapper userMapper) {
-         this.userRepository = userRepository;
-         this.userMapper = userMapper;
-     }
+    public UserService(
+            UserRepository userRepository,
+            UserMapper userMapper,
+            PasswordEncoder passwordEncoder) {
+        this.userRepository = userRepository;
+        this.userMapper = userMapper;
+        this.passwordEncoder = passwordEncoder;
+    }
 
-     public List<com.soda2026.journi.user.UserResponseDTO> getAll() {
-         return userRepository.findAll().stream()
-                 .map(userMapper::toDto)
-                 .toList();
-     }
+    public List<com.soda2026.journi.user.UserResponseDTO> getAll() {
+        return userRepository.findAll().stream()
+                .map(userMapper::toDto)
+                .toList();
+    }
 
-     public UserResponseDTO createUser(UserRequestDTO userRequestDTO){
-         UserModel userModel = new UserModel(
-                 userRequestDTO.getEmail(),
-                 userRequestDTO.getName(),
-                 userRequestDTO.getPassword(),
-                 userRequestDTO.getProfileImage()
-         );
+    public UserResponseDTO findByEmail(String email) {
+        return userMapper.toDto(userRepository.findByEmail(email)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Authentication required")));
+    }
+
+    @Transactional
+    public UserResponseDTO updateProfile(Long userId, UpdateProfileRequestDTO request) {
+        UserModel user = userRepository.findForUpdate(userId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Authentication required"));
+
+        user.setName(request.name().trim());
+        return userMapper.toDto(userRepository.saveAndFlush(user));
+    }
+
+    public UserResponseDTO createUser(UserRequestDTO userRequestDTO){
+        if (userRepository.existsByEmail(userRequestDTO.getEmail().trim())) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Email is already registered"
+            );
+        }
+        UserModel userModel = new UserModel(
+                userRequestDTO.getEmail().trim(),
+                userRequestDTO.getName(),
+                passwordEncoder.encode(userRequestDTO.getPassword()),
+                null
+        );
 
 
-         return userMapper.toDto(userRepository.save(userModel));
+        try {
+            return userMapper.toDto(userRepository.saveAndFlush(userModel));
+        } catch (org.springframework.dao.DataIntegrityViolationException exception) {
+            if (userRepository.existsByEmail(userModel.getEmail())) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "Email is already registered");
+            }
+            throw exception;
+        }
 
 
-     }
- }
+    }
+}

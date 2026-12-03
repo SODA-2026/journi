@@ -2,6 +2,7 @@
 
  import org.springframework.data.jpa.repository.JpaRepository;
  import java.util.List;
+ import java.util.Optional;
 
  public interface TripDestinationRepository
         extends JpaRepository<TripDestinationModel, Long> {
@@ -15,6 +16,15 @@
              Integer orderIndex
      );
 
+
+     Optional<TripDestinationModel> findByIdAndTrip_Id(Long id, Long tripId);
+
+     boolean existsByIdAndTrip_Id(Long id, Long tripId);
+
+     Optional<TripDestinationModel> findByTrip_IdAndCity_Id(
+             Long tripId,
+             Long cityId
+     );
  }
 
  /*

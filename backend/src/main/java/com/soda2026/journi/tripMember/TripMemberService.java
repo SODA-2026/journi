@@ -1,11 +1,15 @@
  package com.soda2026.journi.tripMember;
 
+import com.soda2026.journi.tripEvent.TripEventType;
+
  import com.soda2026.journi.trip.TripModel;
- import com.soda2026.journi.user.UserModel;
+ import com.soda2026.journi.trip.TripAccessService;
+ import com.soda2026.journi.tripEvent.TripEventService;
  import com.soda2026.journi.tripMember.dto.TripMemberResponse;
- import com.soda2026.journi.tripMember.dto.UpdateTripMemberRoleRequest;
+ import com.soda2026.journi.tripMember.dto.TripMembersResponse;
+ import com.soda2026.journi.tripMember.dto.TripMemberEventResponse;
+ import com.soda2026.journi.user.UserModel;
  import jakarta.persistence.EntityManager;
- import jakarta.validation.Valid;
  import jakarta.validation.constraints.NotNull;
  import jakarta.validation.constraints.Positive;
  import org.springframework.http.HttpStatus;
@@ -14,7 +18,7 @@
  import org.springframework.validation.annotation.Validated;
  import org.springframework.web.server.ResponseStatusException;
 
- import java.security.Principal;
+ import java.util.ArrayList;
  import java.util.List;
  import java.util.Objects;
 
@@ -24,74 +28,86 @@
 
      private final TripMemberRepository repository;
      private final EntityManager entityManager;
+     private final TripAccessService tripAccessService;
+     private final TripEventService tripEventService;
 
-     public TripMemberService(TripMemberRepository repository, EntityManager entityManager) {
+     public TripMemberService(TripMemberRepository repository, EntityManager entityManager, TripAccessService tripAccessService, TripEventService tripEventService) {
          this.repository = repository;
          this.entityManager = entityManager;
+         this.tripAccessService = tripAccessService;
+         this.tripEventService = tripEventService;
      }
 
      @Transactional(readOnly = true)
-     public List<TripMemberResponse> getMembers(
+     public TripMembersResponse getMembers(
              @NotNull @Positive Long tripId,
-             Principal principal
+             Long requesterId
      ) {
-         UserModel requester = getCurrentUser(principal);
-         TripModel trip = getTrip(tripId);
-         if (!Objects.equals(trip.getOwnerId(), requester.getId())
-                 && !repository.existsById(new TripMemberId(tripId, requester.getId()))) {
-             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Trip access denied");
+         tripAccessService.requireTripOwnerOrMember(tripId, requesterId);
+
+         Long ownerId = getTrip(tripId).getOwnerId();
+         var participants = new ArrayList<TripMemberResponse>();
+         if (ownerId != null) {
+             UserModel owner = entityManager.find(UserModel.class, ownerId);
+             participants.add(new TripMemberResponse(tripId, ownerId, owner.getName()));
          }
-
-         return repository.findAllById_TripIdOrderById_UserIdAsc(tripId)
-                 .stream()
+         repository.findAllById_TripIdOrderById_UserIdAsc(tripId).stream()
+                 .filter(member -> !Objects.equals(member.getId().getUserId(), ownerId))
                  .map(TripMemberResponse::from)
-                 .toList();
-     }
-
-     @Transactional
-     public TripMemberResponse updateRole(
-             @NotNull @Positive Long tripId,
-             @NotNull @Positive Long userId,
-             @NotNull @Valid UpdateTripMemberRoleRequest request,
-             Principal principal
-     ) {
-         UserModel requester = getCurrentUser(principal);
-         TripModel trip = getTrip(tripId);
-         requireOwner(trip, requester);
-         requireNonOwnerMember(trip, userId);
-
-         TripMemberModel member = getMember(tripId, userId);
-         member.setRole(request.role());
-         return TripMemberResponse.from(member);
+                 .forEach(participants::add);
+         return new TripMembersResponse(List.copyOf(participants), participants.size());
      }
 
      @Transactional
      public void removeMember(
              @NotNull @Positive Long tripId,
              @NotNull @Positive Long userId,
-             Principal principal
+             Long requesterId
      ) {
-         UserModel requester = getCurrentUser(principal);
+         tripAccessService.requireTripOwnerForUpdate(tripId, requesterId);
          TripModel trip = getTrip(tripId);
-         requireOwner(trip, requester);
          requireNonOwnerMember(trip, userId);
-         repository.delete(getMember(tripId, userId));
+         TripMemberModel member = getMember(tripId, userId);
+         UserModel actor = entityManager.find(UserModel.class, requesterId);
+         if (actor == null) {
+             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Authenticated user not found");
+         }
+         tripEventService.recordMemberEvent(
+                 tripId,
+                 userId,
+                 member.getUser().getName(),
+                 TripEventType.MEMBER_REMOVED,
+                 requesterId,
+                 actor.getName()
+         );
+         repository.delete(member);
      }
 
-     private UserModel getCurrentUser(Principal principal) {
-         if (principal == null || principal.getName() == null || principal.getName().isBlank()) {
-             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Authentication required");
+     @Transactional
+     public void leaveTrip(@NotNull @Positive Long tripId, Long requesterId) {
+         TripModel lockedTrip = tripAccessService.lockTrip(tripId);
+         tripAccessService.requireTripOwnerOrMember(tripId, requesterId);
+         TripModel trip = getTrip(tripId);
+         requireNonOwnerMember(trip, requesterId);
+         TripMemberModel member = getMember(tripId, requesterId);
+         tripEventService.recordMemberEvent(
+                 tripId,
+                 requesterId,
+                 member.getUser().getName(),
+                 TripEventType.MEMBER_LEFT,
+                 requesterId,
+                 member.getUser().getName()
+         );
+         repository.delete(member);
+         repository.flush();
+         if (lockedTrip.getOwnerId() == null && repository.countById_TripId(tripId) == 0) {
+             entityManager.remove(lockedTrip);
          }
+     }
 
-         return entityManager.createQuery(
-                         "select u from UserModel u where u.email = :email", UserModel.class
-                 )
-                 .setParameter("email", principal.getName())
-                 .getResultStream()
-                 .findFirst()
-                 .orElseThrow(() -> new ResponseStatusException(
-                         HttpStatus.UNAUTHORIZED, "Authenticated user not found"
-                 ));
+     @Transactional(readOnly = true)
+     public List<TripMemberEventResponse> getEvents(@NotNull @Positive Long tripId, Long requesterId) {
+         return tripEventService.getMemberEvents(tripId, requesterId);
      }
 
      private TripModel getTrip(Long tripId) {
@@ -109,37 +125,17 @@
                  ));
      }
 
-     private void requireOwner(TripModel trip, UserModel requester) {
-         if (!Objects.equals(trip.getOwnerId(), requester.getId())) {
-             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Only the trip owner may manage members");
-         }
-     }
-
      private void requireNonOwnerMember(TripModel trip, Long userId) {
          if (Objects.equals(trip.getOwnerId(), userId)) {
-             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "The owner is not a membership role");
+             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "The trip owner cannot be removed");
          }
      }
  }
 
  /*
-  * Hantering av befintliga medlemmar
-  * Ägare och medlemmar kan läsa listan; endast ägaren kan ändra roller och ta bort medlemmar.
-  * Ägaren hämtas från trips.owner_id och hanteras inte som EDITOR eller VIEWER.
-  * Rolländringar sparas automatiskt för den laddade entiteten inom transaktionen.
-  * Integrationskrav: autentiseringen måste leverera användarens e-post i Principal.getName().
-  * Utan Principal returneras 401. Ingen identitet hämtas från JSON eller URL-parametrar.
-  * TODO: Anpassa getCurrentUser till teamets slutliga autentiseringslösning.
-  * Nya medlemskap ska skapas av inbjudningstjänsten när en inbjudan accepteras,
-  * i samma transaktion som statusändringen. Det finns ingen offentlig metod för att gå med direkt.
-  *
-  * Управление существующими участниками
-  * Владелец и участники могут читать список; только владелец меняет роли и удаляет участников.
-  * Владелец берётся из trips.owner_id и не является EDITOR или VIEWER.
-  * Изменение роли загруженной сущности сохраняется автоматически внутри транзакции.
-  * Условие интеграции: авторизация должна передавать email пользователя в Principal.getName().
-  * Без Principal возвращается 401. Личность вызывающего не берётся из JSON или URL.
-  * TODO: Адаптировать getCurrentUser к итоговой реализации авторизации команды.
-  * Нового участника создаёт сервис приглашений при принятии приглашения,
-  * в одной транзакции со сменой его статуса. Публичного метода прямого вступления нет.
+  * Owners and members may read the member list; only the owner may remove members.
+  * Ownership is determined by trips.owner_id. The owner cannot be removed.
+  * There is no role-change endpoint: transferring ownership is not supported.
+  * New memberships are created by the invitation service after acceptance.
+  * Participants may leave by deleting only their own membership; owners cannot leave.
   */

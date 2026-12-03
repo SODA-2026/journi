@@ -5,9 +5,15 @@ export interface CreateTripRequest {
     endDate: string;
     countryId: number;
     cityId: number;
+    destinations?: TripDestinationInput[];
+}
+
+export interface TripDestinationInput {
+    cityId: number;
 }
 
 export interface TripResponse {
+    id: number;
     title: string;
 }
 
@@ -30,8 +36,42 @@ export interface TripFormErrors {
 }
 
 export interface TripSummary {
+    participantCount: number;
+    ownerId: number | null;
+    ownerName: string | null;
     tripId: number;
     title: string;
     createdAt: string;
-    updatedAt: string;
+    startDate: string;
+}
+
+export interface TripDestination {
+    id: number;
+    city: string;
+    country: string;
+    cityId: number;
+}
+
+/** A trip destination reduced to what activity pickers need. */
+export interface DestinationOption {
+    id: number;
+    label: string;
+    cityId?: number;
+}
+
+export interface TripInfoType {
+    ownerId: number | null;
+    ownerName: string | null;
+    id: number;
+    title: string;
+    startDate: string;
+    endDate: string;
+    createdAt: string;
+    destinations: TripDestination[];
+}
+
+export interface TripUpdateRequest {
+    title: string;
+    startDate: string;
+    endDate: string;
 }

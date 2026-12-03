@@ -1,18 +1,34 @@
- package com.soda2026.journi.user;
+package com.soda2026.journi.user;
 
- public class UserResponseDTO {
+public class UserResponseDTO {
 
-     private String name;
+    private Long id;
+    private String name;
+    private String email;
+    private String profileImage;
 
-     public UserResponseDTO(String name) {
-         this.name = name;
-     }
+    public UserResponseDTO(Long id, String name, String email, String profileImage) {
+        this.id = id;
+        this.name = name;
+        this.email = email;
+        this.profileImage = profileImage;
 
-     public String getName() {
-         return name;
-     }
+    }
 
-     public void setName(String name) {
-         this.name = name;
-     }
- }
+    public Long getId() {
+        return id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public String getProfileImage() {
+        return profileImage;
+    }
+
+}
