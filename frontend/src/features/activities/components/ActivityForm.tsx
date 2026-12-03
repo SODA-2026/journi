@@ -28,7 +28,7 @@ const emptyForm: ActivityFormData = {
 };
 
 const inputClass =
-    "w-full rounded-lg border border-[#9fb0aa] bg-white px-3 py-2 text-base text-[#1d4237] focus:border-[#235e4f] focus:outline-none focus:ring-2 focus:ring-[#235e4f]/20";
+    "w-full rounded-lg border border-[#c9b28a] bg-[#faf1dd] px-3 py-2 text-base text-[#3b2d1a] focus:border-[#a9771f] focus:outline-none focus:ring-2 focus:ring-[#a9771f]/25";
 
 export function ActivityForm({
     tripId,
@@ -117,10 +117,10 @@ export function ActivityForm({
     };
 
     return (
-        <div className="rounded-xl border border-[#9fb0aa] bg-white px-4 py-4 sm:px-5">
+        <div className="rounded-xl border border-[#c9b28a] bg-[#faf1dd] px-4 py-4 sm:px-5">
             <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
                 <fieldset disabled={submitting} className="flex flex-col gap-4">
-                    <legend className="mb-1 text-lg font-bold text-[#1d4237]">
+                    <legend className="mb-1 text-lg font-bold text-[#3b2d1a]">
                         Lägg till aktivitet
                     </legend>
 
@@ -128,7 +128,7 @@ export function ActivityForm({
                     <div className="flex flex-col gap-1.5 sm:col-span-2">
                         <label
                             htmlFor="tripDestinationId"
-                            className="text-base text-[#1d4237]"
+                            className="text-base text-[#3b2d1a]"
                         >
                             Destination
                         </label>
@@ -150,7 +150,7 @@ export function ActivityForm({
                         {errors.tripDestinationId && (
                             <p
                                 id="tripDestinationId-error"
-                                className="text-sm text-red-700"
+                                className="text-sm text-[#8a2f1f]"
                             >
                                 {errors.tripDestinationId}{" "}
                             </p>
@@ -158,7 +158,7 @@ export function ActivityForm({
                     </div>
 
                     <div className="flex flex-col gap-1.5 sm:col-span-2">
-                        <label htmlFor="name" className="text-base text-[#1d4237]">
+                        <label htmlFor="name" className="text-base text-[#3b2d1a]">
                             Namn
                         </label>
                         <input
@@ -171,7 +171,7 @@ export function ActivityForm({
                         />
 
                         {errors.name && (
-                            <p id="name-error" className="text-sm text-red-700">
+                            <p id="name-error" className="text-sm text-[#8a2f1f]">
                                 {errors.name}
                             </p>
                         )}
@@ -181,7 +181,7 @@ export function ActivityForm({
                     <div className="flex flex-col gap-1.5">
                         <label
                             htmlFor="activityDate"
-                            className="text-base text-[#1d4237]"
+                            className="text-base text-[#3b2d1a]"
                         >
                             Datum
                         </label>
@@ -196,7 +196,7 @@ export function ActivityForm({
                             className={inputClass}
                         />
                         {errors.activityDate && (
-                            <p id="activityDate-error" className="text-sm text-red-700">
+                            <p id="activityDate-error" className="text-sm text-[#8a2f1f]">
                                 {errors.activityDate}
                             </p>
                         )}
@@ -205,7 +205,7 @@ export function ActivityForm({
                     <div className="flex flex-col gap-1.5">
                         <label
                             htmlFor="startTime"
-                            className="text-base text-[#1d4237]"
+                            className="text-base text-[#3b2d1a]"
                         >
                             Tid (valfritt)
                         </label>
@@ -218,7 +218,7 @@ export function ActivityForm({
                             className={inputClass}
                         />
                         {errors.startTime && (
-                            <p id="startTime-error" className="text-sm text-red-700">
+                            <p id="startTime-error" className="text-sm text-[#8a2f1f]">
                                 {errors.startTime}
                             </p>
                         )}
@@ -227,7 +227,7 @@ export function ActivityForm({
                     <div className="flex flex-col gap-1.5 sm:col-span-2">
                         <label
                             htmlFor="description"
-                            className="text-base text-[#1d4237]"
+                            className="text-base text-[#3b2d1a]"
                         >
                             Beskrivning (valfritt)
                         </label>
@@ -240,7 +240,7 @@ export function ActivityForm({
                             className={`${inputClass} resize-y`}
                         />
                         {errors.description && (
-                            <p id="description-error" className="text-sm text-red-700">
+                            <p id="description-error" className="text-sm text-[#8a2f1f]">
                                 {errors.description}
                             </p>
                         )}
@@ -251,7 +251,7 @@ export function ActivityForm({
                         <button
                             type="submit"
                             disabled={submitting}
-                            className="w-full rounded-lg bg-[#235e4f] px-5 py-2.5 text-base text-white hover:bg-[#1d4237] disabled:cursor-not-allowed disabled:opacity-60 sm:w-fit"
+                            className="w-full rounded-lg bg-[#6b4526] px-5 py-2.5 text-base text-white hover:bg-[#3b2d1a] disabled:cursor-not-allowed disabled:opacity-60 sm:w-fit"
                         >
                             {submitting ? "Lägger till..." : "Lägg till aktivitet"}
                         </button>
@@ -260,7 +260,7 @@ export function ActivityForm({
                                 type="button"
                                 onClick={onCancel}
                                 disabled={submitting}
-                                className="w-full rounded-lg border border-[#9fb0aa] px-5 py-2.5 text-base text-[#1d4237] hover:border-[#235e4f] disabled:cursor-not-allowed disabled:opacity-60 sm:w-fit"
+                                className="w-full rounded-lg border border-[#c9b28a] px-5 py-2.5 text-base text-[#3b2d1a] hover:border-[#a9771f] disabled:cursor-not-allowed disabled:opacity-60 sm:w-fit"
                             >
                                 Avbryt
                             </button>
@@ -271,7 +271,7 @@ export function ActivityForm({
                 {submitError && (
                     <p
                         role="alert"
-                        className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-red-700"
+                        className="rounded-lg border border-[#d9a892] bg-[#f7e3da] px-4 py-3 text-[#8a2f1f]"
                     >
                         {submitError}
                     </p>
@@ -279,7 +279,7 @@ export function ActivityForm({
                 {successMessage && (
                     <p
                         role="status"
-                        className="rounded-lg border border-[#9fb0aa] bg-[#f4f7f3] px-4 py-3 text-[#1d4237]"
+                        className="rounded-lg border border-[#c9b28a] bg-[#f0e2c4] px-4 py-3 text-[#3b2d1a]"
                     >
                         {successMessage}
                     </p>

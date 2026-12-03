@@ -33,13 +33,13 @@ it("opens the login modal and switches to account creation", () => {
     expect(dialog).toHaveClass("bg-transparent");
     expect(dialog.style.backgroundImage).not.toBe("");
     expect(dialog).toHaveStyle({ backgroundSize: "cover" });
-    expect(within(dialog).getByText("Ditt nästa äventyr väntar.")).toHaveClass("text-[#1d4237]");
-    expect(within(dialog).getByLabelText("E-post")).toHaveClass("text-[#1d4237]");
+    expect(within(dialog).getByText("Ditt nästa äventyr väntar.")).toHaveClass("text-[#77613f]");
+    expect(within(dialog).getByLabelText("E-post")).toHaveClass("text-[#3b2d1a]");
 
     fireEvent.click(within(dialog).getByRole("button", { name: "Skapa konto" }));
     dialog = screen.getByRole("dialog", { name: "Skapa konto" });
     expect(within(dialog).getByLabelText("Namn")).toBeInTheDocument();
-    expect(within(dialog).getByLabelText("Namn")).toHaveClass("text-[#1d4237]");
+    expect(within(dialog).getByLabelText("Namn")).toHaveClass("text-[#3b2d1a]");
 });
 
 it("opens account creation from the navigation and closes on Escape", () => {

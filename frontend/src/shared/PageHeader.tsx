@@ -18,9 +18,10 @@ export function PageHeader({ title, description, actions, artwork = <TravelHeade
                 </div>
             )}
             <div className="relative z-10 min-w-0">
-                <h1 className="text-3xl leading-tight font-bold tracking-tight">{title}</h1>
+                <h1 className="text-3xl leading-tight font-bold tracking-tight text-[#3b2d1a] sm:text-4xl">{title}</h1>
+                <span className="gold-rule mt-3 block" aria-hidden="true" />
                 {description && (
-                    <p className="mt-3 text-base leading-relaxed text-[#526c62] sm:text-lg">{description}</p>
+                    <p className="mt-3 max-w-2xl text-base leading-relaxed text-[#77613f] sm:text-lg">{description}</p>
                 )}
             </div>
             {actions && <div className="relative z-10 shrink-0">{actions}</div>}

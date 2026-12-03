@@ -42,7 +42,7 @@ export function MyDashboard() {
             <ProfileCard overview />
             <Link
                 to="/invitations"
-                className="mt-6 inline-flex rounded-lg bg-[#235e4f] px-4 py-2 font-medium text-white hover:bg-[#1d4237]"
+                className="btn-primary mt-6"
             >
                 {invitationLabel}
             </Link>

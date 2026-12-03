@@ -69,15 +69,15 @@ export function TripMembers({ tripId, currentUserId, canRemoveMembers, onRemoved
     }
 
     return (
-        <section className="mt-5 rounded-xl border border-[#d6e1d9] bg-white p-4" aria-label="Deltagare">
-            <h2 className="text-lg font-bold text-[#1d4237]">
+        <section className="mt-5 rounded-xl paper-panel p-4" aria-label="Deltagare">
+            <h2 className="text-lg font-bold text-[#3b2d1a]">
                 Deltagare{roster && ` (${roster.participantCount})`}
             </h2>
             {error && (
-                <p role="alert" className="mt-3 text-red-700">{error}</p>
+                <p role="alert" className="mt-3 text-[#8a2f1f]">{error}</p>
             )}
             {message && (
-                <p role="status" className="mt-3 text-[#235e4f]">{message}</p>
+                <p role="status" className="mt-3 text-[#6b4526]">{message}</p>
             )}
             {isLoading && <p>Laddar deltagare...</p>}
             {roster?.members.length === 0 && (
@@ -93,7 +93,7 @@ export function TripMembers({ tripId, currentUserId, canRemoveMembers, onRemoved
                                 disabled={removingMemberId !== null}
                                 onClick={() => handleRemove(member)}
                                 aria-label={`Ta bort ${member.name}`}
-                                className="rounded-lg border border-red-200 px-3 py-2 text-sm text-red-700 hover:bg-red-50 disabled:opacity-50"
+                                className="rounded-lg border border-[#d9a892] px-3 py-2 text-sm text-[#8a2f1f] hover:bg-[#f7e3da] disabled:opacity-50"
                             >
                                 {removingMemberId === member.userId ? "Tar bort..." : "Ta bort"}
                             </button>

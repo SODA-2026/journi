@@ -65,23 +65,23 @@ export function InviteUserForm({ tripId, onSent }: InviteUserFormProps) {
                     value={email}
                     disabled={submitting}
                     onChange={handleEmailChange}
-                    className="min-w-0 flex-1 rounded-lg border border-[#9fb0aa] bg-white px-3 py-2 text-sm text-[#1d4237] focus:border-[#235e4f] focus:outline-none focus:ring-2 focus:ring-[#235e4f]/20"
+                    className="min-w-0 flex-1 rounded-lg border border-[#c9b28a] bg-[#faf1dd] px-3 py-2 text-sm text-[#3b2d1a] focus:border-[#a9771f] focus:outline-none focus:ring-2 focus:ring-[#a9771f]/25"
                 />
                 <button
                     type="submit"
                     disabled={submitting}
-                    className="shrink-0 rounded-lg bg-[#235e4f] px-3 py-2 text-sm font-medium text-white hover:bg-[#1d4237] disabled:cursor-not-allowed disabled:opacity-60"
+                    className="shrink-0 rounded-lg bg-[#6b4526] px-3 py-2 text-sm font-medium text-white hover:bg-[#3b2d1a] disabled:cursor-not-allowed disabled:opacity-60"
                 >
                     {submitting ? "Skickar…" : "Skicka inbjudan"}
                 </button>
             </form>
             {successMessage && (
-                <p role="status" className="text-sm text-[#1d4237]">
+                <p role="status" className="text-sm text-[#3b2d1a]">
                     {successMessage}
                 </p>
             )}
             {submitError && (
-                <p role="alert" className="text-sm text-red-700">
+                <p role="alert" className="text-sm text-[#8a2f1f]">
                     {submitError}
                 </p>
             )}

@@ -37,11 +37,11 @@ export function TripNoteForm({ tripId, onCreated }: TripNoteFormProps) {
     return (
         <form
             onSubmit={handleSubmit}
-            className="mb-4 flex flex-col gap-2 rounded-xl border border-[#9fb0aa] bg-[#f8faf7] p-4"
+            className="mb-4 flex flex-col gap-2 rounded-xl border border-[#c9b28a] bg-[#f7ecd6] p-4"
         >
             <label
                 htmlFor="trip-note-content"
-                className="text-sm font-medium text-[#1d4237]"
+                className="text-sm font-medium text-[#3b2d1a]"
             >
                 Ny anteckning
             </label>
@@ -53,19 +53,19 @@ export function TripNoteForm({ tripId, onCreated }: TripNoteFormProps) {
                 required
                 rows={4}
                 placeholder="Skriv en anteckning..."
-                className="w-full resize-y rounded-lg border border-[#9fb0aa] bg-white px-3 py-2 text-base text-[#1d4237] focus:border-[#235e4f] focus:outline-none focus:ring-2 focus:ring-[#235e4f]/20 disabled:opacity-60"
+                className="w-full resize-y rounded-lg border border-[#c9b28a] bg-[#faf1dd] px-3 py-2 text-base text-[#3b2d1a] focus:border-[#a9771f] focus:outline-none focus:ring-2 focus:ring-[#a9771f]/25 disabled:opacity-60"
             />
             <div>
                 <button
                     type="submit"
                     disabled={isSaving || !content.trim()}
-                    className="rounded-lg bg-[#235e4f] px-4 py-2 text-white hover:bg-[#1d4237] disabled:cursor-not-allowed disabled:opacity-50"
+                    className="rounded-lg bg-[#6b4526] px-4 py-2 text-white hover:bg-[#3b2d1a] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                     {isSaving ? "Sparar..." : "Spara anteckning"}
                 </button>
             </div>
             {error && (
-                <p role="alert" className="text-sm text-red-700">
+                <p role="alert" className="text-sm text-[#8a2f1f]">
                     {error}
                 </p>
             )}

@@ -45,31 +45,31 @@ export default function PlaceSuggestions({ cityId, cityName, tripId, onActivityA
     return(
         <section className="mt-6">
             <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-                <h3 className="text-base font-semibold text-[#1d4237]">
+                <h3 className="text-base font-semibold text-[#3b2d1a]">
                     Platser i {cityName}
                 </h3>
                 {places.length > 0 && (
-                    <span className="text-xs text-[#526c62]">
+                    <span className="text-xs text-[#77613f]">
                         {places.length} förslag
                     </span>
                 )}
             </div>
 
             {!cityId && (
-                <p className="rounded-lg border border-dashed border-[#9fb0aa] px-4 py-4 text-sm text-[#526c62]">
+                <p className="rounded-lg border border-dashed border-[#c9b28a] px-4 py-4 text-sm text-[#77613f]">
                     Välj en destination för att se förslag.
                 </p>
             )}
             {cityId && loading && (
-                <p className="text-sm text-[#526c62]">Hämtar förslag...</p>
+                <p className="text-sm text-[#77613f]">Hämtar förslag...</p>
             )}
             {cityId && error && (
-                <p role="alert" className="text-sm text-red-700">
+                <p role="alert" className="text-sm text-[#8a2f1f]">
                     {error}
                 </p>
             )}
             {cityId && !loading && !error && places.length === 0 && (
-                <p className="rounded-lg border border-dashed border-[#9fb0aa] px-4 py-4 text-sm text-[#526c62]">
+                <p className="rounded-lg border border-dashed border-[#c9b28a] px-4 py-4 text-sm text-[#77613f]">
                     Inga förslag hittades för den här destinationen ännu.
                 </p>
             )}

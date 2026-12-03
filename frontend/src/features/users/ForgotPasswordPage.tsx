@@ -2,6 +2,7 @@ import { useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router";
 import { ApiError } from "../../api/ApiClient";
 import { requestPasswordReset } from "./PasswordResetApi";
+import { AuthShell, authFieldClass } from "../../shared/layout/AuthShell";
 
 export function ForgotPasswordPage() {
     const [email, setEmail] = useState("");
@@ -34,33 +35,36 @@ export function ForgotPasswordPage() {
     }
 
     return (
-        <section className="min-h-screen bg-[#f4f7f3] px-6 pb-12 pt-40">
-            <div className="mx-auto w-full max-w-sm">
-                <h1 className="text-center text-2xl font-bold text-[#1d4237]">Glömt lösenord?</h1>
-                <p className="mb-6 mt-2 text-center text-[#606561]">Ange din e-postadress för att få en återställningslänk.</p>
-                {sent ? (
-                    <p role="status" className="text-[#365f53]">Om kontot finns skickar vi ett mejl med en återställningslänk. Kontrollera även skräpposten.</p>
-                ) : (
-                    <form onSubmit={submit}>
-                        <fieldset disabled={pending} className="flex min-w-0 flex-col gap-4">
-                            <div className="flex flex-col gap-3">
-                                <label htmlFor="reset-email" className="font-medium text-[#606561]">E-post</label>
-                                <input
-                                    id="reset-email" type="email" autoComplete="email" maxLength={255}
-                                    value={email} onChange={(event) => setEmail(event.target.value)} required
-                                    placeholder="namn@exempel.se"
-                                    className="h-12 w-full min-w-0 rounded-[10px] bg-transparent px-4 text-base placeholder:text-[#949994] focus:outline-2 focus:outline-[#235e4f]"
-                                />
-                            </div>
-                            <button type="submit" className="mt-1 min-h-14 w-full rounded-[10px] bg-[#365f53] px-4 py-3 text-lg text-white hover:bg-[#235e4f] disabled:opacity-50">
-                                {pending ? "Skickar…" : "Skicka återställningslänk"}
-                            </button>
-                        </fieldset>
-                    </form>
-                )}
-                {error && <p role="alert" className="mt-3 text-red-700">{error}</p>}
-                <p className="mt-4 text-center"><Link to="/login" className="text-[#365f53] hover:underline">Tillbaka till inloggning</Link></p>
+        <AuthShell>
+            <div className="text-center">
+                <h1 className="text-3xl font-bold text-[#3b2d1a]">Glömt lösenord?</h1>
+                <span className="gold-rule mx-auto mt-3 block" aria-hidden="true" />
+                <p className="mb-6 mt-3 text-[#77613f]">Ange din e-postadress för att få en återställningslänk.</p>
             </div>
-        </section>
+            {sent ? (
+                <p role="status" className="text-[#5a3b26]">Om kontot finns skickar vi ett mejl med en återställningslänk. Kontrollera även skräpposten.</p>
+            ) : (
+                <form onSubmit={submit}>
+                    <fieldset disabled={pending} className="flex min-w-0 flex-col gap-4">
+                        <div className="flex flex-col gap-2">
+                            <label htmlFor="reset-email" className="font-semibold text-[#77613f]">E-post</label>
+                            <input
+                                id="reset-email" type="email" autoComplete="email" maxLength={255}
+                                value={email} onChange={(event) => setEmail(event.target.value)} required
+                                placeholder="namn@exempel.se"
+                                className={authFieldClass}
+                            />
+                        </div>
+                        <button type="submit" className="btn-primary mt-1 h-14 w-full text-lg disabled:opacity-50">
+                            {pending ? "Skickar…" : "Skicka återställningslänk"}
+                        </button>
+                    </fieldset>
+                </form>
+            )}
+            {error && <p role="alert" className="mt-3 text-[#8a2f1f]">{error}</p>}
+            <p className="mt-5 border-t border-dashed border-[#c9b28a] pt-4 text-center">
+                <Link to="/login" className="font-semibold text-[#5a3b26] hover:text-[#7a5614] hover:underline">Tillbaka till inloggning</Link>
+            </p>
+        </AuthShell>
     );
 }

@@ -19,6 +19,7 @@ import { cityGradient } from "../../explore/cityCovers";
 import { UserAvatar } from "../../../shared/components/UserAvatar";
 import { ClaimTripOwnershipButton } from "./ClaimTripOwnershipButton";
 import { UpdateTripModal } from "./UpdateTripModal";
+import compass from "../../../images/icons/kompassikon.png";
 
 function dayCount(startDate: string, endDate: string): number {
     const start = new Date(`${startDate}T00:00:00`).getTime();
@@ -77,7 +78,7 @@ export function TripInfo({ tripId }: { tripId: number }) {
     if (isLoading) {
         return (
             <div className="mx-auto max-w-4xl">
-                <div className="rounded-xl border border-[#d6e1d9] bg-white px-6 py-8 text-[#526c62]">
+                <div className="rounded-xl border border-[#c9b28a] bg-[#faf1dd] px-6 py-8 text-[#77613f]">
                     Laddar resa...
                 </div>
             </div>
@@ -89,13 +90,13 @@ export function TripInfo({ tripId }: { tripId: number }) {
             <div className="mx-auto max-w-4xl">
                 <Link
                     to="/trips"
-                    className="mb-5 inline-flex items-center text-sm font-medium text-[#235e4f] hover:text-[#1d4237] hover:underline"
+                    className="mb-5 inline-flex items-center text-sm font-medium text-[#6b4526] hover:text-[#3b2d1a] hover:underline"
                 >
                     ← Tillbaka till mina resor
                 </Link>
                 <div
                     role="alert"
-                    className="rounded-xl border border-red-200 bg-red-50 px-6 py-5 text-red-700"
+                    className="rounded-xl border border-[#d9a892] bg-[#f7e3da] px-6 py-5 text-[#8a2f1f]"
                 >
                     {error}
                 </div>
@@ -106,7 +107,7 @@ export function TripInfo({ tripId }: { tripId: number }) {
     if (!trip) {
         return (
             <div className="mx-auto max-w-4xl">
-                <p className="rounded-xl border border-[#d6e1d9] bg-white px-6 py-8 text-[#526c62]">
+                <p className="rounded-xl border border-[#c9b28a] bg-[#faf1dd] px-6 py-8 text-[#77613f]">
                     Resan finns inte
                 </p>
             </div>
@@ -173,12 +174,12 @@ export function TripInfo({ tripId }: { tripId: number }) {
         <div className="mx-auto max-w-6xl">
             <Link
                 to="/trips"
-                className="mb-4 inline-flex items-center text-sm font-medium text-[#235e4f] hover:text-[#1d4237] hover:underline"
+                className="mb-4 inline-flex items-center text-sm font-medium text-[#6b4526] hover:text-[#3b2d1a] hover:underline"
             >
                 ← Tillbaka till mina resor
             </Link>
 
-            <header className="overflow-hidden rounded-2xl border border-[#d6e1d9] bg-white shadow-sm">
+            <header className="overflow-hidden rounded-2xl border-b-2 border-b-[#d2a548]/50 paper-panel shadow-sm">
                 <div className="relative">
                     <img
                         src={cover}
@@ -186,7 +187,7 @@ export function TripInfo({ tripId }: { tripId: number }) {
                         aria-hidden="true"
                         className="absolute inset-0 h-full w-full object-cover"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#173c31]/90 via-[#173c31]/55 to-[#173c31]/25" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#3a2618]/90 via-[#3a2618]/55 to-[#3a2618]/25" />
 
                     <div className="relative px-5 py-8 sm:px-8 sm:py-10">
                         <h1 className="text-3xl font-bold tracking-tight text-white drop-shadow-sm sm:text-4xl">
@@ -262,17 +263,18 @@ export function TripInfo({ tripId }: { tripId: number }) {
                 <div className="flex min-w-0 flex-col gap-6">
                     <section
                         aria-labelledby="itinerary-heading"
-                        className="rounded-2xl border border-[#d6e1d9] bg-white p-5 shadow-sm sm:p-6"
+                        className="rounded-2xl paper-panel p-5 shadow-sm sm:p-6"
                     >
                         <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
                             <h2
                                 id="itinerary-heading"
-                                className="text-xl font-bold text-[#1d4237]"
+                                className="flex items-center gap-2 text-xl font-bold text-[#3b2d1a]"
                             >
+                                <img src={compass} alt="" aria-hidden="true" className="h-7 w-7" />
                                 Resplan
                             </h2>
                             {trip.destinations.length > 0 && (
-                                <span className="text-sm text-[#526c62]">
+                                <span className="text-sm text-[#77613f]">
                                     {trip.destinations.length}{" "}
                                     {trip.destinations.length === 1
                                         ? "destination"
@@ -284,21 +286,18 @@ export function TripInfo({ tripId }: { tripId: number }) {
                         {destinationError && (
                             <p
                                 role="alert"
-                                className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+                                className="mb-3 rounded-lg border border-[#d9a892] bg-[#f7e3da] px-4 py-3 text-sm text-[#8a2f1f]"
                             >
                                 {destinationError}
                             </p>
                         )}
 
                         {trip.destinations.length === 0 ? (
-                            <div className="rounded-lg border border-dashed border-[#9fb0aa] px-4 py-8 text-center">
-                                <p className="text-[#526c62]">
+                            <div className="rounded-lg border border-dashed border-[#c9b28a] px-4 py-8 text-center">
+                                <p className="text-[#77613f]">
                                     Inga destinationer är tillagda ännu
                                 </p>
-                                <Link
-                                    to="/explore"
-                                    className="mt-3 inline-flex rounded-lg bg-[#235e4f] px-4 py-2 text-sm font-medium text-white hover:bg-[#1d4237]"
-                                >
+                                <Link to="/explore" className="btn-primary mt-3 text-sm">
                                     Hitta destinationer
                                 </Link>
                             </div>
@@ -328,12 +327,13 @@ export function TripInfo({ tripId }: { tripId: number }) {
 
                     <section
                         aria-labelledby="notes-heading"
-                        className="rounded-2xl border border-[#d6e1d9] bg-white p-5 shadow-sm sm:p-6"
+                        className="rounded-2xl paper-panel p-5 shadow-sm sm:p-6"
                     >
                         <h2
                             id="notes-heading"
-                            className="mb-4 text-xl font-bold text-[#1d4237]"
+                            className="mb-4 flex items-center gap-2 text-xl font-bold text-[#3b2d1a]"
                         >
+                            <img src={compass} alt="" aria-hidden="true" className="h-7 w-7" />
                             Anteckningar
                         </h2>
                         <TripNotes
