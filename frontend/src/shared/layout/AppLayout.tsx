@@ -28,7 +28,12 @@ export function AppLayout() {
     }, []);
 
     return (
-        <div className="isolate min-h-dvh text-[#3b2d1a]">
+        <div className="desk isolate min-h-dvh text-[#3b2d1a]">
+            {/* Torn sheet of parchment on the desk behind the page */}
+            <div aria-hidden="true" className="parchment-shadow">
+                <div className="parchment-sheet" />
+                <div className="parchment-rim" />
+            </div>
             <a href="#page-content" className="skip-link">
                 Hoppa till innehåll
             </a>

@@ -10,7 +10,12 @@ export const authPasswordClass =
 
 export function AuthShell({ children }: { children: ReactNode }) {
     return (
-        <section className="relative isolate min-h-screen px-4 pb-16 pt-28 sm:pt-36">
+        <section className="desk relative isolate min-h-screen px-4 pb-16 pt-28 sm:pt-36">
+            {/* Torn sheet of parchment on the desk behind the page */}
+            <div aria-hidden="true" className="parchment-shadow">
+                <div className="parchment-sheet" />
+                <div className="parchment-rim" />
+            </div>
             <div className="mx-auto w-full max-w-md">
                 <Link
                     to="/"

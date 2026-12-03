@@ -53,10 +53,6 @@ body {
     font-weight: 500;
     color: var(--color-ink);
     background-color: var(--color-parchment);
-    background-image: url("./images/backgrounds/parchment-seamless.webp");
-    background-repeat: repeat;
-    background-size: 720px 720px;
-    background-attachment: fixed;
 }
 
 /* The home page nav draws its icons as thin line art; keep the icon set at the
@@ -179,6 +175,63 @@ h3.font-hand {
     .btn-outline:hover {
         background-color: var(--color-parchment-deep);
         border-color: var(--color-gold);
+    }
+
+    /* The page reads as a torn sheet of parchment lying on a dark desk: the
+       sheet is inset, its outline cut by torn-edge.svg, and it casts a shadow
+       onto the desk around it. */
+    /* The dark surface the sheet lies on: warm leather, lit from the top. */
+    .desk {
+        background-color: #241610;
+        background-image: radial-gradient(
+            120% 100% at 50% -10%,
+            #4a3020 0%,
+            #2b1b11 55%,
+            #1b100a 100%
+        );
+    }
+
+    .parchment-shadow {
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        filter:
+            drop-shadow(0 0.05rem 0.1rem rgb(20 11 6 / 55%))
+            drop-shadow(0 0.45rem 0.9rem rgb(20 11 6 / 50%));
+    }
+
+    .parchment-sheet {
+        position: absolute;
+        inset: 0;
+        /* Aged paper surface, lifted a little so ink keeps its contrast. */
+        background-image:
+            linear-gradient(rgb(239 224 191 / 46%), rgb(239 224 191 / 46%)),
+            url("./images/backgrounds/parchment-aged.webp");
+        background-position: center;
+        background-size: cover;
+        background-repeat: no-repeat;
+        /* TEMP: torn-edge mask disabled to preview the sheet without it. */
+        /* -webkit-mask-image: url("./images/backgrounds/torn-edge.svg"); */
+        /* mask-image: url("./images/backgrounds/torn-edge.svg"); */
+        /* -webkit-mask-size: 100% 100%; */
+        /* mask-size: 100% 100%; */
+        /* -webkit-mask-repeat: no-repeat; */
+        /* mask-repeat: no-repeat; */
+        /* TEMP: no browned vignette while the sheet runs edge to edge. */
+    }
+
+    /* Frayed, browned rim drawn over the tear, plus its contact shadow. */
+    .parchment-rim {
+        /* TEMP: hidden while the torn-edge mask is disabled. */
+        display: none;
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background-image: url("./images/backgrounds/torn-rim.svg");
+        background-size: 100% 100%;
+        background-repeat: no-repeat;
+        filter: blur(0.4px);
     }
 
     /* A page of ruled notebook paper: hairlines running the full width of the
