@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Outlet } from "react-router";
 import { Menu, X } from "lucide-react";
-import paperBackground from "../../images/backgrounds/pappersark.png";
 import { Sidebar } from "./Sidebar";
 
 export function AppLayout() {
@@ -29,9 +28,6 @@ export function AppLayout() {
 
     return (
         <div className="relative isolate min-h-dvh bg-[#f4f7f3] text-[#1d4237]">
-            <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-                <img src={paperBackground} alt="" className="size-full scale-125 object-cover object-center opacity-60" />
-            </div>
             <a href="#page-content" className="skip-link">
                 Hoppa till innehåll
             </a>
