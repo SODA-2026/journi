@@ -1,10 +1,10 @@
 type CompassArrowProps = {
-    direction: "up" | "down" | "right";
+    direction: "up" | "down" | "right" | "left";
     tone?: "default" | "light";
     className?: string;
 };
 
-const compassRotation = { up: 0, down: 180, right: 90 };
+const compassRotation = { up: 0, down: 180, right: 90, left: 270 };
 
 export function CompassArrow({ direction, tone = "default", className = "h-5 w-5" }: CompassArrowProps) {
     return (

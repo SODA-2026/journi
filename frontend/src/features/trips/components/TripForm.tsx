@@ -1,14 +1,15 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { ArrowLeft, ArrowRight, MapPin, Plane, PlusCircle } from "lucide-react";
+import { MapPin, PlusCircle } from "lucide-react";
 import { createTrip } from "../TripFetch.ts";
 import { validate } from "../TripValidation.ts";
 import type { TripFormData, TripFormErrors, TripResponse } from "../trips.ts";
 import { DestinationSelect } from "../../destinations/DestinationSelect.tsx";
 import { getCityCoordinates } from "../../destinations/cityCoordinates";
 import { TripDestinationList, type TripFormDestination } from "./TripDestinationList";
+import { CompassArrow } from "./RouteIcons";
+import { TravelHeaderArtwork } from "../../../shared/components/TravelHeaderArtwork";
 import { TripCityPreview } from "./TripCityPreview";
 import { TripCreatedDialog } from "./TripCreatedDialog";
-import coastalScenery from "../../../images/backgrounds/Gemini_Generated_Image_fvs7psfvs7psfvs7.jpg";
 
 const TripMap = lazy(() => import("../../../shared/components/TripMap")
     .then(({ TripMap }) => ({ default: TripMap })));
@@ -183,23 +184,12 @@ export function TripForm() {
     return (
         <div className="w-full font-corm text-[#1d4237]">
             <header className="relative mb-5 overflow-hidden rounded-2xl py-3 sm:mb-6 lg:py-6">
-                <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-y-0 right-0 hidden w-3/4 bg-cover bg-center opacity-60 [mask-image:linear-gradient(to_right,transparent,black_65%)] lg:block"
-                    style={{ backgroundImage: `url(${coastalScenery})` }}
-                />
+                <TravelHeaderArtwork />
                 <div className="relative z-10 max-w-3xl font-play">
                     <h1 className="text-3xl font-bold tracking-tight">Skapa en resa</h1>
                     <p className="mt-3 text-[#526c62] sm:text-lg">
                         Vart går ditt nästa äventyr?
                     </p>
-                </div>
-                <div aria-hidden="true" className="pointer-events-none absolute right-0 top-0 hidden h-32 w-72 opacity-40 xl:block">
-                    <svg viewBox="0 0 280 120" className="h-full w-full fill-none stroke-[#77a383]" strokeWidth="1.5">
-                        <path d="M50 110 155 13 182 47 198 35 275 106 M91 77 155 13 148 47 169 62 180 81 M10 108 77 57 99 72 M118 110 188 63 228 105" />
-                        <path d="M0 39 C25 5 45 38 68 27 S106 11 124 5" strokeDasharray="5 6" />
-                    </svg>
-                    <Plane size={22} className="absolute left-24 top-0 -rotate-12 text-[#235e4f]" />
                 </div>
             </header>
 
@@ -231,7 +221,7 @@ export function TripForm() {
                             <ol aria-label="Resruttens stopp" className="flex w-max min-w-full items-center justify-center gap-3 px-4 py-3 text-sm font-semibold text-[#134c38] sm:gap-5">
                                 {routeStops.map((stop, index) => (
                                     <li key={stop.id} className="flex items-center gap-2 whitespace-nowrap">
-                                        {index > 0 && <ArrowRight size={17} className="mr-1" aria-hidden="true" />}
+                                        {index > 0 && <CompassArrow direction="right" className="mr-1 size-5 shrink-0" />}
                                         <MapPin size={17} aria-hidden="true" />
                                         {stop.name}
                                     </li>
@@ -272,7 +262,7 @@ export function TripForm() {
                     {submitError && <p role="alert" className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-red-700">{submitError}</p>}
                     <div className="mt-auto border-t border-[#9fb0aa]/40 pt-4 sm:pt-5">
                         <button className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-lg border border-[#235e4f] bg-[#235e4f] px-4 text-base font-normal text-white hover:bg-[#1d4237] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#235e4f] disabled:cursor-not-allowed disabled:opacity-40" type="submit" disabled={submitting}>
-                            {submitting ? "Skapar…" : "Skapa resa"} <ArrowRight size={21} aria-hidden="true" />
+                            {submitting ? "Skapar…" : "Skapa resa"} <CompassArrow direction="right" tone="light" />
                         </button>
                     </div>
                 </div>
@@ -295,7 +285,7 @@ export function TripForm() {
                                     }}
                                     className="mb-4 inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl px-3 font-semibold text-[#235e4f] hover:bg-[#e8f0dd]"
                                 >
-                                    <ArrowLeft size={18} aria-hidden="true" /> Tillbaka till kartan
+                                    <CompassArrow direction="left" /> Tillbaka till kartan
                                 </button>
                                 <div key={exploredCity.cityId} tabIndex={0} role="region" aria-label="Stadsinformation"
                                     className="min-h-0 w-full flex-1 overflow-x-hidden overflow-y-auto rounded-sm pr-2 [scrollbar-gutter:stable] focus-visible:outline-2 focus-visible:outline-[#235e4f]">
