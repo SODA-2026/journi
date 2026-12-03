@@ -1,6 +1,5 @@
 import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
-import { Camera, Check, LoaderCircle, Pencil, X } from "lucide-react";
-import { Link } from "react-router";
+import { Check, LoaderCircle, Pencil, X } from "lucide-react";
 import { ApiError } from "../../api/ApiClient";
 import { useAuth } from "../../context/AuthContext";
 import compassArtwork from "../../images/icons/kompassikon.png";
@@ -104,13 +103,8 @@ export function ProfileCard({ overview = false }: { overview?: boolean }) {
                 <UserAvatar
                     imageUrl={user.profileImage}
                     name={user.name}
-                    className={overview ? "h-20 w-20" : "size-20 sm:size-32"}
+                    className={overview ? "size-24 sm:size-32" : "size-20 sm:size-32"}
                 />
-                {overview && (
-                    <span className="absolute bottom-0 right-0 flex size-9 items-center justify-center rounded-full border-2 border-paper-soft bg-[#5a3b26] text-[#f4e3c0]">
-                        {isSaving ? <LoaderCircle size={17} className="animate-spin" /> : <Camera size={17} />}
-                    </span>
-                )}
             </button>
             <input
                 ref={photoInputRef}
@@ -133,14 +127,7 @@ export function ProfileCard({ overview = false }: { overview?: boolean }) {
                     <div className="min-w-0 flex-1">
                         <p className="mt-1 text-[#77613f] sm:text-lg">Ditt nästa äventyr väntar.</p>
                     </div>
-                    <Link
-                        to="/profile"
-                        aria-label="Redigera profil"
-                        title="Redigera profil"
-                        className="rounded-xl p-3 text-[#77613f] hover:bg-[#f0e2c4]/60"
-                    >
-                        <Pencil size={23} aria-hidden="true" />
-                    </Link>
+                    <img src={compassArtwork} alt="" className="hidden size-24 object-contain opacity-60 md:block" />
                 </div>
                 {message && (
                     <p role="status" className="mt-4 text-[#6b4526]">{message}</p>
