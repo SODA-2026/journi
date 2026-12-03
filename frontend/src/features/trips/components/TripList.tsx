@@ -1,11 +1,9 @@
 import { useEffect, useState } from "react";
-import { CalendarDays, UserRound } from "lucide-react";
 import type { TripSummary } from "../trips";
 import { getMyTrips } from "../TripFetch";
 import { Link } from "react-router";
 import { formatDate } from "../../../shared/formatDate";
 import { DeleteTripButton } from "./DeleteTripButton";
-import { LeaveTripButton } from "./LeaveTripButton";
 import { useAuth } from "../../../context/AuthContext";
 
 export function TripList() {
@@ -66,47 +64,38 @@ export function TripList() {
                 {items.map((trip) => (
                     <li
                         key={trip.tripId}
-                        className="relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 rounded-3xl border border-[#e1e5de] bg-white px-5 py-3 shadow-sm transition hover:border-[#9fb0aa] sm:px-8 sm:py-4"
+                        className="relative flex items-center justify-between gap-4 rounded-xl border border-[#9fb0aa] bg-white px-6 py-5 transition hover:border-[#235e4f]"
                     >
-                        <div className="min-w-0">
+                        <div>
                             <Link
                                 to={`/trips/${trip.tripId}`}
-                                className="block break-words text-2xl font-semibold text-[#235e4f] after:absolute after:inset-0 sm:text-3xl"
+                                className="text-lg font-semibold text-[#1d4237] after:absolute after:inset-0"
                             >
                                 {trip.title}
                             </Link>
-                            <div className="mt-2 flex flex-wrap items-center gap-x-6 gap-y-1 text-lg text-[#626262]">
-                                <p className="flex items-center gap-3">
-                                    <CalendarDays size={21} aria-hidden="true" className="shrink-0" />
-                                    <span>
-                                        {formatDate(trip.startDate)}
-                                        {trip.endDate && ` – ${formatDate(trip.endDate)}`}
-                                    </span>
-                                </p>
-                                <p className="flex items-center gap-3">
-                                    <UserRound size={21} aria-hidden="true" className="shrink-0" />
-                                    <span>{trip.participantCount}</span>
-                                </p>
-                            </div>
+                            <p className="mt-1 text-sm font-medium text-[#235e4f]">
+                                {isOwner
+                                    ? "Du är skapare"
+                                    : "Du är inbjuden deltagare"}
+                            </p>
+                            <p className="text-sm text-[#1d4237]/70">
+                                {trip.ownerId === null ? "Resan saknar ägare" : `Skapare: ${trip.ownerName}`}
+                            </p>
+                            <p className="text-sm text-[#1d4237]/70">
+                                Avresa {formatDate(trip.startDate)} · Skapad {formatDate(trip.createdAt)}
+                            </p>
+                            <p className="text-sm text-[#1d4237]/70">Deltagare ({trip.participantCount})</p>
                         </div>
 
-                        <div className="relative z-10 flex shrink-0 flex-col items-end gap-3">
-                            {isOwner && (
+                        {isOwner && (
+                            <div className="relative z-10">
                                 <DeleteTripButton
                                     tripId={trip.tripId}
                                     title={trip.title}
                                     onDeleted={handleTripDeleted}
                                 />
-                            )}
-                            {!isOwner && (
-                                <LeaveTripButton
-                                    tripId={trip.tripId}
-                                    ownerless={trip.ownerId === null}
-                                    onLeft={() => handleTripDeleted(trip.tripId)}
-                                    compact
-                                />
-                            )}
-                        </div>
+                            </div>
+                        )}
                     </li>
                 ))}
             </ul>
@@ -115,6 +104,7 @@ export function TripList() {
 
     return (
         <div className="flex flex-col gap-4">
+            <h2 className="text-2xl font-bold text-[#1d4237]">Mina resor</h2>
             {ownedTrips.length > 0 && renderTrips(ownedTrips, true)}
             {invitedTrips.length > 0 && (
                 <section aria-labelledby="invited-trips-heading">

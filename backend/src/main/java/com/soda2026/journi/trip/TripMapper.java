@@ -48,7 +48,6 @@
                  trip.getTitle(),
                  trip.getCreatedAt(),
                  trip.getStartDate(),
-                 trip.getEndDate(),
                  participantCount
          );
      }

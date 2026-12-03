@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { Trash2 } from "lucide-react";
 import { deleteTrip } from "../TripFetch";
 
 type DeleteTripButtonProps = {
@@ -14,7 +13,7 @@ export function DeleteTripButton({ tripId, title, onDeleted }: DeleteTripButtonP
 
     async function handleDelete() {
         if (deleting) return;
-        if (!window.confirm(`Ta bort resan "${title}"? Det går inte att ångra.`)) return;
+        if (!window.confirm(`Delete "${title}"? This can't be undone.`)) return;
 
         setDeleting(true);
         setError("");
@@ -23,22 +22,21 @@ export function DeleteTripButton({ tripId, title, onDeleted }: DeleteTripButtonP
             onDeleted(tripId);
         } catch (err) {
             console.error("Failed to delete trip:", err);
-            setError("Kunde inte ta bort resan. Försök igen.");
+            setError("Could not delete the trip. Please try again.");
             setDeleting(false);
         }
     }
 
     return (
-        <div className="shrink-0">
+        <div className="shrink=0">
             <button
                 type="button"
                 onClick={handleDelete}
                 disabled={deleting}
-                aria-label={`Ta bort resan ${title}`}
-                className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-[#ce625c] px-4 text-base text-[#f04444] transition-colors hover:bg-[#fff5f4] focus-visible:ring-2 focus-visible:ring-[#ce625c] disabled:opacity-50"
+                aria-label={`Delete trip ${title}`}
+                className="rounded-lg border border-red-600 px-4 py-2 text-red-700 hover:bg-red-600 hover:text-white focus-visible:ring-2 focus-visible:ring-red-600 disabled:opacity-50"
             >
-                <Trash2 size={20} aria-hidden="true" />
-                {deleting ? "Tar bort…" : "Ta bort"}
+                {deleting ? "Deleting…" : "Delete"}
             </button>
             {error && <p role="alert" className="mt-2 text-sm text-red-700">{error}</p>}
         </div>
