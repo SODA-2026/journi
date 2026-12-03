@@ -16,7 +16,7 @@ export function NavBar() {
     const navigate = useNavigate();
     const [error, setError] = useState("");
     return (
-        <header className="absolute inset-x-0 top-0 z-10 bg-gradient-to-b from-[#2e1d13]/90 via-[#2e1d13]/55 to-transparent">
+        <header className="absolute inset-x-0 top-0 z-10 bg-gradient-to-b from-black/70 via-black/35 to-transparent">
             <nav className="flex items-center justify-between font-corm">
                 <div className="flex justify-between">
                     <Link to="/" className="flex items-center gap-2 p-4 font-play text-3xl font-bold text-[#f4e3c0]">
