@@ -190,7 +190,7 @@ export function TripInfo({ tripId }: { tripId: number }) {
                     <div className="absolute inset-0 bg-gradient-to-t from-[#3a2618]/90 via-[#3a2618]/55 to-[#3a2618]/25" />
 
                     <div className="relative px-5 py-8 sm:px-8 sm:py-10">
-                        <h1 className="text-3xl font-bold tracking-tight text-white drop-shadow-sm sm:text-4xl">
+                        <h1 className="text-white drop-shadow-sm">
                             {trip.title}
                         </h1>
                         <p className="mt-2 text-white/85">

@@ -131,7 +131,6 @@ export function ProfileCard({ overview = false }: { overview?: boolean }) {
                 <div className="flex items-center gap-4 sm:gap-6">
                     {photoButton}
                     <div className="min-w-0 flex-1">
-                        <h2 className="break-words text-2xl font-bold text-[#3b2d1a] sm:text-3xl">Hej, {user.name}!</h2>
                         <p className="mt-1 text-[#77613f] sm:text-lg">Ditt nästa äventyr väntar.</p>
                     </div>
                     <Link
@@ -157,9 +156,9 @@ export function ProfileCard({ overview = false }: { overview?: boolean }) {
         <>
             <header className="relative mb-5 overflow-hidden rounded-2xl py-3 sm:mb-6 lg:py-6">
                 <TravelHeaderArtwork />
-                <div className="relative z-10 max-w-3xl font-play">
-                    <h1 className="text-3xl font-bold tracking-tight text-[#3b2d1a]">Min profil</h1>
-                    <p className="mt-3 text-base leading-relaxed text-[#77613f]">
+                <div className="relative z-10 max-w-3xl">
+                    <h1 className="text-[#3b2d1a]">Min profil</h1>
+                    <p className="page-description mt-3 text-[#77613f]">
                         Se dina uppgifter och uppdatera ditt namn och din profilbild.
                     </p>
                 </div>

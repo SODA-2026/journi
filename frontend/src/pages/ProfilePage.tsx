@@ -59,7 +59,7 @@ export function ProfilePage() {
                         <Mail size={20} aria-hidden="true" className="mt-1 shrink-0 text-[#77613f]" />
                         <div className="min-w-0">
                             <p className="text-sm text-[#77613f]">E-post</p>
-                            <p className="break-all font-medium text-[#3b2d1a]">{user?.email}</p>
+                            <p className="break-all text-lg font-medium text-[#3b2d1a]">{user?.email}</p>
                             <p className="mt-1 text-sm text-[#77613f]">Används för inloggning och inbjudningar. Kan inte ändras här.</p>
                         </div>
                     </div>
